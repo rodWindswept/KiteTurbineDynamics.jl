@@ -57,6 +57,9 @@ CSS = """
 html { font-size: 10.5pt; }
 body { font-family: "DejaVu Serif", "Liberation Serif", serif; line-height: 1.45; color: #111; }
 h1, h2, h3, h4, h5 { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; line-height: 1.25; }
+/* The standalone pandoc title block repeats the draft's own H1 headline.
+   Hide it: the report prints its title once, from the draft itself. */
+header#title-block-header { display: none; }
 code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 0.92em; }
 blockquote { color: #333; }
 figure.fig { margin: 1.2em 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
@@ -419,8 +422,6 @@ def build_latex(root, args, text, seats, summary):
         "pandoc",
         "-s",
         "--pdf-engine=lualatex",
-        "--metadata",
-        f"title={args.title}",
         "-o",
         str(pdf_path),
     ]
@@ -580,7 +581,7 @@ def main():
     parser.add_argument("--register", default=REGISTER)
     parser.add_argument("--checker", default=CHECKER)
     parser.add_argument("--out", default=OUT_DIR)
-    parser.add_argument("--title", default="The kite turbine: a search over its design space (draft build)")
+    parser.add_argument("--title", default="The kite turbine: a search over its design space")
     parser.add_argument("--no-check", action="store_true", help="skip the citation gate (debug only)")
     parser.add_argument("--route", choices=["html", "latex"], default="html")
     parser.add_argument(
