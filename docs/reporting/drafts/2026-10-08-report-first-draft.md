@@ -699,6 +699,8 @@ The two agree below 0.5 per cent at every row of the load sweep (NR-041).
 The heavy-end rows of that sweep, k 4.0 to 9.0, sit in a band, 8.9475 to 8.9511 kW at 4 dp (NR-041).
 The register reads that band as a plateau.
 
+[Figure seated: figure-map row 16 (convergence and the status mix, slug `convergence`). Values cite NR-002, NR-003, NR-004, NR-005, NR-006, NR-036, NR-054 and NR-055.]
+
 ### 3.3 The winner
 
 [Figure seated: figure-map row 10 (machine winner, slug `machine-winner-hero`). Values cite NR-011, NR-017, NR-021, NR-022 and NR-043.]
