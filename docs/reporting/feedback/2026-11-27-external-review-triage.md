@@ -32,60 +32,60 @@ stays open as stated (T5-1).
 
 | ID | Item | Status |
 |---|---|---|
-| T1-1 | Section 5 points the length screen record at section 2.3. The record sits in section 3.3 (draft line 1241). | OPEN. Author fold. One line. |
-| T1-2 | The appendix fixed twist block prints tau = T r0 r1 sin(delta)/L with a constant denominator. The exact form uses the twist height h(delta). The block states tau = 0 at delta = 180 deg for l >= r0 + r1. At the equality the limit is T_N sqrt(r0 r1), not zero. The code documents the same corner (`src/trpt_twist_limit.jl:121-125`). | OPEN. Author and numbers seats. |
-| T1-3 | Section 2.4.7 states an ok design near the twist limit scores below every reject. The charge caps at 1e12 above the 1e9 reject cost. The ok design scores above (worse than) every reject. The sentence direction is wrong. | OPEN. Author fold. Pairs with T2-1. |
-| T1-4 | The review calls the appendix notation shift between (T_N, theta, h, l) and (T, delta, L) unnamed. The shift is real. | OPEN. Author fold. |
+| T1-1 | Section 5 points the length screen record at section 2.3. The record sits in section 3.3 (draft line 1241). | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T1-2 | The appendix fixed twist block prints tau = T r0 r1 sin(delta)/L with a constant denominator. The exact form uses the twist height h(delta). The block states tau = 0 at delta = 180 deg for l >= r0 + r1. At the equality the limit is T_N sqrt(r0 r1), not zero. The code documents the same corner (`src/trpt_twist_limit.jl:121-125`). | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T1-3 | Section 2.4.7 states an ok design near the twist limit scores below every reject. The charge caps at 1e12 above the 1e9 reject cost. The ok design scores above (worse than) every reject. The sentence direction is wrong. | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T1-4 | The review calls the appendix notation shift between (T_N, theta, h, l) and (T, delta, L) unnamed. The shift is real. | DONE (`838ae73e` fold, `9a5991c2` code) |
 
 ## T2: numerical or consistency
 
 | ID | Item | Status |
 |---|---|---|
-| T2-1 | The twist charge floors 1 - r at 1e-6. The charge caps at 1e12 kg-equivalent. The runner stamps 1e9 on rejects. A feasible design with r between 1 - 1e-4.5 and 1 ranks worse than every reject. Verified in code (`src/objective_evaluator.jl:1323`, `scripts/run_v13_5kw_masslift.jl:282`). | RULED A. Floor at 1e-3. Code batch lands with a unit test. |
-| T2-2 | The penalty decomposition on page 26 does not close against the strip objective. The extract charges the over power term on the 2-dp P_end column. The score used full precision. The CSV carries a residual column. The printed total reads 1.6524 against the score's 1.6651 with no reason stated. | OPEN. Numbers and figures seats. Regenerate at full precision or print the rounding note. |
+| T2-1 | The twist charge floors 1 - r at 1e-6. The charge caps at 1e12 kg-equivalent. The runner stamps 1e9 on rejects. A feasible design with r between 1 - 1e-4.5 and 1 ranks worse than every reject. Verified in code (`src/objective_evaluator.jl:1323`, `scripts/run_v13_5kw_masslift.jl:282`). | DONE (`9a5991c2`, test_objective_seam) |
+| T2-2 | The penalty decomposition on page 26 does not close against the strip objective. The extract charges the over power term on the 2-dp P_end column. The score used full precision. The CSV carries a residual column. The printed total reads 1.6524 against the score's 1.6651 with no reason stated. | OPEN. Full precision re-mint is impossible for the six historical panels (2-dp telemetry). The caption rounding note is the fix. Figures seat. |
 | T2-3 | The generation 10 caption sentence reads "at that step" after a sentence that compares generation 10 to the seed. The step numbers (mass 4.7955, penalty 4.1548) compare generation 6 to generation 10. | OPEN. Figures seat reword. |
-| T2-4 | The gate table reports the torsional margin above unity (2.03, +102.9 per cent). Every other row reports above its gate. The torsional gate reads 1.5. The same margin reads 1.35 times, +35.2 per cent. | OPEN. Author fold. One cell. |
-| T2-5 | The report does not state the formula behind the 19.1304 kW Betz ceiling. It does not state the 9.412 m reference station. The register NR-056 holds both. The abstract basis is the untilted Betz on the wind normal area. | OPEN. Author fold. Two sentences. |
-| T2-6 | The crossing limit delta-alpha-star is stated but not derived. The report does not print its value for S1 (77.27 deg). It does not print its place among the continuum floor (72.25 deg), the peak (98.859 deg) and the zero crossing (180 deg). The limit sits below 90 deg for every geometry. It tends to 90 deg as L/r grows. The code reads L_seg as the live ring centre distance. DECISIONS [2026-09-20] carries the derivation history. | OPEN. Author and numbers seats. |
+| T2-4 | The gate table reports the torsional margin above unity (2.03, +102.9 per cent). Every other row reports above its gate. The torsional gate reads 1.5. The same margin reads 1.35 times, +35.2 per cent. | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T2-5 | The report does not state the formula behind the 19.1304 kW Betz ceiling. It does not state the 9.412 m reference station. The register NR-056 holds both. The abstract basis is the untilted Betz on the wind normal area. | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T2-6 | The crossing limit delta-alpha-star is stated but not derived. The report does not print its value for S1 (77.27 deg). It does not print its place among the continuum floor (72.25 deg), the peak (98.859 deg) and the zero crossing (180 deg). The limit sits below 90 deg for every geometry. It tends to 90 deg as L/r grows. The code reads L_seg as the live ring centre distance. DECISIONS [2026-09-20] carries the derivation history. | DONE (`838ae73e` fold, `9a5991c2` code) |
 
 ## T3: documentation
 
 | ID | Item | Status |
 |---|---|---|
-| T3-1 | Add Wacker et al. 2023 (JPCS 2626:012011) and Sanchez-Arriaga et al. 2024 (WES 9(5):1273-1287) to section 1 and the references. One framing sentence each. The 2026-10-17 review raised Sanchez-Arriaga as T3-10. It stayed deferred. This review adds Wacker. | RULED A. Add both references through the verification gate. |
-| T3-2 | Print the projection factor formula (cosd(bank)^2.65 times cos(elev)^2.65, `src/bem.jl:149`). Print the sizing inputs behind r_rotor. State the blade mass cubic constant and the ring spacing rule. | OPEN. Author and numbers seats. |
-| T3-3 | Print the numeric margins behind the three Betz screens (register NR-027, NR-034). | OPEN. Author fold. |
-| T3-4 | Name the k range of the heavy end plateau in section 3.2. The register NR-041 reads k 4.0 to 9.0. | OPEN. Author fold. One clause. |
-| T3-5 | Report the ring factor of safety and segment torque margins at the 200 s extension state. The report prints only the bow values there. | RULED A. Run the 200 s margins probe. |
-| T3-6 | Re-run the three length screen on a passing genome. The signed screen ran on a genome already below the floor. It could not isolate the length trade off. | RULED A. Run the three length screen on a passing genome. |
-| T3-7 | The seam parameter that carries the window end power is named P_mean in the fitness seam signature. The evaluator names it P_score. The draft discloses the mismatch. | RULED A. Rename lands with the code batch. |
-| T3-8 | The evaluator default start mode is :warm. The report records that the warm path rejects every healthy winner. Flip the default to :cold. Pass :warm where the fast path is wanted. | RULED A. Default flips to :cold. Explicit :warm stays where wanted. |
+| T3-1 | Add Wacker et al. 2023 (JPCS 2626:012011) and Sanchez-Arriaga et al. 2024 (WES 9(5):1273-1287) to section 1 and the references. One framing sentence each. The 2026-10-17 review raised Sanchez-Arriaga as T3-10. It stayed deferred. This review adds Wacker. | DONE (`838ae73e`, DOIs verified 2026-11-27) |
+| T3-2 | Print the projection factor formula (cosd(bank)^2.65 times cos(elev)^2.65, `src/bem.jl:149`). Print the sizing inputs behind r_rotor. State the blade mass cubic constant and the ring spacing rule. | PARTIAL. The projection factor formula folded. The ring count rule stays open. |
+| T3-3 | Print the numeric margins behind the three Betz screens (register NR-027, NR-034). | OPEN. The register read and fold wait on the next pass. |
+| T3-4 | Name the k range of the heavy end plateau in section 3.2. The register NR-041 reads k 4.0 to 9.0. | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T3-5 | Report the ring factor of safety and segment torque margins at the 200 s extension state. The report prints only the bow values there. | RUNNING. Probe launched 2026-11-27. |
+| T3-6 | Re-run the three length screen on a passing genome. The signed screen ran on a genome already below the floor. It could not isolate the length trade off. | RUNNING. Length variants run launched 2026-11-27. |
+| T3-7 | The seam parameter that carries the window end power is named P_mean in the fitness seam signature. The evaluator names it P_score. The draft discloses the mismatch. | DONE (`9a5991c2`, test_objective_seam) |
+| T3-8 | The evaluator default start mode is :warm. The report records that the warm path rejects every healthy winner. Flip the default to :cold. Pass :warm where the fast path is wanted. | DONE (`9a5991c2`, test_objective_seam) |
 
 ## T4: minor or formatting
 
 | ID | Item | Status |
 |---|---|---|
-| T4-1 | "Some AWE group" reads SomeAWE (section 6.1). | OPEN. Author fold. One word. |
-| T4-2 | Reference 15 reads "Weber, J. and eleven others". Use "et al." or list the authors. | OPEN. Author fold. One line. |
-| T4-3 | State that the island seeds are 1-indexed. They read 42, 43 and 44. | OPEN. Author fold. One clause. |
-| T4-4 | Section 2.5 says "all three winners" without naming them. Add "the three island winners". Note that the warm path still fails them at the FoS gate. | OPEN. Author fold. |
+| T4-1 | "Some AWE group" reads SomeAWE (section 6.1). | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T4-2 | Reference 15 reads "Weber, J. and eleven others". Use "et al." or list the authors. | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T4-3 | State that the island seeds are 1-indexed. They read 42, 43 and 44. | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T4-4 | Section 2.5 says "all three winners" without naming them. Add "the three island winners". Note that the warm path still fails them at the FoS gate. | DONE (`838ae73e` fold, `9a5991c2` code) |
 | T4-5 | The winner figure caption repeats the ring stations, twist and scale bar in two paragraphs. | OPEN. Figures seat consolidate. |
 | T4-6 | The strip caption speaks of a mean and end power pair. Each card prints one value. The kit note explains the pair. Tighten the wording. | OPEN. Figures seat reword. |
 | T4-7 | The drawn legend reads "swept annulus - trapezoid". The captions read "one truncated cone". | OPEN. Figures seat re-cut or caption align. |
 | T4-8 | The twist limit plate axis titles overlap the tick numerals. | OPEN. Figures seat re-cut. |
 | T4-9 | Confirm the Figure 1 to Figure 10 labels render in the shipped copy. The ruling of 2026-11-01 sets the set. The review saw only Figure 10. | OPEN. Figures and builder seats at rebuild. |
-| T4-10 | State the lifter mass allocation of 5.0 kg where the sizing mass appears. | OPEN. Author fold. One clause. |
-| T4-11 | Note that the window mean speed of 13.38 rad/s reads on the ground ring and the topmost ring. | OPEN. Author fold. One clause. |
+| T4-10 | State the lifter mass allocation of 5.0 kg where the sizing mass appears. | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T4-11 | Note that the window mean speed of 13.38 rad/s reads on the ground ring and the topmost ring. | DONE (`838ae73e` fold, `9a5991c2` code) |
 | T4-12 | The Nomenclature section stays empty. Track D fills it before release. | OPEN. Track D. |
-| T4-13 | Add a sub-heading for the length screen history in section 3.3. | OPEN. Author fold. |
+| T4-13 | Add a sub-heading for the length screen history in section 3.3. | DONE (`838ae73e` fold, `9a5991c2` code) |
 
 ## T5: release blockers already flagged in the draft
 
 | ID | Item | Status |
 |---|---|---|
-| T5-1 | The 57 W offset between the sampled power and the load law stays open for the gate trace probe. The draft discloses it. | RULED A. Leave open as the report states. |
-| T5-2 | Blade root FoS, bridle drag, lifter modulation and gust cases stay model boundaries. The draft discloses each. The Wacker and Sanchez-Arriaga citations (T3-1) frame them against prior art. | DEFERRED. Model work. Next report. |
-| T5-3 | The convergence plate (row 16) is unseated. Two text sites point at it for the objective curve. Seat it or reword the pointers. | RULED A. Seat row 16. Visual pass first, then fold. |
+| T5-1 | The 57 W offset between the sampled power and the load law stays open for the gate trace probe. The draft discloses it. | RULED A. Left open as the report states. |
+| T5-2 | Blade root FoS, bridle drag, lifter modulation and gust cases stay model boundaries. The draft discloses each. The Wacker and Sanchez-Arriaga citations (T3-1) frame them against prior art. | DEFERRED. Model work, next report. |
+| T5-3 | The convergence plate (row 16) is unseated. Two text sites point at it for the objective curve. Seat it or reword the pointers. | AWAITING VISUAL PASS. The convergence plate PNG goes to the founder 2026-11-27. |
 
 ## Stale: fixed in the current draft or build
 
