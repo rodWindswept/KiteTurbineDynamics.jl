@@ -20,11 +20,11 @@ The dispositions were read against the draft v0.93, the signed
 register, the evaluator source and the figure kit records on
 2026-11-27.
 
-**Founder calls (2026-11-27).** Five calls sit open with the founder.
-They cover the literature additions (T3-1), the code fixes (T2-1,
-T3-7, T3-8), the two probe runs (T3-5, T3-6), the convergence plate
-(T5-3) and the 57 W gate trace probe (T5-1). No answer recorded yet.
-Nothing below moves until a call answers.
+**Founder calls (2026-11-27, answered 2026-11-27).** The founder ruled
+option A on all five calls. T3-1 adds both references. The code batch
+(T2-1, T3-7, T3-8) lands with unit tests. Both probe runs execute
+(T3-5, T3-6). Row 16 seats for the visual pass (T5-3). The 57 W probe
+stays open as stated (T5-1).
 
 ---
 
@@ -41,7 +41,7 @@ Nothing below moves until a call answers.
 
 | ID | Item | Status |
 |---|---|---|
-| T2-1 | The twist charge floors 1 - r at 1e-6. The charge caps at 1e12 kg-equivalent. The runner stamps 1e9 on rejects. A feasible design with r between 1 - 1e-4.5 and 1 ranks worse than every reject. Verified in code (`src/objective_evaluator.jl:1323`, `scripts/run_v13_5kw_masslift.jl:282`). | OPEN. Founder call. Floor at 1e-3 or raise the sentinel. |
+| T2-1 | The twist charge floors 1 - r at 1e-6. The charge caps at 1e12 kg-equivalent. The runner stamps 1e9 on rejects. A feasible design with r between 1 - 1e-4.5 and 1 ranks worse than every reject. Verified in code (`src/objective_evaluator.jl:1323`, `scripts/run_v13_5kw_masslift.jl:282`). | RULED A. Floor at 1e-3. Code batch lands with a unit test. |
 | T2-2 | The penalty decomposition on page 26 does not close against the strip objective. The extract charges the over power term on the 2-dp P_end column. The score used full precision. The CSV carries a residual column. The printed total reads 1.6524 against the score's 1.6651 with no reason stated. | OPEN. Numbers and figures seats. Regenerate at full precision or print the rounding note. |
 | T2-3 | The generation 10 caption sentence reads "at that step" after a sentence that compares generation 10 to the seed. The step numbers (mass 4.7955, penalty 4.1548) compare generation 6 to generation 10. | OPEN. Figures seat reword. |
 | T2-4 | The gate table reports the torsional margin above unity (2.03, +102.9 per cent). Every other row reports above its gate. The torsional gate reads 1.5. The same margin reads 1.35 times, +35.2 per cent. | OPEN. Author fold. One cell. |
@@ -52,14 +52,14 @@ Nothing below moves until a call answers.
 
 | ID | Item | Status |
 |---|---|---|
-| T3-1 | Add Wacker et al. 2023 (JPCS 2626:012011) and Sanchez-Arriaga et al. 2024 (WES 9(5):1273-1287) to section 1 and the references. One framing sentence each. The 2026-10-17 review raised Sanchez-Arriaga as T3-10. It stayed deferred. This review adds Wacker. | OPEN. Founder call. Scope near sign-off. |
+| T3-1 | Add Wacker et al. 2023 (JPCS 2626:012011) and Sanchez-Arriaga et al. 2024 (WES 9(5):1273-1287) to section 1 and the references. One framing sentence each. The 2026-10-17 review raised Sanchez-Arriaga as T3-10. It stayed deferred. This review adds Wacker. | RULED A. Add both references through the verification gate. |
 | T3-2 | Print the projection factor formula (cosd(bank)^2.65 times cos(elev)^2.65, `src/bem.jl:149`). Print the sizing inputs behind r_rotor. State the blade mass cubic constant and the ring spacing rule. | OPEN. Author and numbers seats. |
 | T3-3 | Print the numeric margins behind the three Betz screens (register NR-027, NR-034). | OPEN. Author fold. |
 | T3-4 | Name the k range of the heavy end plateau in section 3.2. The register NR-041 reads k 4.0 to 9.0. | OPEN. Author fold. One clause. |
-| T3-5 | Report the ring factor of safety and segment torque margins at the 200 s extension state. The report prints only the bow values there. | OPEN. Founder call. One probe run. |
-| T3-6 | Re-run the three length screen on a passing genome. The signed screen ran on a genome already below the floor. It could not isolate the length trade off. | OPEN. Founder call. Three ODE runs. |
-| T3-7 | The seam parameter that carries the window end power is named P_mean in the fitness seam signature. The evaluator names it P_score. The draft discloses the mismatch. | OPEN. Software seat rename. Low risk. |
-| T3-8 | The evaluator default start mode is :warm. The report records that the warm path rejects every healthy winner. Flip the default to :cold. Pass :warm where the fast path is wanted. | OPEN. Founder call. Code plus one test. |
+| T3-5 | Report the ring factor of safety and segment torque margins at the 200 s extension state. The report prints only the bow values there. | RULED A. Run the 200 s margins probe. |
+| T3-6 | Re-run the three length screen on a passing genome. The signed screen ran on a genome already below the floor. It could not isolate the length trade off. | RULED A. Run the three length screen on a passing genome. |
+| T3-7 | The seam parameter that carries the window end power is named P_mean in the fitness seam signature. The evaluator names it P_score. The draft discloses the mismatch. | RULED A. Rename lands with the code batch. |
+| T3-8 | The evaluator default start mode is :warm. The report records that the warm path rejects every healthy winner. Flip the default to :cold. Pass :warm where the fast path is wanted. | RULED A. Default flips to :cold. Explicit :warm stays where wanted. |
 
 ## T4: minor or formatting
 
@@ -83,9 +83,9 @@ Nothing below moves until a call answers.
 
 | ID | Item | Status |
 |---|---|---|
-| T5-1 | The 57 W offset between the sampled power and the load law stays open for the gate trace probe. The draft discloses it. | OPEN. Founder call. Run the probe or leave open. |
+| T5-1 | The 57 W offset between the sampled power and the load law stays open for the gate trace probe. The draft discloses it. | RULED A. Leave open as the report states. |
 | T5-2 | Blade root FoS, bridle drag, lifter modulation and gust cases stay model boundaries. The draft discloses each. The Wacker and Sanchez-Arriaga citations (T3-1) frame them against prior art. | DEFERRED. Model work. Next report. |
-| T5-3 | The convergence plate (row 16) is unseated. Two text sites point at it for the objective curve. Seat it or reword the pointers. | OPEN. Founder call. Visual pass plus fold. |
+| T5-3 | The convergence plate (row 16) is unseated. Two text sites point at it for the objective curve. Seat it or reword the pointers. | RULED A. Seat row 16. Visual pass first, then fold. |
 
 ## Stale: fixed in the current draft or build
 
