@@ -1,6 +1,7 @@
 # Room response: reviewer reply draft (2026-11-27)
 
-**Status** Draft for the founder to edit and address. Not sent.
+**Status** Founder ruling 2026-11-27: no reply goes out. The file stays
+as the internal record of what the review round adopted.
 
 **Seat** hermes (map). **Read at** `c6165947`.
 
