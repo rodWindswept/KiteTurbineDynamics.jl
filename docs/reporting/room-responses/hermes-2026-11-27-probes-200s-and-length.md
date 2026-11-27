@@ -56,10 +56,16 @@ the longer lengths. The campaign evaluator rejects them.
 
 ## 4. The open finding
 
-The two instruments disagree on the longer shafts. The cause is open.
-The evaluator's zero lift tension at 21.2 and 25.0 m is the strongest
-lead. The software seat owns the diagnosis. Neither verdict is quotable
-as machine behavior until the disagreement is diagnosed.
+The two instruments disagree on the longer shafts. The cause now reads
+diagnosed. The campaign evaluator rejects at 21.2 and 25.0 m on the
+P_available Betz floor before the window runs: the floor reads 4.0117 kW
+at 18.8 m, 3.9037 at 21.2 and 3.7604 at 25.0, against the 4.0 cutoff.
+The floor evaluates the decoded rotor at the rating wind, while the
+decode sizes the rotor for the local wind at the hub. The machine itself
+is healthy at all three lengths (P 5.31, 5.53, 5.84 kW, no breaks). The
+winner passes its own length by 0.3 per cent. The software seat owns the
+fix: re-base the floor on the operating wind, the same basis the ODE
+uses.
 
 The contaminated round also measured the uncommitted F11 rope-drag
 change. Under F11 the evaluator rejects the winner at its own length.

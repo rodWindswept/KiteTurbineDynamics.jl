@@ -81,9 +81,12 @@ below 2.032. The bow creep does not degrade the margins.
 
 The length screen. On the campaign instrument the winner reproduces its
 signed fields at 18.8 m exactly. At 21.2 and 25.0 m the evaluator
-rejects the machine on the drift gate with no rope break and no twist
-crossing. A second instrument passes all three lengths. We do not
-publish either verdict until the disagreement is diagnosed.
+rejects before the window runs, on the P_available Betz floor: the floor
+reads 4.0117 kW at 18.8 m and 3.9037 and 3.7604 at the longer shafts,
+against a 4.0 cutoff. The floor evaluates the decoded rotor at the
+rating wind, while the decode sizes the rotor for the local wind at the
+hub, and the machine itself runs healthily at every length. The fix sits
+at the software seat. The winner passes its own length by 0.3 per cent.
 
 One instrument note. Our first probe round measured a working tree that
 carried an uncommitted rope-drag change. The bench gates caught it. The
