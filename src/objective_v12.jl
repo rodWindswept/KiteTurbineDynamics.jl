@@ -116,7 +116,7 @@ const W_TWIST_KG              = 1.0     # kg per (twist_ratio / twist_margin)²
 const W_UTILISATION_KG        = 20.0    # kg per (fos_hard / FoS_min)²
 
 """
-    appropriate_mass_fitness(P_mean, FoS_min, cfg, mass; twist_ratio=0.0) -> Float64
+    appropriate_mass_fitness(P_score, FoS_min, cfg, mass; twist_ratio=0.0) -> Float64
 
 Mass-plus-penalties fitness (T3, 2026-09-02).  "Good" now means **light AND
 appropriate AND safe**, not merely light.
@@ -142,23 +142,24 @@ Then returns `mass + penalties`, with three soft penalty terms:
 
 Returns `Inf` for the same hard-reject conditions as `mass_min_fitness`.
 """
-function appropriate_mass_fitness(P_mean::Float64, FoS_min::Float64,
+function appropriate_mass_fitness(P_score::Float64, FoS_min::Float64,
                                   cfg::ObjectiveConfig, mass::Float64;
                                   twist_ratio::Float64=0.0)::Float64
     # ── Hard reject gates (unchanged from mass_min_fitness) ──────────────
     (!isfinite(FoS_min) || FoS_min < cfg.fos_hard) && return Inf
-    P_mean < cfg.p_floor_kw && return Inf
+    P_score < cfg.p_floor_kw && return Inf
 
     # ── 1. Over-power penalty — quadratic in the excess above the ceiling ─
-    excess_kw = max(P_mean - cfg.p_ceiling_kw, 0.0)
+    excess_kw = max(P_score - cfg.p_ceiling_kw, 0.0)
     penalty_overpower = W_OVERPOWER_KG_PER_KW2 * excess_kw^2
 
     # ── 2. Over-twist penalty — diverges as twist_ratio approaches 1 ─────
     penalty_twist = 0.0
     if twist_ratio > 0.0
-        r = min(twist_ratio, 1.0)          # r ≥ 1 = collapse; clamp to avoid NaN
-        margin = max(1.0 - r, 1e-6)        # never divide by zero
-        penalty_twist = W_TWIST_KG * (r / margin)^2
+        # The (1 - r) floor lives in TWIST_CHARGE_FLOOR: the capped charge
+        # sits below the 1e9 reject stamp, so a passing design can never
+        # rank worse than a rejected one.
+        penalty_twist = twist_charge(min(twist_ratio, 1.0))
     end
 
     # ── 3. Beam-utilisation penalty — grows as FoS approaches the floor ──

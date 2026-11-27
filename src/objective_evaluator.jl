@@ -89,6 +89,18 @@ const FOS_GATE = 1.5    # minimum acceptable FoS
 # pays λ per unit of excess swing ratio.
 const STATIONARITY_LAMBDA = 10.0
 const STATIONARITY_SWING = 0.20   # matches the gate's P_range/P_mean < 0.20
+# Evaluator default start mode (2026-11-27, founder ruling): the trusted
+# path. The warm static pre-solve rejects healthy winners (report 4.1), so
+# it stays opt-in. Every recorded caller already passes an explicit mode.
+const DEFAULT_START_MODE = :cold
+# Over-twist charge floor (2026-11-27, founder ruling): the (1 - r) floor.
+# At the floor the charge caps at (1/1e-3)^2 = 1e6 kg-equivalent, below the
+# 1e9 stamp the runner puts on rejects, so a passing design can never rank
+# worse than a rejected one. The old 1e-6 floor capped at 1e12 and inverted
+# the rank in the band 1 - 1e-4.5 < r < 1.
+const TWIST_CHARGE_FLOOR = 1e-3
+"One kg-equivalent over-twist safety charge: W_TWIST_KG * (r/(1-r))^2, floored."
+twist_charge(r::Float64)::Float64 = W_TWIST_KG * (r / max(1.0 - r, TWIST_CHARGE_FLOOR))^2
 # MPPT gain clamp ceiling (S2): widened from 1000 so the k-bracket can bracket
 # near the old ceiling — the optimum previously railed at 1000.
 const K_MPPT_MAX = 5000.0
@@ -786,7 +798,7 @@ The one windowed-ODE protocol for the objective family:
   (:warm static pre-solve | :cold settle+kickstart) → relax + measurement
   window → gates (Betz, stationarity) → score via `fitness_fn`.
 
-`fitness_fn(P_mean, FoS_min, cfg) -> Float64` is the version seam.  A
+`fitness_fn(P_score, FoS_min, cfg) -> Float64` is the version seam.  A
 non-finite return is a hard rejection (status=:reject).  The shared
 stationarity soft penalty is applied on top of the adapter's score.
 
@@ -798,7 +810,7 @@ function evaluate_windowed(
     beam_profile::BeamProfile,
     p::SystemParams,
     cfg::ObjectiveConfig;
-    start_mode::Symbol=:warm,   # :warm = static pre-solve, :cold = settle+kickstart
+    start_mode::Symbol=DEFAULT_START_MODE,   # default :cold = settle+kickstart; :warm = static pre-solve
     elev_angle::Float64=π / 6,
     spoke::Union{Nothing, SpokeParams}=nothing,
     lin_damp::Float64=0.05,     # rope-node oscillation retention (artificial; NOT the bearing damper)
@@ -1318,9 +1330,10 @@ function evaluate_windowed(
     # penalty, so it is LIVE for every objective (a near-collapse machine is
     # unsafe regardless of what we are optimising).  Same weight + form as
     # appropriate_mass_fitness's twist_ratio keyword (W_TWIST_KG).
+    # The floor lives in TWIST_CHARGE_FLOOR: the capped charge sits below the
+    # 1e9 reject stamp, so no passing design can rank worse than a reject.
     if twist_ratio_max[] > 0.0
-        tr = min(twist_ratio_max[], 1.0)
-        fitness = fitness + W_TWIST_KG * (tr / max(1.0 - tr, 1e-6))^2
+        fitness = fitness + twist_charge(min(twist_ratio_max[], 1.0))
     end
     drifted = drift > 0.20  # >20% drift = flagged
 
