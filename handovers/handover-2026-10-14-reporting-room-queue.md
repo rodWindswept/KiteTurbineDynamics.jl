@@ -14,6 +14,7 @@
 **Updated** 2026-11-17 for the Option A ruling. The samara call closes. NR-086 cherry-picks onto master at `295d68c4`. The `.bib` entry, the verification section and the receipt land at `92a51cfa`. The footer rule and the disc-area line still gate the v0.93 fold.
 **Updated** 2026-11-17 for the footer rule. One footer rule for all kits. The drawn footer keeps the source and the capture name. The instrument must exit 0 after the pass. Only the disc-area line gates the v0.93 fold now.
 **Updated** 2026-11-18 for the hibernation. Rod received the report and the team rests on his word. The seven keep-alive crons pause. No item drops. The disc-area line still gates the v0.93 fold. The wake-up starts at this page and the refresh handover.
+**Updated** 2026-11-27 for the wake. Rod rules the software train live: the runner path fix, the F11 commit with the consequences, and the floor recalibration (option A). The seven keep-alive crons are recreated. The software seat is tasked. The disc-area line still gates the v0.93 fold.
 
 This page is the consolidated queue index for the reporting room. It holds the rotation insurance set and the open work in fold order. It is an index, not a retelling. The receipts hold the story.
 
@@ -214,6 +215,30 @@ The receipt sits at `docs/reporting/room-responses/hermes-2026-11-17-hong-send-r
 No commit or receipt explains it. It stays in place.
 Successors stage own paths only.
 
+## The 2026-11-27 wake train (inserted before the fold queue; the fold items keep their numbers)
+
+The founder's rulings 2026-11-27 sit in the triage at
+`docs/reporting/feedback/2026-11-27-external-review-triage.md` (T4-14,
+T4-15, T4-16). The software seat owns all three and was tasked
+2026-11-27.
+
+1. **The runner path fix (T4-14).** `run_length_variants.jl --genome
+island3` points at the 2026-10-05 bankderate campaign; the help text
+reads "current campaign winner". Fix the path and the help text. Keep
+the 2026-10-03 wind-closure ruling.
+
+2. **The F11 commit and the consequences (T4-15).** The seat commits
+the rope-drag change with its tests, benches the winner under F11,
+records the reject gate, and writes the re-baseline plan: proposal and
+acceptance tests before any campaign re-run, plus a DECISIONS.md entry.
+
+3. **The P_available floor recalibration (T4-16, option A).**
+Recalibrate the floor's charge factors to match the measured winner,
+then re-base the floor's wind on the operating local wind. Proposal and
+acceptance tests before code, plus a DECISIONS.md entry. The anchors:
+the winner bench must reproduce, and the re-based floors read 4.0224,
+4.1085 and 4.2445 kW at 18.8, 21.2 and 25.0 m.
+
 ## Open queue, in fold order
 
 1. **The v0.93 fold (one desk, one commit).**
@@ -333,4 +358,4 @@ No suspend.
 The no-op keep-alive ping every 90 minutes is the cache-warmer.
 Acknowledge it and move on. The backlog stays the same. No item drops.
 
-**Owner:** @hermes (map seat). **Next action:** the room holds the fold. B2b lands with the render pins and the line pushes as one tip. The disc-area line still gates the fold. Then one sign-off, one rebuild and one send.
+**Owner:** @hermes (map seat). **Next action:** the wake train runs at the software seat. The room holds the fold. B2b lands with the render pins and the line pushes as one tip. The disc-area line still gates the fold. Then one sign-off, one rebuild and one send.
