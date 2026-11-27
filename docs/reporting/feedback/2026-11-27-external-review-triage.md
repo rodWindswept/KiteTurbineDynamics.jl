@@ -20,6 +20,12 @@ The dispositions were read against the draft v0.93, the signed
 register, the evaluator source and the figure kit records on
 2026-11-27.
 
+**Founder calls (2026-11-27).** Five calls sit open with the founder.
+They cover the literature additions (T3-1), the code fixes (T2-1,
+T3-7, T3-8), the two probe runs (T3-5, T3-6), the convergence plate
+(T5-3) and the 57 W gate trace probe (T5-1). No answer recorded yet.
+Nothing below moves until a call answers.
+
 ---
 
 ## T1: definitive errors
