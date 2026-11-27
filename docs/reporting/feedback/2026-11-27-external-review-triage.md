@@ -77,7 +77,8 @@ stays open as stated (T5-1).
 | T4-10 | State the lifter mass allocation of 5.0 kg where the sizing mass appears. | DONE (`838ae73e` fold, `9a5991c2` code) |
 | T4-11 | Note that the window mean speed of 13.38 rad/s reads on the ground ring and the topmost ring. | DONE (`838ae73e` fold, `9a5991c2` code) |
 | T4-12 | The Nomenclature section stays empty. Track D fills it before release. | OPEN. Track D. |
-| T4-13 | Add a sub-heading for the length screen history in section 3.3. | DONE (`838ae73e` fold, `9a5991c2` code) |
+| T4-13 | Add a sub-heading for the length screen history in section 3.3. | DONE (`838ae73e` fold) |
+| T4-14 | The runner script `run_length_variants.jl` reads its `--genome island3` slot from the 2026-10-05 `bankderate` campaign path, while the help text reads "current campaign winner". The bankderate2 winner lives one directory over. The 2026-11-27 length screen ran twice: once on the stale path (the pre-fold genome, reproducing the signed below-floor story) and once with the explicit CSV. | OPEN. Software seat. Fix the path or the help text. |
 
 ## T5: release blockers already flagged in the draft
 
