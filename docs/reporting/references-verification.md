@@ -4,6 +4,12 @@
 
 **Date** 2026-10-08. **Status** PASS, 15 of 18 checked, 3 open. **Owner** @science-writer. **Readers** the report room, @author, @hermes.
 
+Addendum (2026-11-27, hermes seat, founder call 1 option A): the two
+2026-11-27 review references join the checked table above. Both DOIs
+were read from their publisher pages on 2026-11-27. The checked count
+reads 19 of 21. The two unpublished entries (Hancock, Tveide) stay as
+they were.
+
 ## 1. Scope and method
 
 This record covers the verification pass on `docs/reporting/references.bib` (seed `a7ca235`). The pass ran on 2026-10-08.
@@ -34,6 +40,8 @@ Result: 15 of 18 entries verified. Three entries hold no public source yet. They
 | `aull2020design` | Crossref, `10.3390/automation1010001` | Automation 1(1):1-16, 2020. The DOI note holds. |
 | `joshi2023value` | Crossref, `10.3390/en16042075` | Energies 16(4):2075, 2023. |
 | `weber2021challenges` | energy.gov PDF and the OSTI record `10.2172/1813974` | Both live. The companion DOI resolves to "Airborne Wind Energy", August 2021. The same DOE URL stands in the reference list of `joshi2025system`. |
+| `wacker2023newmodel` | IOPscience record page, `10.1088/1742-6596/2626/1/012011` | JPCS 2626(1):012011, 2023, EERA DeepWind 2023. Authors, journal and volume match. The WES 2024 reference list cites the same entry. Verified 2026-11-27. |
+| `sanchezarriaga2024dynamic` | Copernicus WES article page, `10.5194/wes-9-1273-2024` | WES 9:1273-1287, 2024. All four authors, the title, the page range and the DOI match. Verified 2026-11-27. |
 
 ## 3. Corrections and rulings applied
 

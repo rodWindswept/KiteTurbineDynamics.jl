@@ -164,6 +164,8 @@ Flather recorded the rope-drive physics that the TRPT descends from [8].
 Benhaïem and Schmehl analysed the torque path of a rotating reel [9].
 Tulloch modelled the Daisy TRPT and checked the model against measured flight windows [10].
 Daisy is the experimental prototype rotary kite turbine whose measured flight data anchor the model (NR-056).
+Wacker optimised the steady-state TRPT structure and aerodynamics together, over the 10 to 50 kW scale, with tether drag and twist limits in the model [20].
+Sánchez-Arriaga measured and modelled the dynamic bending, torsion and collapse of a rotary tensegrity shaft [21].
 This report extends that line of work.
 
 ## 2 Methods
@@ -219,7 +221,7 @@ $$r_{\mathrm{rotor}}=\sqrt{\frac{P}{f_{\mathrm{proj}}\,C_{p}\,0.5\,\rho\,\pi\,v^
 
 P is the rotor power share and v is the local wind speed at the ring.
 Cp is the blade-element table coefficient at the sizing tip-speed ratio.
-$f_{\mathrm{proj}}$ is the bank-and-elevation projection factor.
+$f_{\mathrm{proj}}$ is the bank-and-elevation projection factor: the bank cosine to the power 2.65 times the elevation cosine to the power 2.65 (NR-019).
 The winner decode gives r_rotor 2.434 m (NR-050).
 
 Each of these is one design value the search sets.
@@ -315,7 +317,9 @@ The crossing limit follows (NR-053):
 $$\delta\alpha^{*}=2\arcsin\left(\frac{L_{\mathrm{seg}}}{\sqrt{2\left(L_{\mathrm{seg}}^{2}+2r_{\mathrm{seg}}^{2}\right)}}\right)$$
 
 The term $r_{\mathrm{seg}}$ is the larger of the two ring radii at the segment.
-The term $L_{\mathrm{seg}}$ is the segment length between the two rings.
+The term $L_{\mathrm{seg}}$ reads the live distance between the two ring centres in the ODE state.
+The limit sits below 90 degrees for every geometry and tends to 90 degrees as the segment lengthens.
+The appendix states how the limit sits among the other twist bounds.
 
 ### 2.3 The operating point and load selection
 
@@ -453,6 +457,7 @@ Each island runs 31 generations in total, generation indices 0 to
 
 Each island starts from its own random seed (42 plus the island
 number minus one), so the three islands drift apart.
+The islands count from one, so the seeds read 42, 43 and 44.
 No member moves between islands.
 Each new member forms by a standard DE rule.
 The mutation takes the difference of two members, scales it by a factor F, and adds it to a third.
@@ -539,7 +544,7 @@ The per-wind check on the power curve is a figure check, and it is not this gate
 
 The power floor reads the window-end power against 5.0 kW (NR-027, NR-039).
 The safety floor reads the window-minimum factor of safety against 2.5 (NR-015).
-The seam names its power parameter P_mean, and the value it carries is the window-end power.
+The seam names its power parameter P_score, and the value it carries is the window-end power.
 The report prints the window end as the power behind the floor.
 
 A torsional safety floor of 1.5 belongs to the design-verification path (NR-052).
@@ -578,22 +583,21 @@ The twist charge clamps r to one.
 At r equal to one the segment reaches the crossing limit, so the
 ratio r over (1 minus r) would divide by zero.
 
-The code floors the denominator at 1e-6.
-The ratio reads one million at the limit and stays finite.
-The floor caps the ratio.
-The charge at that cap sits above the 1e9 reject cost.
-An ok design within a whisker of the limit scores below every reject.
+The code floors the denominator at 1e-3.
+The ratio reads one thousand at the limit and stays finite.
+The charge caps at 1e6 kg-equivalent.
+The cap sits below the 1e9 cost stamped on rejects, so every ok design scores below every reject (NR-046).
 
-The twist gate flags a segment that passes its limit, so a design
-at the limit exactly reaches the floor (NR-046).
+The twist gate flags a segment that passes its limit.
+A design that crosses its limit fails the gate, not the charge.
 
 #### 2.4.8 The reject seam
 
 A rejected design carries no score (NR-046).
 The evaluator carries Inf for a rejected design.
 The runner stamps the search cost `1e9` on every non-ok design (NR-046).
-No reject ranks above an ok design at the campaign margins.
-One edge case exists near the twist limit, and section 2.4.7 states it.
+No reject ranks above an ok design.
+The twist charge cap sits below the reject cost, so no passing design near the limit ranks worse than a reject.
 The search cannot trade power or safety against mass.
 
 The differential-evolution campaign fixed the configuration below.
@@ -634,7 +638,7 @@ The probes that compare the paths sit in scripts/probe_rapid_vs_ode_winners.jl a
 The register header pins their commits.
 
 The rapid path is the less reliable of the two.
-It once rejected all three winners, through gate placement and not the machine (NR-013).
+It once rejected all three island winners, through gate placement and not the machine (NR-013).
 Section 4.1 holds the record, and the fix has landed.
 
 ### 2.6 Reproducibility
@@ -692,7 +696,7 @@ The window test is a separate reading.
 
 It compares P_mean and P_end.
 The two agree below 0.5 per cent at every row of the load sweep (NR-041).
-The heavy-end rows of that sweep sit in a band, 8.9475 to 8.9511 kW at 4 dp.
+The heavy-end rows of that sweep, k 4.0 to 9.0, sit in a band, 8.9475 to 8.9511 kW at 4 dp (NR-041).
 The register reads that band as a plateau.
 
 ### 3.3 The winner
@@ -714,7 +718,7 @@ Its operating point reads as follows.
 | Minimum factor of safety | 14.972 | NR-009 |
 | Window power swing | 0.029 kW | NR-014 |
 | Settle angular speed | 10.170 rad/s | NR-016 |
-| Window-mean speed | 13.38 rad/s | NR-029 |
+| Window-mean speed, ground and topmost rings | 13.38 rad/s | NR-029 |
 | Delivered torque | 396.76 N·m | NR-030 |
 | Airborne mass | 25.698 kg | NR-018 |
 | Topmost ring radius | 4.580 m | NR-011 |
@@ -762,6 +766,7 @@ The cause of the bow is open.
 Gravity, frame drag and line drag all act in the wind-height plane.
 The model carries each.
 The straight-down direction does not by itself attribute the split between them.
+The measured shaft dynamics in the literature cover the same bending and collapse questions on a comparable machine [21].
 
 The swept area reads 45.9733 square metres raw and 39.4912 square metres on the wind-normal basis (NR-033).
 The air density reads 1.225 kilograms per cubic metre (NR-034).
@@ -771,6 +776,9 @@ The rotor Cp reads from the AeroDyn v5.0.0 blade element momentum
 The value reads 0.2944 at the ring speed ratio, and
 0.2258 at the tip-speed ratio (NR-031, NR-032).
 The Betz ceiling reads 19.1304 kW, and the winner delivers 27.75 per cent of it (NR-034).
+The ceiling applies the untilted Betz coefficient 16/27 to the wind-normal area at the reference wind (NR-034).
+The reference station reads 9.412 m, and the design hub at 9.4000 m reads the same speed to the quoted digits (NR-056).
+The Glauert tilted-disc ceiling reads 0.5192 on the disc area, which divides by cos 30 degrees to 0.5995 on the wind-normal area, above the untilted 16/27 (NR-086).
 
 The winner clears each checked gate.
 
@@ -780,7 +788,7 @@ The winner clears each checked gate.
 | Structural FoS floor | 2.5 | pass, 14.972 minimum. 14.972 on 2.5, margin +12.472 / +498.9 per cent, 5.99 times | NR-009, NR-015 |
 | Clearance | blade-tip gate | pass, 5.468 m, margin +3.968 m | +264.5 per cent, 3.65 times | NR-042 |
 | Twist | per-segment limits | pass, all five segments within limit | S1 binds: 33.946 deg against the 72.25 deg realisability floor, 2.13 times (NR-053). Against 98.859 deg `δcrit`, 2.91 times (NR-022). Crossing ratio 0.4393, 2.28 times (NR-052) | NR-022, NR-052, NR-053 |
-| Torsional capacity | capacity/demand | least margin 2.03 at S1 | +102.9 per cent above unity, 2.03 times | NR-040 |
+| Torsional capacity | capacity/demand | least margin 2.03 at S1 | +102.9 per cent above unity, 2.03 times. Against the 1.5 gate: 1.35 times, +35.2 per cent | NR-040 |
 | Rope break | none on the window | pass on the cold path | the warm path rejects healthy winners | NR-012, NR-013 |
 
 The gate set reads per class.
@@ -803,7 +811,8 @@ The lift acts throughout operation, not only at spin-up.
 
 The team sizes the lift line up front.
 The lifter sizing holds a 1.5 margin on the vertical load at the lift bearing.
-The sizing mass is the airborne mass without the lifter itself, 20.698 kilograms.
+The lifter allocation reads 5.000 kilograms (NR-026).
+The sizing mass is the airborne mass without the lifter itself: 25.698 minus 5.000 reads 20.698 kilograms.
 The kite carries its own weight (2026-08-21 ruling).
 
 The vertical load is 1.5 × 20.698 × 9.81 = 304.6 newtons.
@@ -852,7 +861,7 @@ This run also trades breadth for fidelity: fewer evaluations, each on the measur
 It stopped early: a screen, not a survey.
 This report covers the wind-authority era campaign and the recorded corrections that shaped it.
 
-The length screen ran 2026-10-05 on the pre-fold island-3 winner.
+**The length screen and the era record.** The length screen ran 2026-10-05 on the pre-fold island-3 winner.
 Two terms name the two states of that design.
 The pre-fold winner is the island-3 genome as it then stood,
 r_hub 3.8347 m and blade_scale_top 0.6994.
@@ -1238,7 +1247,7 @@ signed row.
 
 The signed length screen varied length alone on one pre-fold genome.
 Every screened row read below the power floor. The folded class passed
-at the base length. The record sits in section 2.3.
+at the base length. The record sits in section 3.3.
 
 The programme takes one validation step at the Daisy scale. The mission
 target is a displaced-cost metric, set out in phase G of the programme
@@ -1257,7 +1266,7 @@ None of the three carries a scored result.
 The question is whether cyclic pitch or cyclic banking can act on one blade.
 It could also act on the whole rotor together.
 A cyclic input changes the pitch or the bank around the revolution.
-The Some AWE group studies cyclic pitch on a rotary kite [18].
+The SomeAWE group studies cyclic pitch on a rotary kite [18].
 
 Today the bridles attach each blade to the network, and that attachment sets the pitch and the bank.
 Both angles stay fixed all the way round, so the rotor has no cyclic input today.
@@ -1312,7 +1321,7 @@ Each entry prints the DOI where the source carries one.
 A bracketed number in the body points at its entry here.
 Entries 1 to 10 sit in the order the body first names them.
 
-Nineteen sources follow.
+Twenty-one sources follow.
 The Hancock deck cites as unpublished.
 The founder dropped the Ranneberg entry.
 
@@ -1357,7 +1366,7 @@ Automation 1(1), 1-16, 2020. DOI 10.3390/automation1010001.
 14. Joshi, R., Kruijff, M. and Schmehl, R. "Value-Driven System Design of Utility-Scale Airborne Wind Energy".
 Energies 16(4), 2075, 2023. DOI 10.3390/en16042075.
 
-15. Weber, J. and eleven others. "Challenges and Opportunities for Airborne Wind Energy in the United States". Report to Congress, National Renewable Energy Laboratory, Golden, CO, November 2021.
+15. Weber, J. et al. "Challenges and Opportunities for Airborne Wind Energy in the United States". Report to Congress, National Renewable Energy Laboratory, Golden, CO, November 2021.
 https://www.energy.gov/sites/default/files/2021-12/report-to-congress-challenges-opportunities-airborne-wind-energy-united-states.pdf
 
 16. Jamieson, P. and Branney, M. "Multi-rotors: a solution to 20 MW and beyond?".
@@ -1371,6 +1380,12 @@ https://someawe.org/?p=196
 
 19. Tveide, T. "Parameter Fibers". Public page, math.osp.no/parameter-fibers. Private communication, November 2026.
 Unpublished.
+
+20. Wacker, J., McWilliam, M., Muskulus, M. and Gaunaa, M. "New model for structural optimisation of airborne wind energy systems with rotary transmission".
+Journal of Physics: Conference Series 2626(1), 012011, 2023. DOI 10.1088/1742-6596/2626/1/012011.
+
+21. Sánchez-Arriaga, G., Cerrillo-Vacas, A., Unterweger, D. and Beaupoil, C. "Dynamic analysis of the tensegrity structure of a rotary airborne wind energy machine".
+Wind Energy Science 9(5), 1273-1287, 2024. DOI 10.5194/wes-9-1273-2024.
 
 ## 9 Data availability and reproducibility
 
@@ -1402,7 +1417,7 @@ analysis room and the seat notes sit in
 `docs/reporting/draft-tracker.md`. The body carries only
 reader-facing material.
 
-Seventeen of the nineteen reference entries carry verified sources.
+Nineteen of the twenty-one reference entries carry verified sources.
 
 ## Appendix: Claims and evidence
 
@@ -1536,12 +1551,14 @@ S1 reads 2.03 and S5 reads 2.69 (NR-040).
 The extra digits wait on the display ruling of the numbers seat.
 
 For a fixed twist, the segment torque falls with the line length.
+The exact form keeps the twisted height in the denominator:
 
-$$\tau = \frac{T \, r_0 r_1 \sin \delta}{L}
-\qquad\Rightarrow\qquad
-\tau = 0 \text{ at } \delta = 180^{\circ}
-\qquad (l \geq r_0 + r_1)$$
+$$\tau = \frac{T_N \, r_0 r_1 \sin \delta}{h(\delta)}$$
 
+For a long shaft $h(\delta)$ reads close to $l$, so the torque falls as $1/l$.
+The torque reaches zero at $\delta = 180^{\circ}$ for $l > r_0 + r_1$.
+At the equality $l = r_0 + r_1$ the limit reads $T_N \sqrt{r_0 r_1}$, not zero.
+The code documents the same corner in `src/trpt_twist_limit.jl`.
 Below that length the rings meet first, and the torque does not cross zero.
 
 The zero crossing is a separate geometric bound.
@@ -1552,6 +1569,17 @@ $$\delta_{\mathrm{zero}} = \pi \qquad (l \geq r_0 + r_1)$$
 $$\delta_{\mathrm{zero}} =
 \arccos \frac{r_0^2 + r_1^2 - l^2}{2 r_0 r_1}
 \qquad (l < r_0 + r_1)$$
+
+The campaign gates the live twist against a discrete crossing bound (NR-053):
+
+$$\delta\alpha^{*} = 2 \arcsin \frac{L_{\mathrm{seg}}}{\sqrt{2\left(L_{\mathrm{seg}}^{2} + 2 r_{\mathrm{seg}}^{2}\right)}},
+\qquad
+r_{\mathrm{seg}} = \max(r_0, r_1)$$
+
+The term $L_{\mathrm{seg}}$ reads the live distance between the two ring centres in the ODE state.
+The bound sits below 90 degrees for every geometry and tends to 90 degrees as the segment lengthens.
+It reads tighter than the continuum sin law and the zero crossing above (DECISIONS [2026-09-20]).
+For the winner segment S1 the four bounds order 72.25, 77.27, 98.859 and 180 degrees (NR-022, NR-052, NR-053).
 
 The normalised response curve follows from the same two angles.
 

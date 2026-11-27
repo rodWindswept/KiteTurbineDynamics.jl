@@ -1275,3 +1275,18 @@ The sentence takes its own paragraph, so the Tulloch line and the credit do not 
 
 Words hold at 12,989. STE reads 30 at 0.23, from 32 at 0.25.
 The cited count holds at 60, every one signed.
+
+### The external-review fold (2026-11-27, hermes, map seat)
+
+The founder ruled option A on all five calls of the 2026-11-27 external review.
+This entry records the fold that landed with the rulings.
+
+The code batch lands three fixes: the twist charge floor moves from 1e-6 to 1e-3, the evaluator default start mode flips to :cold, and the seam parameter renames to P_score. Each fix carries a unit test (test_objective_seam.jl).
+
+The draft fold covers the fixed-twist appendix block, the discrete crossing bound block, the Betz ceiling basis, the torsional margin cell, the reference station wording, the seam sentence, the plateau k range, the projection factor sentence, the lifter allocation, the sub-heading, the bow literature clause, the two new reference entries and the four minor wording fixes (SomeAWE, Weber et al., island seeds, island winners).
+
+The two references verified against their publisher pages on 2026-11-27. The list reads twenty-one: nineteen verified, Hancock and Tveide unpublished.
+
+The convergence plate row 16 waits on the founder visual pass. The 57 W probe stays open. The two probe runs (200 s margins, three length screen) wait on the compute slots.
+
+Hermes, 2026-11-27.
