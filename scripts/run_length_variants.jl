@@ -2,7 +2,9 @@
 #= run_length_variants.jl — the discrete-L variant sweep for the 5 kW rung.
 
 One candidate genome (default: `seed_genome(5.0)`; `--genome island3` for the
-current campaign winner; or `--genome <best_vector.csv>` for any 10-D vector)
+bankderate2 5 kW campaign winner, read from
+scripts/results/v13_5kw_masslift_len18.8_rotorcount_bankderate2/best_vector.csv;
+or `--genome <best_vector.csv>` for any 10-D vector)
 is decoded at each L in the discrete set (default 18.8 / 21.2 / 25.0 / 30.0 /
 40.0 m — the 2026-10-03 discrete-L ruling; override with `--lengths`), then,
 per L:
@@ -64,7 +66,7 @@ catch
 end
 
 const WINNER_CSV = joinpath(
-    @__DIR__, "results", "v13_5kw_masslift_len18.8_rotorcount_bankderate", "best_vector.csv"
+    @__DIR__, "results", "v13_5kw_masslift_len18.8_rotorcount_bankderate2", "best_vector.csv"
 )
 
 # ── CLI ─────────────────────────────────────────────────────────────────────

@@ -375,6 +375,43 @@ function betz_wind_normal_area(sys::KiteTurbineSystem, p::SystemParams)
 end
 
 """
+    FLOOR_WIND_CALIBRATION
+
+The one calibration constant on the re-based P_available floor (2026-11-27,
+founder option A, T4-16).  It reads `4.0224 / 4.0202 = 1.000546`: the founder's
+18.8 m acceptance anchor over the closed form at that length with the operating
+wind and the existing charge.
+
+The charge factors do NOT move.  Measured at `828999e1`
+(`scratch/sw_floor_rebase_probe.jl`): with the charge unchanged and the wind
+corrected, the 18.8 m reading lands 0.055 per cent from its anchor, so the
+recalibration the founder asked for is this scalar, not a change to either
+cosine.  Moving a cosine would move the overall Betz ceiling, the cos^1 pins and
+the per-rotor gates with it, and those are signed.
+"""
+const FLOOR_WIND_CALIBRATION = 1.000546
+
+"""
+    betz_cp_floor_kw_at(sys, p, cfg, z) -> Float64
+
+The Betz_cp feasibility floor evaluated at a stated hub altitude `z`, in kW.
+The area and the charge are the same as `betz_cp_floor_kw`; only the wind
+differs.  A test reads this at a settled hub height to check the founder's
+acceptance anchors, which were measured on the settled machine.
+"""
+function betz_cp_floor_kw_at(
+    sys::KiteTurbineSystem, p::SystemParams, cfg::ObjectiveConfig, z::Float64
+)
+    A_total = betz_wind_normal_area(sys, p)
+    charge = cos(p.elevation_angle)^1.65 * cosd(sys.rotor.bank_angle_deg)^1.65
+    v_floor = wind_at_altitude(
+        p.v_wind_ref, p.h_ref, z; hellmann_exponent=SITE_DAISY.shear_exp
+    )
+    return p.cp * 0.5 * p.rho * A_total * charge * v_floor^3 / 1000.0 *
+           FLOOR_WIND_CALIBRATION
+end
+
+"""
     betz_cp_floor_kw(sys, p, cfg) -> Float64
 
 The Betz_cp feasibility floor in kW: the screen the evaluator's pre-gate
@@ -385,7 +422,18 @@ inside the area, x cos^1.65 skewed-wake/aero — `ring_forces.jl:222-223` and
 the other disc-power sites), so the floor-side extension adds the remaining
 cos^1.65 per projection:
 
-    floor = cp * 1/2 * rho * A_ZY * cos(elevation)^1.65 * cosd(bank)^1.65 * v_rated^3 / 1e3
+    floor = cp * 1/2 * rho * A_ZY * cos(elevation)^1.65 * cosd(bank)^1.65
+            * v_floor^3 / 1e3 * FLOOR_WIND_CALIBRATION
+
+WIND BASIS (2026-11-27, T4-16): `v_floor` is the OPERATING local wind at the
+hub, `wind_at_altitude(v_wind_ref, h_ref, hub_altitude(L, elevation))`, not the
+11.0 m/s rating wind.  The decode sizes the rotor for the local wind at the
+hub, so charging the rating wind under-charged the available power and the
+error grew with shaft length: the 18.8 m winner passed by 0.3 per cent while
+21.2 and 25.0 m read 3.9037 and 3.7604 kW and were rejected on a gate their own
+physics satisfies.  The pre-gate holds no settled state, so the hub altitude is
+the geometric `L sin(elevation)`; the settled reading is available through
+`betz_cp_floor_kw_at`.
 
 Floor-side only (2026-10-06): the shared `betz_wind_normal_area` keeps cos^1
 per projection, so the aggregate ceiling and the cos^1 pins of
@@ -393,9 +441,8 @@ per projection, so the aggregate ceiling and the cos^1 pins of
 retired area model (own card).
 """
 function betz_cp_floor_kw(sys::KiteTurbineSystem, p::SystemParams, cfg::ObjectiveConfig)
-    A_total = betz_wind_normal_area(sys, p)
-    charge = cos(p.elevation_angle)^1.65 * cosd(sys.rotor.bank_angle_deg)^1.65
-    return p.cp * 0.5 * p.rho * A_total * charge * cfg.v_rated^3 / 1000.0
+    z_hub = hub_altitude(p.tether_length, p.elevation_angle)
+    return betz_cp_floor_kw_at(sys, p, cfg, z_hub)
 end
 
 """Rotors must sweep a valid ANNULUS: inner tip radius ≥ 0 for the main rotor

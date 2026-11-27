@@ -59,6 +59,114 @@ campaign, not to bankderate2.
 implementation gate. It is not wired into `runtests.jl`. No draft numeral, no
 register row and no campaign CSV moves until a re-run is ruled.
 
+## [2026-11-10] F11 lands: the ring-end drag reads the attachment orbital velocity
+
+**Context.** F11 (`docs/validation/trpt-reference/03-repo-findings.md`) recorded
+that the rope kernel's drag reads the ring CENTRE velocity (held at zero), so
+every ring-end sub-segment under-counts its drag. The fix was designed on
+2026-09-26 (`docs/plans/2026-09-26-ring-end-drag-velocity.md`) and parked on
+`wip/f11-ring-end-velocity-2026-09-26` until F13 gated its magnitude. The W13
+probe (`docs/validation/2026-11-10-w13-tether-factor-probe.md`) supplied the
+gate: F11-fixed ODE tether drag 1993 W against 826 W as modelled at the settled
+state. **Ruled 2026-11-10 (Rod, work division §8 decisions 15/16): un-park F11,
+land it alone, then a fresh W13 re-probe, then the tether factor as its own
+commit.**
+
+**Decided.** `compute_rope_forces!` (`src/rope_forces.jl`) adds
+`omega_ring * (shaft_dir x r_attach)` to the DRAG's end velocities for every
+ring end (`va_eff`/`vb_eff`), formed before the drag block so the drag velocity
+and the moment arm use the same vector. The tension damper keeps the raw views.
+The ground ring's term follows its own spin; a zero spin leaves the attachment
+undisturbed. The mechanism is the parked branch `f3d0362`, ported to the current
+tree.
+
+**Measured (2026-11-10, S2 seed, omega 10.196 rad/s).** The drag torque at the
+settled state moved from -22.77 N.m to -39.34 N.m (4.5 % of the rotor torque,
+inside the recorded 5-60 N.m bracket). Per-ring: the hub ring holds 83 %, the
+transition ring 14 %, rings 1-7 about 3 %. The fixed kernel's still-air TRPT
+drag (1664 W) agrees with Tallak's closed form (1570 W) within 6 %; the bridle
+share (about 353 W) is carried by the ODE but by no static model (F10).
+
+**Suites.** Fast 2644/2644. Acceptance: the F11 testset is GREEN (RED first),
+and the two fixture re-calibrations are documented in the test files: the
+drag-balance large-radius window now reads the top three rings by construction
+(the September "rings 10-12" was a 13-ring-machine artifact), and the gate A5
+break fixture re-calibrated (blade scale 0.7 -> 0.8 at e_modulus 0.7e9, measured
+grid in `scratch/probe_a5_retune.jl`). Two acceptance reds remain, both ruling
+items: `test_evaluator_v13` B6c (the S2 winner's P_mean falls marginally under
+the 5.0 kW floor under the honest drag: blade_scale_top is already pinned at the
+1.0 box cap) and `test_physics_path_ode` P2 (the fold-retired toggle guard,
+work division §7 decision 11, pre-existing).
+
+**Status.** LANDED `ba45e81a`, suite 2667/2667. A physics-era boundary:
+campaign CSVs re-stamped when a re-run is ruled.
+
+## [2026-11-27] F11 re-baseline: the landing costs the winner its own length
+
+**Context.** F11 landed (entry above) and the 2026-11-27 order required the
+consequences named before any campaign re-run. One bench, one genome, one
+length, two trees (`scratch/sw_f11_winner_bench.jl`, bankderate2 winner, 18.8 m).
+
+**Measured.** Clean tree `86c2b7f2`: status ok, fitness 27.3635412663488,
+P_end 5.3141 kW, FoS_min 14.9718, twist 0.43935, omega_eq 10.169820334285198.
+Every recorded winner field reproduces, which gates the bench. F11 tree
+`828999e1`: status reject, fitness Inf, P_mean 4.3077 kW, P_end 4.3130 kW,
+FoS_min 15.2949, twist 0.38977, omega_eq 10.169820334285198 — identical omega,
+so the delta is the drag term alone.
+
+**The gate that rejects.** Not the Betz floor (4.0117 kW against 4.0), not the
+ceiling (4.31 against 19.09), not twist (0.3898), not FoS (15.29 against 2.5),
+no break, window stationary. The fitness seam's power floor rejects: P_end
+4.3130 kW against the 5.0 kW floor, so `appropriate_mass_fitness` returns Inf
+and the row reads an honest reject. F11 costs 1.0011 kW of sustained power,
+18.8 per cent of the signed value.
+
+**Decided.** The re-baseline runs on a founder ruling, not on this seat. Three
+routes are costed in `docs/plans/2026-11-27-f11-rebaseline.md`: geometry
+headroom (the top blade scale is pinned at the 1.0 cap), the MPPT operating
+point, and the floor basis. Acceptance tests A1-A6 read RED today and must read
+GREEN on the re-baselined tree, before any campaign.
+
+**Status.** F11 landed on its own commit. No campaign re-run, no CSV re-stamp,
+no draft numeral and no register row moves until the founder rules.
+
+## [2026-11-27] The P_available Betz floor charges the operating hub wind
+
+**Context.** T4-16: the floor charged the swept area at the 11.0 m/s rating wind
+while the decode sized the rotor for the local wind at the hub. The error grows
+with shaft length: 4.0117 kW at 18.8 m (passes by 0.3 per cent), 3.9037 at 21.2
+and 3.7604 at 25.0, against a 4.0 kW threshold. Longer machines tripped a gate
+their own physics satisfies.
+
+**Decided.** `betz_cp_floor_kw` charges `wind_at_altitude(v_wind_ref, h_ref,
+hub_altitude(L, elevation); hellmann_exponent=SITE_DAISY.shear_exp)` — the same
+basis the evaluator's ODE uses — and carries one named scalar,
+`FLOOR_WIND_CALIBRATION = 1.000546`. The area (`betz_wind_normal_area`, cos^1
+per projection), the charge (cos(elevation)^1.65 x cosd(bank)^1.65), the overall
+Betz ceiling, the cos^1 pins and the per-rotor ceilings do not move. A new
+`betz_cp_floor_kw_at(sys, p, cfg, z)` serves a stated hub height so a test can
+read the settled basis.
+
+**Why the charge stays.** The founder asked for the charge factors to be
+recalibrated to match the measured winner. The measurement says the charge
+already matches: with the charge unchanged and the wind corrected, the 18.8 m
+reading lands 0.055 per cent from its anchor. The recalibration is the scalar,
+not a cosine; moving a cosine would move the signed pins with it.
+
+**Measured** (`scratch/sw_floor_rebase_probe.jl`, tree `828999e1`). The re-based
+closed form at the geometric hub reads 4.0224 kW at 18.8 m, 4.1209 at 21.2 and
+4.2603 at 25.0. Read at the settled hub heights the founder's anchors were
+measured on (10.539 and 12.408 m), it reads 4.1084 and 4.2444 against the
+anchors 4.1085 and 4.2445. The 0.3 to 0.4 per cent gap between the two readings
+is the settled hub standing below the geometric one; a pre-gate holds no settled
+state.
+
+**Suites.** `test/test_betz_floor_rebase.jl` reads 9/9 GREEN and is wired into
+`runtests.jl`. The winner bench on the clean tree still reproduces P_end 5.3141
+kW, FoS_min 14.9718, twist 0.43935 and fitness 27.3635412663488.
+
+**Status.** Landed. No campaign re-run and no signed row moves.
+
 ## [2026-10-20] The LHS cartography harness loads every design at its own rated power
 
 **Context.** `scripts/run_lhs_cartography.jl` called

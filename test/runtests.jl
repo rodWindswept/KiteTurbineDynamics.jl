@@ -69,4 +69,5 @@ using KiteTurbineDynamics
     include("test_wind_authority.jl")  # 2026-10-03: one wind authority — shear exponent comes from the site spec (aero-validator)
     include("test_structural_pass_ungated.jl")  # 2026-11-01: per-genome structural pass, min_torsional_fos ungated (RF-20); start_mode guard
     include("test_objective_seam.jl")  # 2026-11-27: twist charge floor, default :cold, seam tier order (hermes)
+    include("test_betz_floor_rebase.jl")  # 2026-11-27: P_available floor charges the operating hub wind (T4-16)
 end
