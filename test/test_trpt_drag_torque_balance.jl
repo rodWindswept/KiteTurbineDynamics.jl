@@ -76,7 +76,13 @@ w = omega[1]
 hub_r = (sys.nodes[sys.ring_ids[Nr]]::RingNode).radius
 
 total_drag = sum(tau_drag)
-large_radius = sum(tau_drag[(Nr - 3):(Nr - 1)])     # rings 10, 11, 12
+# The top three airborne rings.  The September machine had 13 rings and its
+# window read "rings 10, 11, 12"; on the 9-ring S2 machine that window
+# excluded the hub ring and read 15 % of the drag.  Measured 2026-11-10 with
+# the F11 fix landed (per-ring table: scratch/probe_f11_ring_distribution.jl):
+# the hub ring holds 83 %, the transition ring 14 %, rings 1-7 about 3 %.
+# The window is built from Nr so it tracks the machine.
+large_radius = sum(tau_drag[max(2, Nr - 2):Nr])
 
 @printf("\nTRPT drag torque balance\n")
 @printf("  omega            %8.3f rad/s\n", w)
@@ -85,7 +91,7 @@ large_radius = sum(tau_drag[(Nr - 3):(Nr - 1)])     # rings 10, 11, 12
 @printf("  drag torque      %+9.3f N.m\n", total_drag)
 @printf("  drag power       %+9.3f kW\n", total_drag * w / 1000)
 @printf("  drag / rotor     %8.1f %%\n", 100 * abs(total_drag) / abs(tau_aero))
-@printf("  rings 10-12 hold %8.1f %% of the drag\n",
+@printf("  top three rings hold %8.1f %% of the drag\n",
     100 * abs(large_radius) / abs(total_drag))
 @printf("  motion-only drag %+9.3f N.m (wind out of both calls)\n", sum(tau_drag_nowind))
 @printf("  the wind's share %+9.3f N.m\n", total_drag - sum(tau_drag_nowind))

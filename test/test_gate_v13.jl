@@ -140,7 +140,23 @@ println("=== A5: a broken-line machine must hard-reject (gate bug 1, 2026-09-04)
 # 3.5 % limit, so it stopped breaking and A5's premise evaporated — leaving the
 # gate-bug guard silently unexercised.  Values are literal so a change in
 # `params_daisy`/DAISY scaling cannot move them.
-const SEED_LR15_FROZEN = [2.4, 0.5751086853804245, 1.5, 6.0, 0.0, 3.0, 0.0, 0.0, 0.7, 0.7]
+const SEED_LR15_FROZEN = [2.4, 0.5751086853804245, 1.5, 6.0, 0.0, 3.0, 0.0, 0.0, 0.8, 0.8]
+#
+# RE-CALIBRATED 2026-11-10 (F11 ring-end drag velocity landed).  The corrected
+# drag moved the fixture's operating point: at blade scale 0.7 and e_modulus
+# 0.7e9 the line stopped breaking AND P fell to 4.42 kW (below the floor), so
+# the fixture failed both its precondition and the negative control.  Measured
+# grid (scratch/probe_a5_retune.jl, 5 s window, break detection ON):
+#   (em, blade): (0.7e9, 0.8) -> broken, P 5.05 kW, w 13.12, clear 4.17 m  <-- chosen
+#                (0.7e9, 0.9) -> broken, P 5.63 kW, w 13.59, clear 4.10 m
+#                (0.65e9, 0.8) -> broken, P 5.05 kW, w 13.12, clear 4.17 m
+#                (0.6e9, 0.8) -> broken, P 5.74 kW, w 13.68, clear 4.17 m
+#                (0.6e9, 0.9) -> broken, P 5.63 kW, w 13.59, clear 4.10 m
+# Blade scale 0.8 with the documented e_modulus 0.7e9 is the smallest move that
+# restores all four conditions: the line genuinely snaps, the machine's own
+# power/w/clearance alone would pass the gate, the latch sets, and the gate
+# rejects.  The knob is tuned; the criterion (an ACTUAL break, rejected ONLY by
+# the latch) is fixed.
 #
 # Diameter re-calibrated on this fixture (measured sweep, 5 s window, break
 # detection ON): 0.00025 -> line_broken=false, ok=true (premise fails);
@@ -162,6 +178,12 @@ const SEED_LR15_FROZEN = [2.4, 0.5751086853804245, 1.5, 6.0, 0.0, 3.0, 0.0, 0.0,
 # tube wall and placement geometry stay physical; the line is merely more elastic,
 # so it settles cleanly under the crossing floor and still strains past the 3.5 %
 # SK99 limit once the 5 kW window loads it.
+#
+# RE-CALIBRATED 2026-11-10 (F11 ring-end drag velocity landed): at e_modulus
+# 0.7e9 and the old blade scale 0.7 the corrected drag changed the strain
+# budget and the line stopped breaking (line_broken=false at 4.42 kW).  The
+# blade scale above (0.8) restores the break and the negative control; the
+# e_modulus stays 0.7e9.  See the measured grid in the frozen-genome comment.
 p_break = override_params(params_daisy(); e_modulus=0.7e9)
 rb = gate_design(SEED_LR15_FROZEN; L=L18, KW=KW, p2=p_break)
 println(
