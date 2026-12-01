@@ -72,7 +72,7 @@ File: `scripts/hunt_kmppt_bisect.jl`
 
 - Replace coarse grid hunt with proper bisection
 - For each wind speed, bracket the crossing:
-  - If P(k_min) > P_rated: searching right flank, seek k where P drops to target
+  - If P(k_min) > P_rated: searching the high-torque, low-speed regime, seek k where P drops to target
   - If P(k_max) < P_rated: power deficit, best we can do
   - Bisect with tolerance ε = 0.5 kW
 - Use 5s sims for bisection iterations
@@ -113,7 +113,7 @@ File: `src/objective_v10_dynamic.jl`
 
 ## Pitfalls
 
-- **Bisection needs the RIGHT flank at high wind.** k>100 produces P≈0 in 2s sims —
+- **Bisection needs the high-torque, low-speed regime at high wind.** k>100 produces P≈0 in 2s sims —
   the settle finds a heavily-braked equilibrium. Need 5s+ sims for accuracy.
 - **Overshoot penalty needed.** Without it, the hunt picks k→0 (overspeed) because
   the raw error is smaller than the stall-side alternative.

@@ -106,14 +106,15 @@ The most significant pre-audit finding: systematic overprediction of power by st
 
 The gap, whatever its post-fix magnitude, is not a failure of KTD.jl — it is the simulator's primary finding. No published TRPT model has quantified it.
 
-### 3.2 Left-flank architecture
+### 3.2 Low-torque, high-speed architecture
 
 Control-map hunting across 5–15 m/s revealed two operating regimes for a given k_mppt:
 
-- **Right flank** (high k, low ω): high generator torque, low speed. Dynamic reachability challenges, poor collapse margin.
-- **Left flank** (low k, high ω): low generator torque, high speed. The bisection naturally converges here. ⟨RB⟩ The pre-fix claim "FoS ≥ 2.5 while absorbing 3.4× rated capture at 15 m/s" derives from the superseded 172.7 kW control map and awaits re-run.
+- **High-torque, low-speed regime** (high k, low ω): high generator torque, low speed. Dynamic reachability challenges, poor collapse margin.
+- **Low-torque, high-speed regime** (low k, high ω): low generator torque, high speed. The bisection naturally converges here.
+  ⟨RB⟩ The pre-fix claim is FoS ≥ 2.5 while absorbing 3.4× rated capture at 15 m/s. It derives from the superseded 172.7 kW control map. It awaits re-run.
 
-Architectural decision (2026-06-30): **design for left-flank overspeed** — size blades so P_min ≤ P_rated on the left flank, size rings for thrust, enforce tip speed ≤ 120 m/s for acoustic compliance [14].
+Architectural decision (2026-06-30): **design for overspeed in the low-torque, high-speed regime**. Size blades so P_min ≤ P_rated in that regime. Size rings for thrust. Enforce tip speed ≤ 120 m/s for acoustic compliance [14].
 
 ### 3.3 Mass scaling
 
@@ -157,11 +158,11 @@ The most advanced rotary AWE hardware currently flying [11]: autogyro pumping-mo
 
 ### 4.4 Dr. Oliver Tulloch — TRPT inventor
 
-Tulloch's thesis [2] and Energies paper [1] established the foundational TRPT model: single-section moment-to-tension ratio (MTR ≈ 0.05), spring-disc dynamic formulation, δα* collapse criterion. All of KTD.jl's physics traces to this work. KTD.jl extends the single-section MTR to per-section coupling from explicit ring geometry; δα* is implemented dynamically as `collapse_margin = δα* − |Δα|`, verified healthy at 42–47° on the left flank. Dr. Tulloch now works in offshore wind; his contribution is cited with gratitude and respect.
+The thesis [2] and Energies paper [1] of Tulloch established the foundational TRPT model. It has a single-section moment-to-tension ratio (MTR ≈ 0.05), a spring-disc dynamic formulation, and a δα* collapse criterion. All KTD.jl physics traces to this work. KTD.jl extends the single-section MTR to per-section coupling from explicit ring geometry. It implements δα* dynamically as `collapse_margin = δα* − |Δα|`. The team verified the margin healthy at 42 to 47° in the low-torque, high-speed regime. Dr. Tulloch now works in offshore wind. The team cites his contribution with gratitude and respect.
 
 ## 5. Conclusion
 
-TRPT kite turbines with multi-rotor expansion represent a material-efficient path to utility-relevant airborne wind energy. KTD.jl has quantified an achievable mass range (49–61 kg airborne at 50 kW, tier P, expansion-rotor mass excluded), identified the static–dynamic gap as the critical modelling challenge ⟨RB⟩, established left-flank overspeed as the operating architecture, and — post-audit — demonstrated a blade-rescaled design meeting power and safety criteria across the full wind envelope in simulation.
+TRPT kite turbines with multi-rotor expansion represent a material-efficient path to utility-relevant airborne wind energy. KTD.jl has quantified an achievable mass range (49–61 kg airborne at 50 kW, tier P, expansion-rotor mass excluded). It identified the static–dynamic gap as the critical modelling challenge ⟨RB⟩. It established overspeed in the low-torque, high-speed regime as the operating architecture. After the audit it demonstrated a blade-rescaled design. The design meets power and safety criteria across the full wind envelope in simulation.
 
 The remaining gaps — mid-fidelity aerodynamics, wake interaction, hardware validation, dynamic-aware optimisation — map directly onto the expertise of the groups discussed in §4. Collaboration briefs are issued separately. The simulator is open-source, the test suite is green, and the decisions are documented. The next step is a conversation.
 

@@ -206,7 +206,7 @@ expansion rotors take one blade per line (6 at six lines). The count must change
    `UA_Mod = 3`, which is unsteady aero, but nobody has checked it against his
    Beddoes-Leishman finding. **This is on the critical path for any expansion-rotor table.**
 4. **The tip speed ratio limit.** Tulloch's envelope is TSR below 7 and wind below 14 m/s.
-   The repo's left-flank design point sits near TSR 4 to 5, so it is inside the envelope,
+   The low-torque, high-speed design point of the repo sits near TSR 4 to 5. It is inside the envelope,
    but nobody has asserted it.
 
 **No expansion-rotor table is generated until items 1 and 3 are settled.**

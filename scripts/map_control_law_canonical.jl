@@ -14,7 +14,7 @@ function run_hunt(wind_speed, lift, P_rated)
     wf(pos, t) = [wind_speed, 0.0, 0.0]
     k_min = 2.0; k_max = 5000.0
 
-    # Coarse hunt: 12 points, 2s each — cover both flanks
+    # Coarse hunt: 12 points, 2s each — cover both sides of the operating map
     local best_k = 0.0; local best_err = Inf; local best_P = 0.0
     local best_ω = 0.0; local best_fos = 0.0
     DT = 4e-5; T_SIM = 2.0; n_steps = round(Int, T_SIM/DT)
@@ -43,7 +43,7 @@ function run_hunt(wind_speed, lift, P_rated)
             end)
 
         err = abs(p_final - P_rated)
-        # Strongly penalise overshoots: right-flank (stall-side) preferred
+        # Strongly penalise overshoots: the high-torque, low-speed regime (stall-side) preferred
         if p_final > P_rated * 1.05
             err *= 5.0  # 5× penalty for producing >5% over target
         end

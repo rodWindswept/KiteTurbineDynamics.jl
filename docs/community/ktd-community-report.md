@@ -254,7 +254,7 @@ Ollie's single-section MTR ≈ 0.05 assumes uniform torque-tension coupling. KTD
 Ollie's thesis analysed single-rotor TRPT. KTD.jl extends to 4 rotors with Jamieson scaling. *"You built the single-rotor model. We've extended it to multi-rotor. The physics still traces back to your spring-disc formulation."*
 
 **3. The δα* collapse criterion in dynamic context.**
-Ollie's δα* defines the twist angle at which TRPT stiffness goes to zero. KTD.jl's collapse_margin (δα* − |Δα|) implements this in dynamic simulation — healthy at 42–47° on the left flank. *"Your collapse criterion works. We've verified it dynamically across the 5–15 m/s envelope."*
+Ollie defines δα* as the twist angle at which TRPT stiffness goes to zero. KTD.jl implements collapse_margin (δα* − |Δα|) in dynamic simulation. The margin reads healthy at 42 to 47° in the low-torque, high-speed regime. *"Your collapse criterion works. We have verified it dynamically across the 5 to 15 m/s envelope."*
 
 **4. Attribution and legacy.**
 The KTD.jl paper cites Tulloch 2023 as the foundational TRPT reference. Every paper we publish reinforces the citation count on his work. *"We're building on your foundation. We want to make sure the community knows that."*

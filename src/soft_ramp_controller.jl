@@ -128,7 +128,7 @@ function RampController(;
         Float64[], 0,    # _δα_star, _n_seg — filled by init_geometry!
         0, 0, 0,          # _idle_ctr, _hold_ctr, _lull_ctr
         0.0, 0.0, false,  # _P_prev, _k_prev, _sign_confident
-        1.0,              # _sign — default: assume left flank
+        1.0,              # _sign — default: assume the low-torque, high-speed regime
         0.0, 0.0,       # _dP_accum, _dk_accum
     )
 end
@@ -245,8 +245,8 @@ function update_ramp!(
 
     elseif ctrl.state == RAMPING
         # Proportional ramp with accumulated dP/dk sign detection
-        # If dP/dk > 0: increase k to increase P (left flank)
-        # If dP/dk < 0: decrease k to increase P (right flank)
+        # If dP/dk > 0: increase k to increase P (the low-torque, high-speed regime)
+        # If dP/dk < 0: decrease k to increase P (the high-torque, low-speed regime)
         error_W = ctrl.P_target - P_actual
         delta_k_abs = ctrl.Kp * abs(error_W) * dt * struct_mult
 
@@ -268,7 +268,7 @@ function update_ramp!(
             ctrl._dP_accum = 0.0
             ctrl._dk_accum = 0.0
         elseif !ctrl._sign_confident
-            ctrl._sign = 1.0  # default: assume left flank until proven otherwise
+            ctrl._sign = 1.0  # default: assume the low-torque, high-speed regime until proven otherwise
         end
 
         delta_k = ctrl._sign * delta_k_abs * (error_W > 0 ? 1.0 : -1.0)

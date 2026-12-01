@@ -30,9 +30,9 @@ Rotor → [ring₂, ring₃, ..., ringₙ] → Generator
 
 Each ring pair has its own torsional stiffness `k_sec` and damping `c_s`. Torque propagates as a wave — the generator only "sees" rotor torque after the wave travels the full shaft length. This is impedance-matching through a flexible transmission line, not a simple equilibrium.
 
-### 2. The P(k) Curve Has Two Flanks — and the TRPT Smears Both
+### 2. The P(k) Curve Has Two Operating Regimes — and the TRPT Smears Both
 
-Generator load law: τ_gen = k·ω². On a rigid-shaft turbine, P(k) is a single hump: left flank (dP/dk > 0), peak, right flank (dP/dk < 0).
+Generator load law: τ_gen = k·ω². On a rigid-shaft turbine, P(k) is a single hump. The low-torque, high-speed side has dP/dk > 0. The peak sits in the middle. The high-torque, low-speed side has dP/dk < 0.
 
 For the TRPT, shaft compliance smears this curve:
 - At high k: shaft winds up, rotor slows, but torsional load on bottom rings increases
@@ -60,7 +60,7 @@ Ring buckling FoS ∝ r². The smallest ring takes the biggest load. The reinfor
 
 ### 4. Why Bisection, Not a Grid
 
-The P(k) curve crosses P_rated at TWO points: left flank (low k, high ω, high thrust) and right flank (high k, low ω, high torsion). For the TRPT, the right-flank crossing is the structurally dangerous one.
+The P(k) curve crosses P_rated at TWO points. The low-torque, high-speed regime reads low k, high ω, high thrust. The high-torque, low-speed regime reads high k, low ω, high torsion. For the TRPT, the high-torque, low-speed crossing is the structurally dangerous one.
 
 Grid-based hunts fail because:
 - At low k the overshoot is huge → `argmin(|P-P_rated|)` picks the overshoot

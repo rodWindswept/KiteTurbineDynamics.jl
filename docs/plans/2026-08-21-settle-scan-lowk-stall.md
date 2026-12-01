@@ -78,7 +78,7 @@ that no longer exists.
    are truthful.
 2. **Settle scan clamp to the cp peak.** The ω scan now starts at
    `min(ω_rated_max, λ_peak·v/R)` (λ_peak ≈ 5.2 from the BEM table) instead of
-   60 rad/s, so low-k settles never park on the falling flank / table edge
+   60 rad/s, so low-k settles never park on the falling side of the power curve / table edge
    (λ=8.0). The ODE still finds its own equilibrium; the healthy k=5.39 case
    is bit-identical (its crossing at λ=4.8 is already below the peak).
 3. **Re-run the k sweep** on current physics (post-Gate-1c) so the knee is

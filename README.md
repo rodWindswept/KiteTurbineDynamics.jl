@@ -177,8 +177,8 @@ state, and [DECISIONS.md](DECISIONS.md) for design rationale. Highlights:
   above n=6 — CFD/panel-method validation needed.
 - **Expansion rotors** (v6+) share power across multiple rotors on the TRPT stack.
   V10 unified rotors with 8 structural gates: 76.75 kg at 50 kW.
-- **Left-flank architecture:** design for overspeed (low-torque, high-ω regime).
-  The right flank is dynamically unreachable due to torque and taper constraints.
+- **Low-torque, high-speed architecture:** design for overspeed (low-torque, high-ω regime).
+  The high-torque, low-speed regime is dynamically unreachable due to torque and taper constraints.
 - **Per-vertex spoke springs** (July 2026) replaced the centre-constraint model.
   The corrected physics revealed 13 viable V10 Tight designs — see
   `docs/outreach/figures/design-cards.pdf`.

@@ -178,7 +178,7 @@ The ODE solver computes per-ring forces, per-rotor power, shaft rotational speed
 A design that passes static gates but fails dynamic verification is flagged as \textbf{dynamically dead}---a category that includes the V10 Tight winner (49.2\,kg static, structurally failing within 60\,s of dynamic simulation).
 
 The verification revealed that the static equilibrium solver under-predicts dynamic $k_{\text{mppt}}$ by a factor of $\sim$3.3$\times$, causing DE campaigns to optimise for loads substantially lower than those experienced in dynamic operation.
-This finding, and the architectural decision to design for left-flank overspeed operation, is documented fully in \texttt{DECISIONS.md}.
+This finding, and the architectural decision to design for overspeed in the low-torque, high-speed regime, is documented fully in \texttt{DECISIONS.md}.
 
 \subsection{Campaign history}
 
@@ -335,20 +335,20 @@ Blade mass scales as $\lambda^2$ (constant-thickness skin assumption).
 The 19\,kg saving is entirely from blade material---the shaft and rings, which do not scale with $\lambda$, contribute an irreducible structural overhead.
 Multi-rotor distribution (Jamieson principle) and higher RPM partially offset this at larger scales.
 
-\subsection{Left-flank architecture}
+\subsection{Low-torque, high-speed architecture}
 
 Control-map hunting across six wind speeds (5--15\,m/s) revealed two possible operating regimes for a given $k_{\text{mppt}}$:
 
 \begin{itemize}
-\item \textbf{Right flank} (high $k$, low $\omega$): high generator torque, low rotational speed. Faces dynamic reachability challenges and poor collapse margin.
-\item \textbf{Left flank} (low $k$, high $\omega$): low generator torque, high rotational speed. The bisection naturally converges here. The structure holds FoS $\geq$ 2.5 at 15\,m/s while absorbing unregulated MPPT capture well above rated.
+\item \textbf{High-torque, low-speed regime} (high $k$, low $\omega$): high generator torque, low rotational speed. Faces dynamic reachability challenges and poor collapse margin.
+\item \textbf{Low-torque, high-speed regime} (low $k$, high $\omega$): low generator torque, high rotational speed. The bisection naturally converges here. The structure holds FoS $\geq$ 2.5 at 15\,m/s while absorbing unregulated MPPT capture well above rated.
 \end{itemize}
 
-The architectural decision (2026-06-30) is to \textbf{design for left-flank overspeed}: size blades so that $P_{\text{min}} \leq P_{\text{rated}}$ on the left flank, size rings for thrust, and enforce tip speed $\leq$ 120\,m/s for acoustic compliance \cite{ktd_decisions2026}.
+The architectural decision (2026-06-30) is to \textbf{design for overspeed in the low-torque, high-speed regime}: size blades so that $P_{\text{min}} \leq P_{\text{rated}}$ in the low-torque, high-speed regime, size rings for thrust, and enforce tip speed $\leq$ 120\,m/s for acoustic compliance \cite{ktd_decisions2026}.
 A regulated machine would depower above rated, carrying less load than the unregulated points reported here.
 
 \textbf{Note:} The control-map data in this section was generated before the settle fix (integrity bug \#1) and the gate power has since been re-verified at 193\,kW (was 166--172\,kW pre-fix).
-The left-flank architectural decision is unaffected by the fix---the bimodal operating characteristic is a property of the TRPT dynamics, not the settle---but specific power and FoS values from the original control maps carry a caveat pending full re-verification.
+The low-torque, high-speed architectural decision is unaffected by the fix---the bimodal operating characteristic is a property of the TRPT dynamics, not the settle---but specific power and FoS values from the original control maps carry a caveat pending full re-verification.
 A control-map re-run through the fixed settle is planned.
 
 \subsection{System-level mass scaling}
@@ -428,7 +428,7 @@ While no longer active in AWE research, his contribution is the foundation on wh
 
 \textbf{Relationship to KTD.jl:}
 KTD.jl extends Tulloch's single-section MTR to per-section coupling from explicit ring geometry---the moment-to-tension relationship varies along a tapered ring profile.
-The $\delta\alpha^*$ collapse criterion is implemented dynamically as \texttt{collapse\_margin} = $\delta\alpha^* - |\Delta\alpha|$, verified healthy at 42--47$^\circ$ on the left flank.
+The $\delta\alpha^*$ collapse criterion is implemented dynamically as \texttt{collapse\_margin} = $\delta\alpha^* - |\Delta\alpha|$, verified healthy at 42--47$^\circ$ in the low-torque, high-speed regime.
 
 % ══════════════════════════════════════════════════════════════════════════════
 \section{Collaboration Proposals}
@@ -546,7 +546,7 @@ The quickest way to engage is:
 % ══════════════════════════════════════════════════════════════════════════════
 
 TRPT kite turbines with multi-rotor expansion represent a material-efficient path to utility-relevant airborne wind energy.
-The KTD.jl framework has quantified the achievable mass range (49--61\,kg at 50\,kW), identified the 4.2$\times$ static--dynamic gap as the critical modelling challenge, and established left-flank overspeed as the viable operating architecture.
+The KTD.jl framework has quantified the achievable mass range (49--61\,kg at 50\,kW), identified the 4.2$\times$ static--dynamic gap as the critical modelling challenge, and established overspeed in the low-torque, high-speed regime as the viable operating architecture.
 
 The gaps that remain---mid-fidelity aerodynamics, wake interaction modelling, hardware validation, and dynamic-aware optimisation---are precisely the areas where the groups addressed in this report have world-leading expertise.
 We invite collaboration on any of the proposals outlined above, and we are prepared to lead or join consortium grant applications to fund dedicated research time.

@@ -18,7 +18,7 @@ Calibrate the Kite Turbine Design Evolution Optimiser against:
 | `src/objective_evaluator_ramp.jl` | **New file** — `evaluate_ramp()` using RampController IDLE→RAMPING→HOLDING |
 | `src/KiteTurbineDynamics.jl` | Include + export for ramp evaluator |
 | `test/test_objective_v12.jl` | 6 new tests for FoS cap behavior |
-| `CONTEXT.md` | Fixed left-flank claim, updated DLF entry, added P_available gate, ramp evaluator |
+| `CONTEXT.md` | Fixed the low-torque, high-speed regime claim, updated DLF entry, added P_available gate, ramp evaluator |
 | `DECISIONS.md` | 3 new entries: FoS cap, Betz gate, ramp evaluator |
 | `docs/plans/dashboard-objective-config-prd.md` | **New file** — PRD for exposing ObjectiveConfig in dashboard |
 | `scripts/daisy_ramp_test.jl` | Daisy ramp test attempts (all blocked — see below) |

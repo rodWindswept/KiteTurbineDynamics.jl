@@ -67,14 +67,14 @@ mistakes that come from re-deriving this from expectation.
 
 ## Architecture: How we design
 
-### Governing decision: Design for left-flank overspeed (2026-06-30)
+### Governing decision: Design for overspeed in the low-torque, high-speed regime (2026-06-30)
 
 The TRPT is fundamentally a **low-torque, high-speed** transmission. The P(k) curve is hump-shaped — P_rated crosses at TWO k values:
 
-**Left flank:** low k, high ω, high thrust. The limiting factor on the left flank is torsional collapse margin — at high ω the TRPT twist accumulates faster and the system approaches the Tulloch collapse cliff. Line drag at high ω may act as a preserving torsional damper (pending assessment). FoS becomes limiting on the RIGHT flank where high generator torque reaction loads rings radially, placing ring beams in axial compression (Euler buckling).
-- **Right flank:** high k, low ω, high torsion → collapse-margin-limited, dynamically unreachable
+**Low-torque, high-speed regime:** low k, high ω, high thrust. The limiting factor in the low-torque, high-speed regime is torsional collapse margin — at high ω the TRPT twist accumulates faster and the system approaches the Tulloch collapse cliff. Line drag at high ω may act as a preserving torsional damper (pending assessment). FoS becomes limiting in the high-torque, low-speed regime where high generator torque reaction loads rings radially, placing ring beams in axial compression (Euler buckling).
+- **High-torque, low-speed regime:** high k, low ω, high torsion → collapse-margin-limited, dynamically unreachable
 
-We design for the left flank: size blades so minimum power ≤ P_rated, size rings for thrust loads. Accept low k_mppt (2–20), high ω (150–300 rpm). Collapse margin is healthy (42–47°) on this flank.
+We design for the low-torque, high-speed regime: size blades so minimum power ≤ P_rated, size rings for thrust loads. Accept low k_mppt (2–20), high ω (150–300 rpm). Collapse margin is healthy (42–47°) in this regime.
 
 ### Rigid NACA 4412 beats soft kites (Ct/Cp analysis)
 
@@ -83,7 +83,7 @@ We design for the left flank: size blades so minimum power ≤ P_rated, size rin
 | NACA 4412 (BEM) | 2.5 | Low thrust per unit power — optimal for ring sizing |
 | Ram-air kite | ~8.3 | 3.3× more thrust — worse for TRPT |
 
-Blade mass is negligible at 50 kW (thrust dominates 60:1). Rigid, high-TSR, low-solidity rotors are the left-flank optimum.
+Blade mass is negligible at 50 kW (thrust dominates 60:1). Rigid, high-TSR, low-solidity rotors are the low-torque, high-speed optimum.
 
 ### Control-first design
 
@@ -146,7 +146,7 @@ The controller (`src/soft_ramp_controller.jl`) manages generator loading to trac
 
 - **States:** IDLE → RAMPING → HOLDING
 - **Ramp rate limited** by structural guards: FoS taper (full rate at 2.5 → zero at 1.5) and Tulloch collapse margin (full at 20° → zero at 5°)
-- **dP/dk sign detection:** Accumulated-threshold method determines which flank the controller is on
+- **dP/dk sign detection:** Accumulated-threshold method determines which side of the operating map the controller is on
 - **k_min/k_max centred on slider setpoint** — searches both directions
 - **Warm start:** Skips IDLE if already at operational ω after settle
 

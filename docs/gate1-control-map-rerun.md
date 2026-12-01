@@ -20,7 +20,7 @@
 
 ## 2. Run matrix
 
-**Decision (2026-07-05): hunt MAX POWER (unregulated MPPT), not P_rated.** Rationale: V10 has no pitch regulation; choking to 50 kW via left-flank overspeed rails at the solver's k_min = 2.0 (a numerical-stability bound, not physics — wording matters: regulation is out of scope for V10 torque control, not "physically impossible"); the old map was de facto unregulated at high winds, so max-power is the like-for-like comparison; and PRD figure F1 is specified as the unregulated curve with a 50 kW rated line.
+**Decision (2026-07-05): hunt MAX POWER (unregulated MPPT), not P_rated.** Rationale: V10 has no pitch regulation. Choking to 50 kW uses the low-torque, high-speed overspeed rail at the solver k_min = 2.0. That k_min is a numerical-stability bound, not physics. Wording matters: regulation is out of scope for V10 torque control. It is not "physically impossible". The old map was de facto unregulated at high winds. Max-power is the like-for-like comparison. The PRD specifies figure F1 as the unregulated curve with a 50 kW rated line.
 
 Builders: `build_v10_tight_no_lowest` (λ = 1.0), V10 Reinforced, and the λ = 0.69 blade-rescaled build — identical schema, winds 5, 7, 9, 11, 13, 15 m/s. Modify the hunt to find the peak of the P(k) sweep and run the 60 s verification at that peak. **Persist the full P(k) pre-sweep per wind** (it is the control map — feeds F4 and measures peak flatness, i.e. k-scheduling tolerance); the current script discards all but the peak index. Report the rated-crossing wind (first v where P_max ≥ 50 kW) in the summary for F1/F7.
 
@@ -51,4 +51,4 @@ Builders: `build_v10_tight_no_lowest` (λ = 1.0), V10 Reinforced, and the λ = 0
 
 ## 6. Explicitly out of scope for Gate 1
 
-Loss mechanism attribution (Gate 1 only needs the loss *measured*, not explained), cross-fidelity CL validation, hub-disk radius design coupling, right-flank search. Don't let the re-run scope-creep into these.
+Loss mechanism attribution (Gate 1 only needs the loss *measured*, not explained). Cross-fidelity CL validation. Hub-disk radius design coupling. The high-torque, low-speed regime search. Do not let the re-run scope-creep into these.

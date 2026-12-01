@@ -6,6 +6,8 @@ Welcome to the **KiteTurbineDynamics.jl** workspace. This guide contains key ent
 
 Ask when something is unclear, when you cannot know it, or when you are unsure. Ask when a task is hard or confusing. Ask when something does not make scientific sense, or when the reasoning has a gap.
 
+**Terminology law (R62):** do not use internal shortcut jargon in any text a human reads. This covers docs, comments, chat replies and reports. Use the canonical scientific term from the registry at `~/Documents/kites/ontology/jargon-map.json` (see the ontology README). The `ste-lint.py` sensor enforces it with `[HOOK:jargon]` cues.
+
 ## ── Domain Documentation ──────────────────────────────────────────────
 
 This repository uses a single-context domain documentation layout:

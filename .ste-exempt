@@ -98,3 +98,11 @@ docs/reporting/feedback/2026-11-06-tallak-samara-results.md
 # review joins the verbatim external relay class. Amend-only as received.
 # New team material written against it must still be STE-clean.
 docs/reporting/feedback/2026-11-27-external-review.md
+
+# Extension (2026-12-01, hermes lead, founder may flip): the docs-vs-tests
+# register joins the amend-only register class (same species as
+# docs/agents/stale-phrases.md). It is a dated running register; rows are
+# amended in place and never rewritten. One row is a long table line, so the
+# whole file can never clear the 2.0 gate on its own prose. New rows must
+# still be STE-clean.
+docs/reports/2026-09-08-docs-vs-tests-register.md

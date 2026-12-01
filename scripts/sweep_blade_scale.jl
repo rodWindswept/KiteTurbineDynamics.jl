@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 # scripts/sweep_blade_scale.jl
 # Quick sweep: find blade scale λ where V10 produced P ≈ P_rated at 11 m/s.
-# The left-flank hunt k will be higher (more braking = lower ω = less thrust).
+# The hunt k in the low-torque, high-speed regime will be higher (more braking = lower ω = less thrust).
 #
 # Usage:  julia --project=. scripts/sweep_blade_scale.jl
 

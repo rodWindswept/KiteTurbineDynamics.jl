@@ -8,13 +8,13 @@
 
 V10 Tight at k_mppt=79 produces ~114 kW — well above the 50 kW target.
 The controller continues ramping but power stays high, suggesting it may be
-operating on the left (under-braked) flank of the power-vs-k curve, where
+operating on the low-torque, high-speed (under-braked) side of the power-vs-k curve, where
 decreasing k_mppt increases speed and power — opposite to controller sign assumption.
 
 ## Hypothesis
 
 The controller assumes `dP/dk < 0` (more braking = less power), which is true
-on the right (over-braked) flank of the hill. If V10 Tight sits on the left flank
+on the high-torque, low-speed (over-braked) side of the power curve. If V10 Tight sits in the low-torque, high-speed regime
 (under-braked, `dP/dk > 0`), the controller's P-term pushes in the wrong direction.
 
 ## Verification plan (tomorrow)

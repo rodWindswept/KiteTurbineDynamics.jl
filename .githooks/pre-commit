@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # .githooks/pre-commit — habit-hook sensors, fired live at commit time.
-# Version: 0.3.0 | Date: 2026-10-19 | Author: Windswept & Interesting
+# Version: 0.4.0 | Date: 2026-12-01 | Author: Windswept & Interesting
 #
 # Runs the deterministic sensors on staged files and blocks on breach.
 # Sensors: ste (STE-100 prose), provenance (campaign CSV stamp) and extract
 # (sweep stale-phrase transcripts match the revision their stamp names).
 # Cue: tdd (src change with no test change) — it warns, it does not block.
 # Deliberate bypass: git commit --no-verify
+#
+# v0.4.0 (founder ruling 2026-12-01, option D): the STE gate scores only the
+# ADDED lines of each staged file, not the whole file. Historical dirt in an
+# existing file no longer blocks an unrelated clean edit. A new file still
+# scores whole-file (all its lines are added). The long-paragraph sensor is
+# off in diff mode (hunk lines carry no paragraph boundaries). Hand-run a
+# whole file any time: python3 ste-lint.py --fail-above 2.0 <file>.
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
@@ -14,7 +21,8 @@ cd "$ROOT"
 STAGED=$(git diff --cached --name-only --diff-filter=ACM)
 FAIL=0
 
-# 1. STE linter on staged markdown (blocks at >= 2.0 violations/100w)
+# 1. STE linter on the ADDED lines of staged markdown (blocks at >= 2.0
+#    violations/100w of added text; jargon hits are a hard breach).
 MD_FILES=$(printf '%s\n' "$STAGED" | grep -E '\.(md|markdown)$' || true)
 # STE exemption list (.ste-exempt): two classes, both declared in dated
 # entries — amend-only historical ledgers (new entries still STE-clean) and
@@ -24,7 +32,11 @@ if [ -f .ste-exempt ]; then
     MD_FILES=$(printf '%s\n' "$MD_FILES" | grep -vxFf <(grep -vE '^\s*(#|$)' .ste-exempt) || true)
 fi
 if [ -n "$MD_FILES" ]; then
-    python3 ste-lint.py --fail-above 2.0 $MD_FILES || FAIL=1
+    for f in $MD_FILES; do
+        ADDED=$(git diff --cached --unified=0 -- "$f" | grep -E '^\+' | grep -vE '^\+\+\+' | sed 's/^\+//' || true)
+        if [ -z "$ADDED" ]; then continue; fi
+        printf '%s\n' "$ADDED" | python3 ste-lint.py --fail-above 2.0 --diff-mode --label "$f" || FAIL=1
+    done
 fi
 
 # 2. Provenance on staged campaign CSVs

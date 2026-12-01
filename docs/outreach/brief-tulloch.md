@@ -13,7 +13,7 @@ An invitation, not a workload: review the model-lineage section of any resulting
 All of KTD.jl's physics traces to your thesis and the 2023 Energies paper:
 
 - The **single-section moment-to-tension ratio** (MTR ≈ 0.05) is extended to per-section coupling derived from explicit ring geometry — the moment-to-tension relationship varies along a tapered ring profile.
-- The **δα\* collapse criterion** is implemented dynamically as `collapse_margin = δα* − |Δα|`, currently verified healthy at 42–47° on the left-flank operating architecture.
+- The **δα\* collapse criterion** runs dynamically as `collapse_margin = δα* − |Δα|`. The team verified it healthy at 42 to 47° in the low-torque, high-speed operating regime.
 - The **spring-disc formulation** underlies the 11-DoF multibody solver that now runs full dynamic verification on every optimised design.
 
 Recent findings your model made possible: a large static–dynamic power gap (magnitude under re-baseline after a simulator audit), and a transmission loss that scales as ~ω³ with a design-independent coefficient — both discoverable only because the dynamic formulation you built exists to disagree with the statics.

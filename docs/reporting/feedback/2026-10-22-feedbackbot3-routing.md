@@ -93,7 +93,7 @@ rating. The charges multiply: x1.418 on the gate, x1.87 to 1.97
 physical, 2.94 together at a 6.9 kW rating.
 Founder input (queued): the k* bracket is 8.4 to 8.9 measured, not
 6.97. It stays a no-drag starting point; drag moves it up 1 to 2%
-(RF-19). The founder's earlier k sweep showed the flanks: the speed
+(RF-19). An earlier k sweep from the founder showed both operating regimes: the speed
 climbs out of band at low k, and the torque rises at high k. That
 sweep ran without drag, so it ran fast. The load-law call waits on the
 k sweep run again with drag, not on the no-drag arithmetic. Call 7

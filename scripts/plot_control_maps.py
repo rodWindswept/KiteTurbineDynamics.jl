@@ -124,7 +124,7 @@ def plot_kmppt_wind(summaries):
         ax.plot(rated.v_wind, rated.k_mppt, "o-", color=PALETTE.get(name, "#333"),
                 lw=2, markersize=8, label=name)
     ax.set_ylabel("k_mppt"); ax.set_xlabel("Wind Speed (m/s)")
-    ax.set_title("Control Law k(v_wind) — WRONG FLANK (overspeed solutions)")
+    ax.set_title("Control Law k(v_wind) — WRONG REGIME (overspeed solutions)")
     ax.legend(); ax.grid(True, alpha=0.3)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "kmppt_vs_wind.png"), dpi=150)

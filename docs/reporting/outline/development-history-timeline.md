@@ -81,7 +81,7 @@ The tool exists to search forms beyond the reach of hand design.
 
 - The control maps arrive next: dynamic k_mppt hunts with
   pre-sweeps across six wind speeds [CHANGELOG 0.9.0].
-  The two-flank analysis marks one flank unreachable in dynamics.
+  The two-regime control-map analysis marks the high-torque, low-speed regime unreachable in dynamics.
   The dP/dk sign check in the RampController watches the power peak.
 
 - 2026-07-05: the map decision lands.

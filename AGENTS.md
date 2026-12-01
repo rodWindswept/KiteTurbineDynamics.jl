@@ -34,6 +34,10 @@ apply to any agent harness (Hermes, Codex, OpenCode, etc.).
   that touches `src/` physics. See DECISIONS.md [2026-08-20].
 - **Physics conservatism.** Physical calculations must conform to the
   BEM-coupled v2/v5 solver formulations described in `DECISIONS.md`.
+- **Terminology law (R62).** Do not use internal shortcut jargon in any text a
+  human reads. Use the canonical scientific term from the registry at
+  `~/Documents/kites/ontology/jargon-map.json`. The `ste-lint.py` sensor
+  enforces it with `[HOOK:jargon]` cues.
 - **Banked rotors: disc model plus the bank derate. Never the expansion model.**
   For any rotor carrying banked blades, **the topmost ring included**, use the
   cp/ct disc model multiplied by `cos(bank)^2.65` for power. **This is now

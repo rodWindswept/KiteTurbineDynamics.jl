@@ -275,21 +275,21 @@ must not be cited until the re-run lands.
 The gap, whatever its post-fix magnitude, is not a failure of KTD.jl---it is the simulator's
 primary finding. No published TRPT model has quantified it.
 
-\subsection{Left-flank architecture}
+\subsection{Low-torque, high-speed architecture}
 
 Control-map hunting across 5--15\,m/s revealed two operating regimes for a given $k_{\text{mppt}}$:
 
 \begin{itemize}
-\item \textbf{Right flank} (high $k$, low $\omega$): high generator torque, low speed.
+\item \textbf{High-torque, low-speed regime} (high $k$, low $\omega$): high generator torque, low speed.
       Dynamic reachability challenges, poor collapse margin.
-\item \textbf{Left flank} (low $k$, high $\omega$): low generator torque, high speed.
+\item \textbf{Low-torque, high-speed regime} (low $k$, high $\omega$): low generator torque, high speed.
       The bisection naturally converges here.
       \RB{} The pre-fix claim ``FoS $\geq$ 2.5 while absorbing 3.4$\times$ rated capture
       at 15\,m/s'' derives from the superseded 172.7\,kW control map and awaits re-run.
 \end{itemize}
 
-Architectural decision (2026-06-30): \textbf{design for left-flank overspeed}---size blades
-so that $P_{\text{min}} \leq P_{\text{rated}}$ on the left flank, size rings for thrust,
+Architectural decision (2026-06-30): \textbf{design for overspeed in the low-torque, high-speed regime}---size blades
+so that $P_{\text{min}} \leq P_{\text{rated}}$ in the low-torque, high-speed regime, size rings for thrust,
 enforce tip speed $\leq$ 120\,m/s for acoustic compliance \cite{ktd_decisions2026}.
 
 \subsection{Mass scaling}
@@ -399,7 +399,7 @@ spring-disc dynamic formulation, $\delta\alpha^*$ collapse criterion.
 All of KTD.jl's physics traces to this work.
 KTD.jl extends the single-section MTR to per-section coupling from explicit ring geometry;
 $\delta\alpha^*$ is implemented dynamically as \texttt{collapse\_margin} $= \delta\alpha^* - |\Delta\alpha|$,
-verified healthy at 42--47$^\circ$ on the left flank.
+verified healthy at 42--47$^\circ$ in the low-torque, high-speed regime.
 Dr.\ Tulloch now works in offshore wind; his contribution is cited with gratitude and respect.
 
 % ══════════════════════════════════════════════════════════════════════════════
@@ -410,7 +410,7 @@ TRPT kite turbines with multi-rotor expansion represent a material-efficient pat
 utility-relevant airborne wind energy.
 KTD.jl has quantified an achievable mass range (49--61\,kg airborne at 50\,kW, tier P,
 expansion-rotor mass excluded), identified the static--dynamic gap as the critical modelling
-challenge \RB{}, established left-flank overspeed as the operating architecture, and---post-audit---demonstrated
+challenge \RB{}, established overspeed in the low-torque, high-speed regime as the operating architecture, and---post-audit---demonstrated
 a blade-rescaled design meeting power and safety criteria across the full wind envelope in simulation.
 
 The remaining gaps---mid-fidelity aerodynamics, wake interaction, hardware validation,

@@ -13,7 +13,7 @@ A LaTeX community report with five TikZ-charted figures, anchored to the verifie
 1. As an AWES researcher, I want a clear, citable TRPT status report with verified data, so I can reference it in my own work and identify collaboration opportunities
 2. As Windswept's founder, I want to present the Phase D envelope honestly — one viable design, clear structural boundaries — so the community sees an open research challenge, not a finished product
 3. As a Strathclyde collaborator, I want the structural compression data, so I can contribute ring topology improvements
-4. As a Freiburg collaborator, I want the left-flank architecture and loss model data, so I can integrate it with wake induction models
+4. As a Freiburg collaborator, I want the low-torque, high-speed architecture and loss model data. I can then integrate it with wake induction models
 5. As Christof Beaupoil, I want the spoke and kickstart findings, so I can evaluate autogyro lift integration
 6. As a future contributor, I want the build/test/campaign commands, so I can run my own variants
 7. As a technical reviewer, I want data provenance — every number traces to a specific commit, campaign, and test run

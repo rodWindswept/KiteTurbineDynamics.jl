@@ -10,6 +10,31 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-01] Terminology law — internal shortcut jargon retired (R62)
+
+**Context.** The term "left-flank" (and its mirror "right-flank") was model
+shortcut jargon born in this repo. It leaked outward into the MRS27 conference
+pack, where the founder caught it by eye. He ruled (R62, 2026-12-01) that
+internal shortcut jargon is banned from all text a human reads: docs, code
+comments, chat replies, reports, slide decks, abstracts.
+
+**Decided.** "Left-flank" retires in favour of "the low-torque, high-speed
+operating regime" (low k, high omega: high thrust, low torque; blades sized so
+the minimum power in the regime stays at or below rated power). "Right-flank"
+retires in favour of "the high-torque, low-speed operating regime" (high k,
+low omega, torsion-limited, dynamically unreachable). All tracked human-read
+files renamed in place; git history preserves the original wording.
+
+The registry lives at `~/Documents/kites/ontology/jargon-map.json` (terminology
+law R62). The ontology gained two ruled OperatingCondition entities:
+`low_torque_high_speed_regime` and `high_torque_low_speed_regime`.
+`ste-lint.py` v0.3.0 reads the registry and emits `[HOOK:jargon]` cues with
+the canonical fix; any jargon hit is a hard breach under the gate.
+
+**Status.** Active. Applies to every future text-producing session. To ban a
+new term: append an entry to the registry and record the ruling in the
+ontology glossary, section 8.
+
 ## [2026-11-17] The ODE reads the line-count surface through its own function, not the sizing read
 
 **Context.** Founder call 7 ruled Option A on 2026-10-30: teach the ODE the

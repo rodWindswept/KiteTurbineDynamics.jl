@@ -5,6 +5,19 @@ Dates are YYYY-MM-DD. Versions track major campaign generations.
 
 ---
 
+## [0.10.1] — 2026-12-01
+
+### Changed
+- Terminology law (R62): the two retired operating-map nicknames were replaced
+  across all human-read docs, code comments and scripts with the canonical
+  terms "the low-torque, high-speed operating regime" and "the high-torque,
+  low-speed operating regime". Registry: `~/Documents/kites/ontology/jargon-map.json`.
+- `ste-lint.py` v0.3.0: jargon sensor. It reads the terminology registry and
+  emits `[HOOK:jargon]` cues with the canonical fix. Any banned term is a hard
+  gate breach.
+
+---
+
 ## [0.10.0] — 2026-07-03
 
 ### Added
@@ -26,9 +39,9 @@ Dates are YYYY-MM-DD. Versions track major campaign generations.
 - Dynamic k_mppt bisection hunt with pre-sweep (scripts/hunt_kmppt_bisect.jl)
 - Control-map verification across 6 wind speeds (5–15 m/s)
 - Per-ring FoS timeseries capture (1 Hz FEA)
-- Left-flank architectural decision: design for overspeed, size blades for P_min ≤ P_rated
+- Low-torque, high-speed architectural decision: design for overspeed, size blades for P_min ≤ P_rated
 - Soft-kite rotors rejected (Ct/Cp = 8.3 vs 2.5 for NACA 4412)
-- Two-flank control problem analysis (left vs right flank, dynamic unreachability)
+- Two-regime control problem analysis (low-torque, high-speed vs high-torque, low-speed, dynamic unreachability)
 - collapse_margin as monotonic safety indicator
 - dP/dk sign detection in RampController (accumulated threshold method)
 - Warm-start controller (skip IDLE if settled at ω_operational)

@@ -10,7 +10,7 @@
 #
 # Fixes under test:
 #   A. Settle scan clamped to the cp peak (never park the machine on the
-#      falling flank / table edge at low k).
+#      falling side of the power curve / table edge at low k).
 #   B. Fitness-seam rejects CARRY the measured window statistics (honest
 #      telemetry) — status stays :reject, only the recorded numbers change.
 #
@@ -159,7 +159,7 @@ end
 
     @testset "A4 — settle scan never parks past the cp peak (low k)" begin
         # The settle's chosen ω_eq must be ≤ ω at the cp peak (λ≈5.2),
-        # never on the falling flank / table edge (λ=8.0 for k=0.5 pre-fix).
+        # never on the falling side of the power curve / table edge (λ=8.0 for k=0.5 pre-fix).
         # Reproduce the settle scan the way settle_to_operational_state does
         # and check the crossing λ for k=0.5.
         p2 = params_daisy()

@@ -130,7 +130,7 @@ The TRPT exploits this in two ways:
 1. **Power is always positive** — the TRPT has no "net consumer" regime. This is the one claim we can make with high confidence.
 2. **The canonical 10 kW is not representative** — its FoS ≥ 28 means it's a proof-of-concept, not an optimized design.
 3. **V10 Tight failed structurally** — the design that passed static DE optimization could not survive dynamic operation.
-4. **The reinforced V10 passes but is over-bladed** — producing 2–3× rated power. A properly sized 50 kW system (blades reduced until left-flank P ≤ P_rated) has not yet been tested.
+4. **The reinforced V10 passes but is over-bladed** — producing 2–3× rated power. A properly sized 50 kW system (blades reduced until low-torque, high-speed P ≤ P_rated) has not yet been tested.
 5. **No control map exists for a blade-properly-sized 50 kW system.** We don't know whether a design simultaneously satisfying P ≥ 50 kW AND FoS ≥ 1.5 at all winds exists. This is the open question.
 
 **Source**: KTD.jl `docs/reports/2026-06-30-control-map-findings.md`. Control map CSVs at `scripts/results/control_maps/`.
@@ -147,9 +147,9 @@ This is valid for crosswind kites where the wing must generate lift to support i
 
 ### TRPT limiting physics:
 
-1. **Ring buckling (FoS)**: Each ring is a thin-walled hoop under external compressive load from converging tension lines. The ground-end rings see the highest accumulated tension and have the smallest radius (shaft taper). Buckling is the binding constraint for left-flank operation (high thrust, low torque).
+1. **Ring buckling (FoS)**: Each ring is a thin-walled hoop under external compressive load from converging tension lines. The ground-end rings see the highest accumulated tension and have the smallest radius (shaft taper). Buckling is the binding constraint for the low-torque, high-speed regime operation (high thrust, low torque).
 
-2. **Torsional collapse (Tulloch δα* criterion)**: The shaft transmits torque through twist in the helical line geometry. When inter-ring twist angle Δα approaches δα*, the lines lose geometric stiffness and collapse. This is the binding constraint for right-flank operation (high torque, low thrust).
+2. **Torsional collapse (Tulloch δα* criterion)**: The shaft transmits torque through twist in the helical line geometry. When inter-ring twist angle Δα approaches δα*, the lines lose geometric stiffness and collapse. This is the binding constraint for high-torque, low-speed operation (high torque, low thrust).
 
 3. **Lift subsystem scaling** (CoaxialAutogyroStacking.jl): The coaxial autogyro rotors that hold the TRPT aloft have their own scaling laws — blade solidity, autorotation RPM, and lift/drag characteristics that are modelled separately. This subsystem has NOT been integrated with KTD.jl and its scaling behaviour at 50 kW+ is unknown.
 
