@@ -230,7 +230,7 @@ Aero Validator's four files are all in `scratch/`. Same two-line pattern also si
 non-scratch v13-path files — each needs the length-aware form, and the legacy 14-D scripts
 (`run_v10_campaign.jl`, `run_v12_5kw_v3.jl`, `run_v6_campaign.jl`,
 `test/test_builders_v10.jl`, `sensitivity_sweeps.jl`, `run_anchor_batch.jl`,
-`test/test_multi_rotor.jl`) are correctly written and must be left alone:
+`scripts/test_multi_rotor.jl`) are correctly written and must be left alone:
 
 | file | line(s) | note |
 |---|---|---|

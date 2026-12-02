@@ -11,16 +11,16 @@ Inference is marked **[inf]**; everything else is read off the source.
 
 `Project.toml:8-17` declares 10 direct deps (`ADTypes`, `CondaPkg`, `LinearAlgebra`, `MAT`,
 `ModelingToolkit`, `NonlinearSolve`, `Parameters`, `Pkg`, `StaticArrays`, `Symbolics`), with
-`ModelingToolkit = "11"` and `julia = "1.11, 1.12, 1.13"`. `src/Tethers.jl` is thin:
+`ModelingToolkit = "11"` and `julia = "1.11, 1.12, 1.13"`. `.julia_depot/Tethers.jl/src/Tethers.jl` is thin:
 `using CondaPkg, Pkg` (`:3`), then two unconditional includes — `TetherComponent.jl` (`:8`,
 the MTK component) and `Tether_quasisteady.jl` (`:11`, the QSM). Licence MIT (`LICENSE:1-3`).
 
-**The `QuasiSteady` submodule** (`src/Tether_quasisteady.jl:8`) is the v2.0 addition
+**The `QuasiSteady` submodule** (`.julia_depot/Tethers.jl/src/Tether_quasisteady.jl:8`) is the v2.0 addition
 (`CHANGELOG.md:10`). Its `using` line is `LinearAlgebra, StaticArrays, ADTypes,
 NonlinearSolve, MAT, Parameters` (`:10`) — **no ModelingToolkit token appears anywhere in
-`src/Tether_quasisteady.jl` or `src/qsm_conventions.jl`** (grep for `ModelingToolkit|System(`
+`.julia_depot/Tethers.jl/src/Tether_quasisteady.jl` or `.julia_depot/Tethers.jl/src/qsm_conventions.jl`** (grep for `ModelingToolkit|System(`
 returns nothing in either file). MTK is still *loaded* transitively, because
-`src/Tethers.jl:8` includes `TetherComponent.jl`, whose `:27` is `using ModelingToolkit`.
+`.julia_depot/Tethers.jl/src/Tethers.jl:8` includes `TetherComponent.jl`, whose `:27` is `using ModelingToolkit`.
 
 **API** (`:12-13`): exported `StaticSettings`, `Tether`, `init!`, `step!`, `clear!`,
 `elevation`, `azimuth`, `tension`, `n_nodes`, `get_initial_conditions`,
@@ -50,7 +50,7 @@ where the model puts the ground station, at `[0,0,0]`"), realised by
 `dir = SVector(cosβcosφ, cosβsinφ, sinβ); pos = Ls*dir` (`:476`). The other end takes a
 **prescribed position and velocity** (`:481`, `:498`). No orientation/twist DOF and no moment
 boundary condition at either end. (The *dynamic* MTK component is a different model:
-`FixedEnd`/`MovingEnd`/`FreeEnd`, `src/TetherComponent.jl:296-349`.)
+`FixedEnd`/`MovingEnd`/`FreeEnd`, `.julia_depot/Tethers.jl/src/TetherComponent.jl:296-349`.)
 
 **Forces accounted for**, enumerated from `tether_shape` (`:453-513`):
 
@@ -67,7 +67,7 @@ boundary condition at either end. (The *dynamic* MTK component is a different mo
 | tangential (skin-friction) drag | **no** | `:416` projects drag onto the normal plane |
 
 **Standalone, and the validation reproduced.** Verified here
-(`scratch/qsm_standalone_probe.jl`): including **only** `src/Tether_quasisteady.jl` (it
+(`scratch/qsm_standalone_probe.jl`): including **only** `.julia_depot/Tethers.jl/src/Tether_quasisteady.jl` (it
 `include`s `qsm_conventions.jl` itself) into a bare module whose deps are `LinearAlgebra,
 StaticArrays, ADTypes, NonlinearSolve, MAT, Parameters` loads and runs with
 `ModelingToolkit loaded? false` and `Symbolics loaded? false`. In that environment the
@@ -76,13 +76,13 @@ author's MATLAB reference comparison reproduced at `‖p0 − p0_ref‖ = 2.8e-1
 ran on the 8-segment default case. So the QSM is a genuinely standalone solver, and the
 "validated against MATLAB reference data" claim is independently confirmed.
 
-**Validation actually performed.** `test/test_qsm.jl:34-82` is one static configuration
+**Validation actually performed.** `.julia_depot/Tethers.jl/test/test_qsm.jl:34-82` is one static configuration
 (`test/data/input_basic_test.mat`): 4 output comparisons (`Fobj`, `T0`, `pj`, `p0`) at
 `rtol=1e-9` (`:79-82`), plus 85 API/convention/defaults assertions (`:86-301`). The MATLAB
 agreement is genuine (measured max rel. error ~1e-16–1e-15, `docs/quasisteady.md:536-543`).
 The analytic 2-D catenary fixture is only plotted, never asserted
-(`examples/quasisteady/run_catenary_matlab.jl:26`). **There is no asserted comparison against
-dynamic-reference data and none for a rotating case**; `examples/quasisteady/flying_circular.jl`
+(`.julia_depot/Tethers.jl/examples/quasisteady/run_catenary_matlab.jl:26`). **There is no asserted comparison against
+dynamic-reference data and none for a rotating case**. The clone ships `.julia_depot/Tethers.jl/examples/quasisteady/flying_circular.jl`
 prints forces but asserts nothing (`:105-115`).
 
 **Timings** (author's, `docs/quasisteady.md:407-409`, `:447-453`; Ryzen 7950X, 16 segments):
@@ -210,7 +210,7 @@ solver stack (`NonlinearSolve` + 6 sibling packages, `LinearSolve`, `DiffEqBase`
 surprises for a tether package: **`CondaPkg`** dragging in `MicroMamba`, `micromamba_jll`,
 `pixi_jll`, `p7zip_jll`, and `MAT` dragging in `HDF5`/`HDF5_jll` + `XML2_jll`.
 
-**The cheap route avoids MTK — and all new deps.** `src/Tether_quasisteady.jl:10` imports only
+**The cheap route avoids MTK and all new deps.** `.julia_depot/Tethers.jl/src/Tether_quasisteady.jl:10` imports only
 `LinearAlgebra, StaticArrays, ADTypes, NonlinearSolve, MAT, Parameters`, and neither it nor
 `qsm_conventions.jl` references MTK (§1). Both packages are MIT (`LICENSE:1-3` in each), so
 the two files (~810 lines) can be vendored, dropping `MAT` (used only by the two fixture
@@ -222,13 +222,13 @@ QSM's `TrustRegion(autodiff=AutoForwardDiff())` call path — the standalone pro
 `NonlinearSolve` fresh. The QSM uses no version-gated API **[inf]**.
 
 **MTK symbolic compilation vs the optimisation inner loop.** `mtkcompile`
-(`src/TetherComponent.jl:371`) is a one-off build cost and is *not* on the QSM path, so the
+(`.julia_depot/Tethers.jl/src/TetherComponent.jl:371`) is a one-off build cost and is *not* on the QSM path, so the
 per-evaluation question reduces to the QSM's own numbers: 4 µs warm, 23.4 µs cold, 1.6 ms on a
 cold solver failure (`docs/quasisteady.md:450`, `:458-459`) against KTD's ≈0.1–0.2 ms per
 `multibody_ode!` call (`docs/plans/2026-09-11-settle-ode-coherence.md:113`). Per-call it is
 compatible with an inner loop; the exposure is the tail (a cold failure ≈ 10× a whole KTD RHS
 evaluation) and the number of solves per step (§3b). But **`using Tethers` loads MTK
-regardless** (`src/Tethers.jl:8` → `TetherComponent.jl:27`), so depending on the package
+regardless** (`.julia_depot/Tethers.jl/src/Tethers.jl:8` → `TetherComponent.jl:27`), so depending on the package
 rather than vendoring pays MTK's load time and the 209-package graph above.
 
 **Licence.** Tethers.jl MIT, "Copyright (c) 2023, 2024 Uwe Fechner, Andrea Bertozzi, Bart van
@@ -257,7 +257,7 @@ Ltd" (`LICENSE:1-3`). Compatible; vendoring or depending is unencumbered. Cite W
 > validated against it.
 
 **Use only as an offline validation reference — do not adopt as a solver.** Tethers.jl 2.0.0
-is a clean, genuinely validated (single static case, `rtol=1e-9`, `test/test_qsm.jl:79-82`)
+is a clean, genuinely validated (single static case, `rtol=1e-9`, `.julia_depot/Tethers.jl/test/test_qsm.jl:79-82`)
 implementation of the same cable statics KTD's rope kernel already implements, so the useful
 move is a one-off static cross-check of `compute_rope_forces!` against
 `Tethers.QuasiSteady` on a zero-twist, zero-rotation line — putting a second implementation
@@ -275,13 +275,13 @@ the two QSM files to avoid pulling ModelingToolkit v11 into the DE inner loop.
 ## 6. Evidence
 
 **Tethers.jl** (clone of tag `v2.0.0`, HEAD `7241aaf`, `.julia_depot/Tethers.jl`):
-`Project.toml:3,8-17` · `LICENSE:1-3` · `CHANGELOG.md:10` · `src/Tethers.jl:3,8,11` ·
-`src/TetherComponent.jl:27,60-76,164-289,223,296-349,371` ·
-`src/Tether_quasisteady.jl:8,10,12-13,29-33,35-64,49,51,53,55,57,101,111-112,126-140,129,136-139,226-242,231-234,267-290,321-357,333-334,373,381,398-402,412-420,419,453-513,455,460,462,473,476,481,487,488,492,497,498,500,507,509,510,512,588,639-722,715-716,737` ·
-`src/qsm_conventions.jl` (whole) · `docs/quasisteady.md:8-14,37-41,43-50,407-409,447-453,458-459,536-543` ·
-`docs/src/theory.md` · `examples/quasisteady/flying_circular.jl:21-27,105-115` ·
-`examples/quasisteady/run_catenary_matlab.jl:26` · `examples/quasisteady/benchmark_qsm.jl` ·
-`test/test_qsm.jl:34-82,79-82,86-301` · `paper/paper.bib:54-58`.
+`Project.toml:3,8-17` · `LICENSE:1-3` · `CHANGELOG.md:10` · `.julia_depot/Tethers.jl/src/Tethers.jl:3,8,11` ·
+`.julia_depot/Tethers.jl/src/TetherComponent.jl:27,60-76,164-289,223,296-349,371` ·
+`.julia_depot/Tethers.jl/src/Tether_quasisteady.jl:8,10,12-13,29-33,35-64,49,51,53,55,57,101,111-112,126-140,129,136-139,226-242,231-234,267-290,321-357,333-334,373,381,398-402,412-420,419,453-513,455,460,462,473,476,481,487,488,492,497,498,500,507,509,510,512,588,639-722,715-716,737` ·
+`.julia_depot/Tethers.jl/src/qsm_conventions.jl` (whole) · `docs/quasisteady.md:8-14,37-41,43-50,407-409,447-453,458-459,536-543` ·
+`docs/src/theory.md` · `.julia_depot/Tethers.jl/examples/quasisteady/flying_circular.jl:21-27,105-115` ·
+`.julia_depot/Tethers.jl/examples/quasisteady/run_catenary_matlab.jl:26` · `.julia_depot/Tethers.jl/examples/quasisteady/benchmark_qsm.jl` ·
+`.julia_depot/Tethers.jl/test/test_qsm.jl:34-82,79-82,86-301` · `paper/paper.bib:54-58`.
 
 **Announcement:** https://discourse.julialang.org/t/ann-tethers-jl/118376/8 (11 Sep 2026) —
 source of the "1.5x faster", "no dynamic state to initialize" and "validated against MATLAB

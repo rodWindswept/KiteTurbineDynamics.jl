@@ -340,7 +340,7 @@ Update `wind_speed_at_ring` so that $v_{\text{rated}}$ (11 m/s) is anchored at t
 
 ### Task 5.4: Re-evaluate Candidate Genome and Add Unit Guards
 1. Re-run `scratch/probe_ring_fos_breakdown.jl` on the corrected BEM model.
-2. Add unit tests in `test/test_bem.jl` verifying that:
+2. Add unit tests in `test/test_bem_unified.jl` verifying that:
    - Total swept area across $N$ rotors equals the single-rotor equivalent ($A_{\text{total}} \approx 17.15\text{ m}^2$ for 5 kW).
    - Total blade mass satisfies Peter Jamieson scaling ($M_{\text{multi}} < M_{\text{single}}$).
 

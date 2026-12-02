@@ -1950,7 +1950,7 @@ Spec: `docs/plans/2026-09-11-settle-ode-coherence.md` §2.4.
 
 **Decisions:**
 1. **The conversion is derived, not hypothesised.** From Tveide's own
-   `solved_drag_coefficient_multiplier` (`src/TetherDragODESolver.jl:291-301`),
+   `solved_drag_coefficient_multiplier` (`.julia_depot/TetherDragODESolver/src/TetherDragODESolver.jl:291-301`),
    `P_true = multiplier · ½ρ Cd d ω³ L r1³`, giving
    **`factor_KTD = multiplier · 4·r1³ / (r0³ + r0²r1 + r0·r1² + r1³)`**.
    Falsifiable check: a belly-free straight taper predicts

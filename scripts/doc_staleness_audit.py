@@ -41,6 +41,8 @@ def main():
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--json", help="write full per-file records to this path")
     ap.add_argument("--top", type=int, default=25, help="rows in lag table (default 25)")
+    ap.add_argument("--snapshot", action="store_true",
+                    help="write full records to docs/reports/snapshots/doc-staleness-YYYY-MM-DD.json")
     args = ap.parse_args()
 
     root = run(["git", "rev-parse", "--show-toplevel"]).strip() or os.getcwd()
@@ -75,7 +77,7 @@ def main():
     md_files, jl_files = [], set()
     basename_map = defaultdict(list)
     for dirpath, dirnames, filenames in os.walk("."):
-        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules")]
+        dirnames[:] = [d for d in dirnames if d not in (".git", "node_modules", ".julia_depot")]
         for fn in filenames:
             p = os.path.normpath(os.path.join(dirpath, fn))
             if fn.endswith(".md"):
@@ -111,7 +113,7 @@ def main():
             return "claims"
         return "ephemeral"
 
-    REF_RE = re.compile(r"(?:src|scripts|test|examples)/[A-Za-z0-9_\-/]+\.jl")
+    REF_RE = re.compile(r"(?:\.julia_depot/[A-Za-z0-9_.\-]+/)?(?:src|scripts|test|examples)/[A-Za-z0-9_\-/]+\.jl")
     BARE_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9_]{3,})\.jl\b")
     GEOM_RE = re.compile(r"n_lines\s*=\s*12|12-gon|dodecagon", re.I)
 
@@ -127,14 +129,19 @@ def main():
             if len(basename_map.get(bn, [])) == 1:
                 refs.add(basename_map[bn][0])
         refs = {os.path.normpath(r) for r in refs}
-        existing = {r for r in refs if r in jl_files}
-        broken = refs - existing
+        # Refs into a cloned package under .julia_depot are external sources, not
+        # repo paths. The depot is gitignored, so check them on disk and never
+        # count them as broken repo refs.
+        external = {r for r in refs if r.startswith(".julia_depot" + os.sep)}
+        repo_refs = refs - external
+        existing = {r for r in repo_refs if r in jl_files}
+        broken = repo_refs - existing
         doc_ts = fdate(md)
         code_ts = max((fdate(r) or 0) for r in existing) if existing else None
         lag = (code_ts - doc_ts) / 86400.0 if (doc_ts and code_ts and code_ts > doc_ts) else 0.0
         records.append({
             "path": md, "class": classify(md), "lines": text.count("\n") + 1,
-            "n_refs": len(refs), "n_broken": len(broken), "broken": sorted(broken)[:6],
+            "n_refs": len(repo_refs), "n_broken": len(broken), "broken": sorted(broken)[:6],
             "doc_date": time.strftime("%Y-%m-%d", time.localtime(doc_ts)) if doc_ts else None,
             "code_date": time.strftime("%Y-%m-%d", time.localtime(code_ts)) if code_ts else None,
             "lag_days": round(lag, 1),
@@ -180,6 +187,9 @@ def main():
         print(f"  score {score(r):7.1f}  lag {r['lag_days']:6.1f}d  refs {r['n_refs']:2d}"
               f" broken {r['n_broken']}  geom={r['geom_claim']}  {r['path']}")
 
+    if args.snapshot:
+        os.makedirs("docs/reports/snapshots", exist_ok=True)
+        args.json = args.json or f"docs/reports/snapshots/doc-staleness-{time.strftime('%Y-%m-%d')}.json"
     if args.json:
         json.dump(records, open(args.json, "w"), indent=1)
         print(f"\nfull records -> {args.json}")

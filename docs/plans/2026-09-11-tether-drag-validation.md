@@ -39,7 +39,7 @@ normalisations are therefore reconciled.
 
 ### 2.1 Provenance (derived from the solver source, not a hypothesis)
 
-`solved_drag_coefficient_multiplier` (`src/TetherDragODESolver.jl:291-301`) is
+`solved_drag_coefficient_multiplier` (`.julia_depot/TetherDragODESolver/src/TetherDragODESolver.jl:291-301`) is
 
 ```julia
 drag_moment = m1 - m0                       # moment lost between r1 and r0

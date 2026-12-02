@@ -52,7 +52,7 @@ blade_chord). Ring radii come from `ring_spacing_v4(...)` exactly as
 - `scripts/render_winners_clean.jl` — the ring/tether/knuckle render pattern
   (polygon edges via `lines!`, tethers, knuckle `scatter!`, viridis Do-colour).
   Reuse the drawing pattern; do NOT reuse the V2 `TRPTDesignV2` design type.
-- `scripts/view_genome.jl` — the intent (decode → build → show), but it is a
+- `scripts/view_genome.jl` (deleted in `ca601a83`), the intent (decode → build → show), but it is a
   stale stub (15-dim genome, k in x[15]) that only prints text. Replace, do not
   extend in place.
 - `scripts/export_interactive_html.jl` — WGLMakie HTML export (out of scope,

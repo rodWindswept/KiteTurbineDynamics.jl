@@ -92,4 +92,4 @@ julia --project=. test/runtests.jl  # verify 1859/1859 green
 - `scripts/results/recampaign/best_genome_trace.csv` — 60s trace (all NaN/Inf)
 - `scripts/run_feasibility_phase_a.jl` — campaign launcher (pop=8, gen=6, cap=48)
 - `scripts/trace_best_genome.jl` — trace script (needs Statistics import fix)
-- `scripts/view_genome.jl` — geometry printer
+- `scripts/view_genome.jl` (geometry printer, since deleted in `ca601a83`)

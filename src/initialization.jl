@@ -617,7 +617,7 @@ function settle_to_equilibrium(
     wind_fn::Union{Nothing, Function}=nothing,
     n_steps::Int=4_000,
     dt::Float64=4e-5,
-    damp::Float64=0.05,
+    damp::Float64=0.05,   # per-step velocity kill; stability needs damp < 1/(1+ω_max·dt) ≈ 0.56 (see docstring)
 )
     # Auto-adjust dt to the SHORTEST sub-segment actually built (2026-08-24,
     # build-geometry audit): the geometric taper (ring_spacing_v4) can produce
@@ -837,7 +837,7 @@ function simulate(
     n_steps::Int=50_000,
     dt::Float64=4e-5,
     lin_damp::Float64=0.05,
-    ang_damp::Float64=1.0,
+    ang_damp::Float64=1.0,        # transverse bearing damping; ~0.7 s e-folding (see docstring)
     bearing_tr_damp::Float64=0.99994,
 )
     u = copy(u0)

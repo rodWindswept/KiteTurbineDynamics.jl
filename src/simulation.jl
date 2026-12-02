@@ -306,7 +306,7 @@ function run_pitch_depower!(
     use_mppt_stall::Bool=false,
     use_field_imu::Bool=false,
     payout_base::Float64=15.0,
-    damping_mode::Float64=0.0,
+    damping_mode::Float64=0.0,    # generator control: 0=MPPT, 1=Active Damp, 2=LPF (see table above)
     depower_sequence::Int=1,
     payout_duration::Float64=NaN,
     save_every::Int=max(1, round(Int, 0.02 / dt)),

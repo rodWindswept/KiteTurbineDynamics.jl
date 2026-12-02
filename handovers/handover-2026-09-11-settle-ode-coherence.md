@@ -293,7 +293,7 @@ lives in `parasitic_drag_power` (`src/objective_v6.jl:246`, applied `:334`) — 
 **static** estimator that feeds R7's equilibrium ω. It is not on the live ODE path.
 
 The equivalence is now derived from Tveide's own source, not hypothesised
-(`solved_drag_coefficient_multiplier`, `src/TetherDragODESolver.jl:291-301`):
+(`solved_drag_coefficient_multiplier`, `.julia_depot/TetherDragODESolver/src/TetherDragODESolver.jl:291-301`):
 
 ```
 factor_KTD = multiplier · 4·r1³ / (r0³ + r0²r1 + r0·r1² + r1³)
