@@ -200,7 +200,7 @@ function sized_lifter_for(
     margin::Float64=1.5,
     v_ref::Float64=11.0,
     elevation_deg::Float64=70.0,
-    line_EA::Float64=200_000.0,
+    line_EA::Union{Nothing, Float64}=nothing,
     line_length::Float64=25.0,
     m_lifter::Float64=5.0,
     const_tension::Bool=false,
@@ -214,6 +214,11 @@ function sized_lifter_for(
     m_airborne = expansion_airborne_mass(sys, p; include_lifter=false)
     F_vert = margin * m_airborne * g          # vertical requirement at v_ref
     T_ref = F_vert / sind(elevation_deg)      # line tension delivering it
+    # Lifter-scale (2026-12-03): the default lift-line stiffness scales with
+    # the sized tension, ratio 1 at the 5 kW anchor (LIFT_LINE_EA_DESIGN_N).
+    # An explicit `line_EA` still overrides.
+    EA_line =
+        line_EA === nothing ? LIFT_LINE_EA_DESIGN_N * (T_ref / T_LIFT_REF_5KW_N) : line_EA
     return StackedLifterParams(
         T_ref,
         v_ref,
@@ -221,7 +226,7 @@ function sized_lifter_for(
         margin,
         m_airborne,
         m_lifter,
-        line_EA,
+        EA_line,
         line_length,
         const_tension,  # false = aero v² scaling; true = flat T_ref (modulated lifter)
     )

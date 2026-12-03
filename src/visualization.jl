@@ -35,7 +35,9 @@ comes from the caller (diameter-scaled, Stage 3 convention).  One formatting
 function so the frame, the HUD row and any receipt that quotes them cannot
 disagree.
 """
-_tension_label_text(T::Real, swl::Real) = @sprintf("T_peak %.1f N\nSWL %d N", T, round(Int, swl))
+function _tension_label_text(T::Real, swl::Real)
+    @sprintf("T_peak %.1f N\nSWL %d N", T, round(Int, swl))
+end
 
 """Ring polygon-column buckling colour: blue → cyan → orange → red."""
 function _ring_util_color(util::Float64)
@@ -587,7 +589,7 @@ function build_dashboard(
     # Colour: coral = taut; grey = slack.  The geometric constants 6.0 and
     # 5.0 must match initialization.jl (bearing offset + cyan_L0) and the
     # back_L0_design in ring_forces.jl.
-    let back_ax = p.tether_length * cos(p.elevation_angle) + p.back_anchor_fwd_x,
+    let back_ax = p.tether_length * cos(p.elevation_angle) + scaled_back_anchor_fwd_x(p),
         L_axis_des = p.tether_length + 6.0 + 5.0,
         des_anc_x = L_axis_des * cos(p.elevation_angle),
         des_anc_z = L_axis_des * sin(p.elevation_angle),

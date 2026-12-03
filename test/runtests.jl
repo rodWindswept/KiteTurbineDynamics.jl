@@ -71,4 +71,5 @@ using KiteTurbineDynamics
     include("test_objective_seam.jl")  # 2026-11-27: twist charge floor, default :cold, seam tier order (hermes)
     include("test_betz_floor_rebase.jl")  # 2026-11-27: P_available floor charges the operating hub wind (T4-16)
     include("test_tether_swl.jl")  # 2026-12-03: tether SWL scales with diameter, FoS 2 on 1.4 GPa braided SK78 (Stage 3)
+    include("test_lifter_scale_stiffness.jl")  # 2026-12-03: lift-chain stiffness + back-anchor placement scale with lift tension (Stage 3)
 end

@@ -36,6 +36,14 @@ Safe working load of a tether of diameter `d` (m): FoS 2 on the braided UTS.
 """
 tether_swl(d::Float64) = TETHER_ALLOWABLE_PA * (π / 4.0) * d^2
 
+# ── Lifter-scale chain scaling anchors (Stage 3 convention, 2026-12-03) ───────
+# One scale authority: the sized lifter's design tension at the design wind.
+# The anchor is the 5 kW machine's operating value, pinned from its settle
+# receipt (lift requirement 391.596 N at sin(70°)).  Every lifter-scale law
+# is ratio-1 at that machine, so the bankderate2 winner reproduces itself.
+const T_LIFT_REF_5KW_N = 416.72797415817007   # N — 5 kW machine's sized-lifter T_ref
+const LIFT_LINE_EA_DESIGN_N = 200_000.0       # N — lift-line EA at the 5 kW anchor (4 mm Dyneema)
+
 # ── CFRP tube structural constants ────────────────────────────────────────────
 # Ring frames are built from CFRP hollow tubes; see TRPT_Ring_Scalability_Report §3.
 const E_CFRP = 70e9    # Pa  — conservative isotropic CFRP Young's modulus
@@ -129,18 +137,18 @@ function ring_safety_frame(
             if on_end_b
                 pa = if ss.end_a.is_ring
                     begin
-                    node_a = sys.nodes[ss.end_a.node_id]::RingNode
-                    ctr_a = u[(3 * (ss.end_a.node_id - 1) + 1):(3 * ss.end_a.node_id)]
-                    attachment_point(
-                        ctr_a,
-                        node_a.radius,
-                        alpha[node_a.ring_idx],
-                        ss.end_a.line_idx,
-                        p.n_lines,
-                        perp1,
-                        perp2,
-                    )
-                end
+                        node_a = sys.nodes[ss.end_a.node_id]::RingNode
+                        ctr_a = u[(3 * (ss.end_a.node_id - 1) + 1):(3 * ss.end_a.node_id)]
+                        attachment_point(
+                            ctr_a,
+                            node_a.radius,
+                            alpha[node_a.ring_idx],
+                            ss.end_a.line_idx,
+                            p.n_lines,
+                            perp1,
+                            perp2,
+                        )
+                    end
                 else
                     u[(3 * (ss.end_a.node_id - 1) + 1):(3 * ss.end_a.node_id)]
                 end
@@ -161,18 +169,18 @@ function ring_safety_frame(
             else
                 pb = if ss.end_b.is_ring
                     begin
-                    node_b = sys.nodes[ss.end_b.node_id]::RingNode
-                    ctr_b = u[(3 * (ss.end_b.node_id - 1) + 1):(3 * ss.end_b.node_id)]
-                    attachment_point(
-                        ctr_b,
-                        node_b.radius,
-                        alpha[node_b.ring_idx],
-                        ss.end_b.line_idx,
-                        p.n_lines,
-                        perp1,
-                        perp2,
-                    )
-                end
+                        node_b = sys.nodes[ss.end_b.node_id]::RingNode
+                        ctr_b = u[(3 * (ss.end_b.node_id - 1) + 1):(3 * ss.end_b.node_id)]
+                        attachment_point(
+                            ctr_b,
+                            node_b.radius,
+                            alpha[node_b.ring_idx],
+                            ss.end_b.line_idx,
+                            p.n_lines,
+                            perp1,
+                            perp2,
+                        )
+                    end
                 else
                     u[(3 * (ss.end_b.node_id - 1) + 1):(3 * ss.end_b.node_id)]
                 end

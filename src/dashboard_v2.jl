@@ -499,7 +499,7 @@ function build_dashboard_v2(
     )
 
     # Back line — coral (taut) / grey (slack), sky anchor → ground anchor
-    let back_ax = p.tether_length * cos(p.elevation_angle) + p.back_anchor_fwd_x,
+    let back_ax = p.tether_length * cos(p.elevation_angle) + scaled_back_anchor_fwd_x(p),
         L_axis_des = p.tether_length + 6.0 + 5.0,
         des_anc_x = L_axis_des * cos(p.elevation_angle),
         des_anc_z = L_axis_des * sin(p.elevation_angle),

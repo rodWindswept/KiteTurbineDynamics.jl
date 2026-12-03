@@ -99,6 +99,23 @@ fields are in radians. The Stage 3 script sets them with override_params.
 | 2 | The lifter floor reads p.lifter_elevation. A 45 degree floor sits above the 70 degree floor. | `test_beam_sizing_closed_form.jl` | GREEN 2026-12-03 | same run |
 | 3 | The sizing function carries no hardcoded angle. | `test_beam_sizing_closed_form.jl` | GREEN 2026-12-03 | same run |
 
+## Current item (2026-12-03): the lift chain scales with the design lift tension
+
+Fix 3 of the Stage 3 lifter-scale refactor. Four fixed quantities scale with
+the sized lifter's design tension. Each law is ratio 1 at the 5 kW machine.
+The back-line design tension scales from the 320 N anchor. The bridle and
+cyan stiffness scale from 500 kN. The lift-line stiffness scales from 200 kN.
+The back-anchor offset scales with tether length to preserve the back-line
+angle. The founder ruled this on 2026-12-03. Plan:
+`docs/plans/2026-12-03-lifter-scale-line-stiffness.md`.
+
+| # | Behaviour under test | Test file | Colour | Evidence |
+|---|---|---|---|---|
+| 1 | The 5 kW machine reproduces itself. Each law reads ratio 1 at the anchor. | `test_lifter_scale_stiffness.jl` | GREEN 2026-12-03 | RED first: UndefVarError T_LIFT_REF_5KW_N, line 42. GREEN: `scripts/ktd-test-one test_lifter_scale_stiffness` PASS |
+| 2 | Each law scales linearly with the lift tension. | `test_lifter_scale_stiffness.jl` | GREEN 2026-12-03 | same run |
+| 3 | The back-anchor offset preserves the back-line angle at any tether length. | `test_lifter_scale_stiffness.jl` | GREEN 2026-12-03 | same run |
+| 4 | The ODE and the placement sites read the helpers. They do not read the fixed constants. | `test_lifter_scale_stiffness.jl` | GREEN 2026-12-03 | same run |
+
 ## Closed item: one word, one sense for FoS (2026-10-21)
 
 The tether panel printed `TETHER_SWL / T_max` under the word FoS. The frame

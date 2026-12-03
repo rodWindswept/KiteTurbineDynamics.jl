@@ -569,7 +569,7 @@ function compute_ring_forces!(
     # offset (the bridle-cone apex) and the cyan cut length.  Both must match
     # initialization.jl — the offset via `bridle_bearing_offset(r_top)`, never a
     # hardcoded number (2026-09-14, Rod).
-    back_ax = p.tether_length * cos(p.elevation_angle) + p.back_anchor_fwd_x
+    back_ax = p.tether_length * cos(p.elevation_angle) + scaled_back_anchor_fwd_x(p)
     r_top = if isempty(sys.expansion_rotors)
         (sys.nodes[hub_gid]::RingNode).radius
     else
@@ -598,7 +598,16 @@ function compute_ring_forces!(
     # Tension-only and bi-linear (2026-09-16, Rod): soft over the bungee's 80 cm
     # of travel, then hard once the Dyneema is taut.  One authority,
     # `back_line_tension`, so the force model and the design preload cannot drift.
-    T_back = back_line_tension(b_dist, back_L0_design, p.backline_payout, p.EA_back_line)
+    # Lifter-scale (2026-12-03): the design tension and the Dyneema stiffness
+    # scale with the sized lifter's tension (ratio 1 at the 5 kW anchor).
+    s_scale = lifter_scale_factor(lift_device, p)
+    T_back = back_line_tension(
+        b_dist,
+        back_L0_design,
+        p.backline_payout,
+        p.EA_back_line * s_scale,
+        back_line_T_design(lift_device, p),
+    )
     if T_back > 0.0
         # Near-vertical, so the force is dominated by its vertical component.
         # Fx < 0 (pulls toward the anchor), Fz < 0 (pulls down).

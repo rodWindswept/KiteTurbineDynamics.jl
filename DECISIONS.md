@@ -10,6 +10,44 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-03] The lift chain scales with the design lift tension (Stage 3 Fix 3)
+
+**Context.** Four lift-chain quantities were fixed at 5 kW values: the
+back-line design tension (320 N), the bridle and cyan-splice stiffness
+(500 kN), the lift-line stiffness (200 kN) and the back-anchor downwind
+offset (11.0 m). At lifter scale (4-200 kN) the back line cannot balance the
+lift, the machine drifts, the TRPT lines over-strain and the ODE reports
+ROPE_BROKEN. Plan:
+`docs/plans/2026-12-03-lifter-scale-line-stiffness.md`.
+
+**Decided.** One scale authority: the sized lifter's design tension at the
+design wind, `T_ref`. The anchor is the 5 kW machine's operating value
+(`T_LIFT_REF_5KW_N = 416.72797415817007 N`, its settle receipt). Four laws,
+each ratio 1 at the 5 kW machine:
+
+1. Back-line design tension: `back_line_T_design = 320 N * T_ref / anchor`.
+   `back_line_tension` gains a fifth argument defaulting to 320 N, so
+   existing 4-argument calls keep their behaviour; the ODE passes the scaled
+   value and the scaled Dyneema stiffness.
+2. Bridle and cyan stiffness: `bridle_EA = 500 kN * T_ref / anchor`, applied
+   at the design preload (`apply_design_bridle_preload!`), which also reads
+   the scaled EA for the bridle rest length.
+3. Lift-line stiffness: `sized_lifter_for` defaults `line_EA` to
+   `200 kN * T_ref / anchor`; an explicit `line_EA` still overrides.
+4. Back-anchor offset: `scaled_back_anchor_fwd_x(p)` scales the offset with
+   `tether_length * sin(elevation)`, anchored at the 5 kW campaign build
+   (18.8 m, 30°, 11.0 m), so the back-line angle geometry is preserved at any
+   tether length. The helper replaces the raw field at every geometry site.
+
+**Ruling.** The 2026-09-22 "forward offset does NOT scale" field ruling stays
+for `geom_scale` (power scaling). It is retired for lifter scale: founder
+ruling 2026-12-03. The 6.901 m failure that ruling recorded happened when
+the anchor moved but the design tension stayed pinned at 320 N; law 1 moves
+both together.
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
 ## [2026-12-03] The closed-form sizer reads the elevation and lifter angles from params
 
 **Context.** `size_beams_closed_form` hardcoded `elev_rad = π / 6` and a
