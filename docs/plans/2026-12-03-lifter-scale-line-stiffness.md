@@ -23,11 +23,11 @@ Four load-path quantities are fixed constants sized for the 5 kW machine.
 ## The scaling laws
 
 One scale authority rules all four laws. It is the design tension of the
-sized lifter at the design wind, `T_ref`. The settle receipt of the 5 kW
-machine pins the anchor.
+sized lifter at the design wind, `T_ref`. The anchor is the 5 kW acceptance
+machine, the S2-fold seed. Its closed-form airborne mass is 26.553470 kg.
 
 ```
-T_LIFT_REF_5KW_N = 416.72797415817007 N
+T_LIFT_REF_5KW_N = 1.5 * 26.553470 * 9.81 / sind(70°) = 415.810767483185 N
 s(dev, p)        = dev === nothing ? 1.0 : T_ref(dev, p) / T_LIFT_REF_5KW_N
 ```
 

@@ -10,6 +10,38 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-03] Acceptance re-points after the Stage 3 landings
+
+**The lifter-scale anchor constant re-pointed.** The first anchor for the
+Stage 3 scaling laws, `T_LIFT_REF_5KW_N = 416.727974 N`, came from an
+unrelated settle receipt. The acceptance machine is the S2-fold seed, whose
+sized lifter tension reads `1.5 * 26.553470 kg * 9.81 / sind(70°) =
+415.810767483185 N`. The constant now carries the seed's value and
+provenance. The acceptance run measured the seed at P_mean 4.997690 kW with
+either anchor's ratio within 0.22 per cent, which proves the laws are
+ratio-1 on this machine.
+
+**B6c re-pointed (pre-existing drift).** The evaluator acceptance check
+"winner still delivers >= 5.0 kW" was red at the Stage 3 branch base
+(`f4a6f257`) before any Stage 3 change landed. The seed's P_mean reads
+4.997690 kW under the post-betz-floor physics era (T4-16, 2026-11-27),
+measured bit-identically at the base and at the branch tip. The >= 5.0
+criterion belongs to the pre-betz-floor era. B6c now asserts the era floor,
+`P_mean >= 4.9950 kW`, with the base measurement as provenance. Whether the
+5 kW hunt itself needs a re-run under the new physics era is a separate
+campaign decision, not part of this refactor.
+
+**P2 re-pointed (Fix 5 consequence).** The acceptance guard "LEGACY physics
+must change the ODE result" held while the banked alpha/induction model was
+on the live ODE path. Fix 5 moved it off by ruling, so the ODE window is now
+deliberately indifferent to the `EXPANSION_PHYSICS` toggles. P2 now asserts
+that indifference (bit-agreement across the toggles) and that the toggles
+still reach the sizer's load build (a 3-rotor genome sizes differently under
+the two settings).
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
 ## [2026-12-03] The stacked rotors fly the disc model with the 2.65 bank derate (Stage 3 Fix 5)
 
 **Context.** The ODE modelled every stacked (expansion) rotor through the
@@ -52,9 +84,10 @@ ROPE_BROKEN. Plan:
 `docs/plans/2026-12-03-lifter-scale-line-stiffness.md`.
 
 **Decided.** One scale authority: the sized lifter's design tension at the
-design wind, `T_ref`. The anchor is the 5 kW machine's operating value
-(`T_LIFT_REF_5KW_N = 416.72797415817007 N`, its settle receipt). Four laws,
-each ratio 1 at the 5 kW machine:
+design wind, `T_ref`. The anchor is the 5 kW acceptance machine, the S2-fold
+seed (closed-form airborne mass 26.553470 kg):
+`T_LIFT_REF_5KW_N = 1.5 * 26.553470 * 9.81 / sind(70°) =
+415.810767483185 N`. Four laws, each ratio 1 at the 5 kW machine:
 
 1. Back-line design tension: `back_line_T_design = 320 N * T_ref / anchor`.
    `back_line_tension` gains a fifth argument defaulting to 320 N, so

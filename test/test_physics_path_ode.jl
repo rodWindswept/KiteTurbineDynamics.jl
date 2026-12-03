@@ -148,25 +148,59 @@ check(
         isfinite(default_result.fitness),
 )
 
-println("=== P2: LEGACY physics must change the live ODE result ===")
+println("=== P2: Fix 5 — the legacy toggles left the ODE; they still reach the sizer ===")
+# RE-POINTED 2026-12-03 (Stage 3 Fix 5, DECISIONS 2026-12-03): the ODE
+# expansion loop now reads the disc authority `disc_rotor_forces`, which does
+# not read `EXPANSION_PHYSICS`.  The previous premise — LEGACY physics must
+# change the ODE result — held while the alpha/induction model was on the
+# live path; the founder ruling moved it off.  The toggles remain live on the
+# closed-form sizer's load build, where the alpha model still serves.
 legacy_result, legacy_threw = evaluate_legacy()
 report("legacy ", legacy_result)
 
-differ =
-    legacy_threw || (
-        legacy_result !== nothing &&
-        default_result !== nothing &&
-        (
-            legacy_result.status !== default_result.status ||
-            legacy_result.fitness != default_result.fitness ||
-            # R7 (2026-09-10): under LEGACY physics both paths may reject, so
-            # status+fitness alone are not discriminating.  The measured window
-            # statistics are — LEGACY gives P_mean = 0 while DEFAULT sustains.
-            legacy_result.P_mean != default_result.P_mean ||
-            legacy_result.FoS_min != default_result.FoS_min
+ode_agrees =
+    !legacy_threw &&
+    legacy_result !== nothing &&
+    default_result !== nothing &&
+    legacy_result.status === default_result.status &&
+    legacy_result.fitness == default_result.fitness &&
+    legacy_result.P_mean == default_result.P_mean &&
+    legacy_result.FoS_min == default_result.FoS_min
+check("P2a: the ODE window is indifferent to the legacy toggles (Fix 5)", ode_agrees)
+
+# The toggles still reach the sizer: a 3-rotor genome sizes differently under
+# the two physics settings (the alpha model's induction flag feeds the load
+# build).  This keeps toggle coverage alive after the ODE switch.
+function size_under(phys)
+    prev = expansion_physics()
+    try
+        set_expansion_physics!(phys)
+        x3 = copy(X)
+        x3[6] = 3.0
+        dec = KiteTurbineDynamics.design_from_vector_v10(
+            x3,
+            PROFILE_ELLIPTICAL,
+            P;
+            power_W=KW * 1000.0,
+            v_rated=11.0,
+            cylinder_cone=true,
+            rotor_count_mode=true,
+            power_split=0.6,
+            cone_slope_deg=22.0,
+            rotor_spacing_frac=0.8,
+            blocking_factor=BLOCKING_WIND_FACTOR_5KW,
         )
-    )
-check("P2: LEGACY physics changes the ODE result (toggles reach the live path)", differ)
+        return size_beams_closed_form(dec, P, CFG)
+    finally
+        set_expansion_physics!(prev)   # never leak the test setting
+    end
+end
+s_default = size_under(expansion_physics())
+s_legacy = size_under(LEGACY_PHYSICS_PRE_2026_07_18)
+check(
+    "P2b: the legacy toggles still reach the sizer's load build",
+    s_default.Do_per_ring != s_legacy.Do_per_ring,
+)
 
 println()
 if isempty(failures)

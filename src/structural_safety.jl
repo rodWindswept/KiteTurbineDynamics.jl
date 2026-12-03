@@ -38,10 +38,15 @@ tether_swl(d::Float64) = TETHER_ALLOWABLE_PA * (π / 4.0) * d^2
 
 # ── Lifter-scale chain scaling anchors (Stage 3 convention, 2026-12-03) ───────
 # One scale authority: the sized lifter's design tension at the design wind.
-# The anchor is the 5 kW machine's operating value, pinned from its settle
-# receipt (lift requirement 391.596 N at sin(70°)).  Every lifter-scale law
-# is ratio-1 at that machine, so the bankderate2 winner reproduces itself.
-const T_LIFT_REF_5KW_N = 416.72797415817007   # N — 5 kW machine's sized-lifter T_ref
+# The anchor is the 5 kW acceptance machine (the S2-fold seed,
+# `scripts/compute_seeds.jl`): its closed-form airborne mass is 26.553470 kg,
+# so lift_for's tension (margin 1.5, const_tension) reads
+# 1.5 * 26.553470 * 9.81 / sind(70°) = 415.810767483185 N.  Every
+# lifter-scale law is ratio-1 at that machine, so the acceptance trio
+# reproduces itself.  (A first anchor of 416.727974 N came from an unrelated
+# settle receipt and moved the seed's back-line trim by 0.22 % — rejected
+# by the acceptance run.)
+const T_LIFT_REF_5KW_N = 415.810767483185    # N — S2-fold seed's sized-lifter T_ref
 const LIFT_LINE_EA_DESIGN_N = 200_000.0       # N — lift-line EA at the 5 kW anchor (4 mm Dyneema)
 
 # ── CFRP tube structural constants ────────────────────────────────────────────
