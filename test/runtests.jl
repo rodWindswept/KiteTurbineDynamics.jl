@@ -17,6 +17,7 @@ using KiteTurbineDynamics
     include("test_back_line_element.jl")
     include("test_dt_guard.jl")
     include("test_bem_unified.jl")
+    include("test_call7_nsurface.jl")  # 2026-12-03: BEM.cp_ode lands — the Call 7 ODE n-surface (stage3-lifter-scale)
     include("test_blade_geometry.jl")
     include("test_blade_mass_law.jl")
     include("test_campaign_k_alignment.jl")

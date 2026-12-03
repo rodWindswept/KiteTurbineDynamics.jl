@@ -1091,7 +1091,7 @@ function settle_aero_power(
         v_hub^3 *
         π *
         (sys.rotor.radius^2 - sys.rotor.blade_hub_radius^2) *
-        cp_at_tsr(lambda) *
+        BEM.cp_ode(p.n_lines, lambda) *
         cos(p.elevation_angle)^2.65 *
         # Bank derate, measured 2026-10-01.  This MUST match the ODE disc branch in
         # ring_forces.jl, or the settle scan and the ODE find different equilibria

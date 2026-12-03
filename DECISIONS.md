@@ -147,8 +147,8 @@ anchor is negative past λ 9.61 too, so the product returns positive power:
 sizing path, which asks only for a positive radius. Both fire on the ODE,
 whose λ band runs to 12.
 
-**Decided (proposed 2026-11-17; awaiting the aero counter-read and the
-builder).** A second named read, `BEM.cp_ode(n, λ)`, corrects the anchor's
+**Decided (proposed 2026-11-17, landed 2026-12-03; aero counter-read signed
+2026-11-17).** A second named read, `BEM.cp_ode(n, λ)`, corrects the anchor's
 positive branch only:
 
     cp_ode(n, λ) = cp_at_tsr(λ) · Rf(n, λ)   while cp_at_tsr(λ) > 0
@@ -175,10 +175,13 @@ Exposure on the signed 508: 11 designs are `n >= 6` (2.2 per cent) and 189
 are `n >= 4` (37.2 per cent). RF-22's 251 of 404 belongs to the bankderate
 campaign, not to bankderate2.
 
-**Status.** Proposed. The acceptance file is `test/test_call7_nsurface.jl`:
-1,746 checks, 1,745 pass on the reference definition, and the one red is the
-implementation gate. It is not wired into `runtests.jl`. No draft numeral, no
-register row and no campaign CSV moves until a re-run is ruled.
+**Status.** Active, landed 2026-12-03 on `stage3-lifter-scale` (founder call
+7 was already ruled Option A). `BEM.cp_ode` is implemented in `src/bem.jl`
+and the four disc-power sites read it (`ring_forces.jl`, `sim_frame.jl`
+twice, `initialization.jl`). `test/test_call7_nsurface.jl` is wired into
+`runtests.jl` beside `test_bem_unified.jl`; the A11 implementation gate is
+green, and the four bit-equality points reproduce the reference definition.
+Expansion rotors stay on `cp_at_tsr`; CT is unchanged.
 
 ## [2026-11-10] F11 lands: the ring-end drag reads the attachment orbital velocity
 

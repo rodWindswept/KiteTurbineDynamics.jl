@@ -116,6 +116,22 @@ angle. The founder ruled this on 2026-12-03. Plan:
 | 3 | The back-anchor offset preserves the back-line angle at any tether length. | `test_lifter_scale_stiffness.jl` | GREEN 2026-12-03 | same run |
 | 4 | The ODE and the placement sites read the helpers. They do not read the fixed constants. | `test_lifter_scale_stiffness.jl` | GREEN 2026-12-03 | same run |
 
+## Current item (2026-12-03): the ODE flies the n-surface (Call 7, BEM.cp_ode)
+
+Fix 4 of the Stage 3 lifter-scale refactor. The ODE read the n = 3 anchor
+only. The line count moved mass and drag but never power. The Call 7 ruling
+teaches the ODE the n-surface. The acceptance file sat at 1,745 green and 1
+red since 2026-11-17. That red gate is the landing. Proposal and aero
+counter-read: `docs/reporting/room-responses/`.
+
+| # | Behaviour under test | Test file | Colour | Evidence |
+|---|---|---|---|---|
+| 1 | `BEM.cp_ode(n, lambda)` corrects the anchor's positive branch only. It reproduces the reference definition bit for bit. | `test_call7_nsurface.jl` | GREEN 2026-12-03 | RED first: A11 line 195, isdefined(BEM, :cp_ode). GREEN: `scripts/ktd-test-one test_call7_nsurface` PASS |
+| 2 | The n = 3 identity is exact. The measured ratio table reproduces at all eight knots. | `test_call7_nsurface.jl` | GREEN 2026-12-03 | same run |
+| 3 | The peak and the zero crossing move down with n as the data put them. | `test_call7_nsurface.jl` | GREEN 2026-12-03 | same run |
+| 4 | No positive power past the anchor zero. The brake band survives. No Betz clamp fires. | `test_call7_nsurface.jl` | GREEN 2026-12-03 | same run |
+| 5 | The four disc-power sites read cp_ode. The clamped sizing read stays off the ODE torque path. CT does not move. | `test_call7_nsurface.jl` | GREEN 2026-12-03 | same run |
+
 ## Closed item: one word, one sense for FoS (2026-10-21)
 
 The tether panel printed `TETHER_SWL / T_max` under the word FoS. The frame

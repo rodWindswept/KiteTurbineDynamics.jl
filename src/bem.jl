@@ -112,6 +112,21 @@ function cp_bem(n_lines::Int, tsr::Float64=4.1)::Float64
 end
 
 """
+    cp_ode(n_lines::Int, tsr::Float64) -> Float64
+
+ODE read of the measured fixed-chord blade-count surface (Call 7, landed
+2026-12-03): the ratio corrects the n = 3 anchor's positive-power branch
+only.  Where the anchor has gone negative it is the flat-plate brake, and no
+blade-count ratio may touch it.  No lower clamp, no Betz clamp: a negative Cp
+is a brake, not a zero.  The sizing read `cp_bem` keeps its clamps.
+"""
+function cp_ode(n_lines::Int, tsr::Float64)::Float64
+    anchor = cp_at_tsr(tsr)
+    anchor <= 0.0 && return anchor
+    return anchor * _ratio_interp(_RATIO_CP, n_lines, tsr)
+end
+
+"""
     ct_bem(n_lines::Int, tsr::Float64=4.1) -> Float64
 
 Rotor thrust coefficient CT for an n-line TRPT rotor at tip speed ratio `tsr`,
@@ -170,8 +185,7 @@ at ≈0.309, λ ≈ 5.2, see `aerodynamics.jl`.)  For design-point optimisation,
 a different TSR can be passed to account for off-peak operation.
 """
 function rotor_radius_for_power(
-    power_W::Float64, v_rated::Float64, n_lines::Int;
-    tsr::Float64=4.1, f::Float64=1.0,
+    power_W::Float64, v_rated::Float64, n_lines::Int; tsr::Float64=4.1, f::Float64=1.0
 )::Float64
     Cp = cp_bem(n_lines, tsr)
     denom = f * Cp * 0.5 * ρ_AIR * π * v_rated^3
@@ -250,6 +264,12 @@ function annulus_span_for_power(
     return max(s, 0.05)  # 5 cm minimum manufacturability span floor
 end
 
-export cp_bem, ct_bem, rotor_radius_for_power, projection_factor, annulus_area, annulus_span_for_power
+export cp_bem,
+    cp_ode,
+    ct_bem,
+    rotor_radius_for_power,
+    projection_factor,
+    annulus_area,
+    annulus_span_for_power
 
 end  # module BEM
