@@ -15,13 +15,28 @@ include(joinpath(dirname(@__DIR__), "scripts", "compute_seeds.jl"))
 
 function params_5kw_188()
     p2 = params_daisy()
-    geo = GeometrySpec(p2.elevation_angle, p2.lifter_elevation, p2.rotor_radius,
-        18.8, p2.trpt_hub_radius, p2.trpt_rL_ratio, p2.n_lines, p2.n_rings, p2.n_blades)
+    geo = GeometrySpec(
+        p2.elevation_angle,
+        p2.lifter_elevation,
+        p2.rotor_radius,
+        18.8,
+        p2.trpt_hub_radius,
+        p2.trpt_rL_ratio,
+        p2.n_lines,
+        p2.n_rings,
+        p2.n_blades,
+    )
     mat = MaterialSpec(p2.tether_diameter, p2.e_modulus, p2.m_ring, p2.m_blade)
     aero = AeroSpec(p2.rho, p2.v_wind_ref, p2.h_ref, p2.cp)
-    ctrl = ControlSpec(p2.i_pto, p2.k_mppt, p2.p_rated_w, p2.β_min, p2.β_max, p2.β_rate_max, p2.kp_elev)
-    back = BackLineSpec(p2.EA_back_line, p2.c_back_line, p2.back_anchor_fwd_x, p2.backline_payout)
-    return override_params(mass_scale(SystemParams(geo, mat, aero, ctrl, back), 1.5, 5.0); tether_length=18.8)
+    ctrl = ControlSpec(
+        p2.i_pto, p2.k_mppt, p2.p_rated_w, p2.β_min, p2.β_max, p2.β_rate_max, p2.kp_elev
+    )
+    back = BackLineSpec(
+        p2.EA_back_line, p2.c_back_line, p2.back_anchor_fwd_x, p2.backline_payout
+    )
+    return override_params(
+        mass_scale(SystemParams(geo, mat, aero, ctrl, back), 1.5, 5.0); tether_length=18.8
+    )
 end
 
 function build_system(rotor_count::Float64)
@@ -29,17 +44,32 @@ function build_system(rotor_count::Float64)
     x = seed_genome(5.0)
     x[4] = Float64(round(Int, clamp(x[4], 3, 16)))   # n_lines (R7 10-D layout)
     x[6] = rotor_count                              # rotor count
-    dec = KiteTurbineDynamics.design_from_vector_v10(x, PROFILE_ELLIPTICAL, p;
-        power_W=5000.0, cylinder_cone=true, rotor_count_mode=true, power_split=0.6,
-        cone_slope_deg=22.0, rotor_spacing_frac=0.8, blocking_factor=BLOCKING_WIND_FACTOR_5KW)
+    dec = KiteTurbineDynamics.design_from_vector_v10(
+        x,
+        PROFILE_ELLIPTICAL,
+        p;
+        power_W=5000.0,
+        cylinder_cone=true,
+        rotor_count_mode=true,
+        power_split=0.6,
+        cone_slope_deg=22.0,
+        rotor_spacing_frac=0.8,
+        blocking_factor=BLOCKING_WIND_FACTOR_5KW,
+    )
     sys, u0, pc = KiteTurbineDynamics.build_system_from_v10(
-        dec, 1.0, K_MPPT_5KW_HONEST; tether_diameter=p.tether_diameter, base_params=p)
+        dec, 1.0, K_MPPT_5KW_HONEST; tether_diameter=p.tether_diameter, base_params=p
+    )
     return sys, pc
 end
 
 # Explicit-factors reference of the settle aero power (the "spec" the helper
 # must reproduce): hub uses `hub_factor`, each expansion rotor uses its own
 # factor from `exp_factors` (in order).
+# RE-BASELINED 2026-12-03 (Stage 3 Fix 5, DECISIONS 2026-12-03): the
+# expansion rotors read the disc authority `disc_rotor_forces` — raw annulus,
+# un-banked mean radius, cp_ode and the cos(bank)^2.65 derate — the same law
+# the ODE expansion loop reads.  The previous reference pinned the retired
+# linear-cosd projected-annulus form.
 function ref_power(sys, pc, w, v_mag; hub_factor, exp_factors)
     v_hub = v_mag * hub_factor
     lambda = w * sys.rotor.radius / v_hub
@@ -48,17 +78,20 @@ function ref_power(sys, pc, w, v_mag; hub_factor, exp_factors)
     # explicit-factors reference must carry it or the rtol=1e-12 agreement
     # fails on any banked seed.  Invisible while bank_top was 0 (factor 1);
     # the S2-fold seed banks at 10.74°.
-    P = 0.5 * pc.rho * v_hub^3 *
-        π * (sys.rotor.radius^2 - sys.rotor.blade_hub_radius^2) *
-        cp_at_tsr(lambda) * cos(pc.elevation_angle)^2.65 *
+    P =
+        0.5 *
+        pc.rho *
+        v_hub^3 *
+        π *
+        (sys.rotor.radius^2 - sys.rotor.blade_hub_radius^2) *
+        BEM.cp_ode(pc.n_lines, lambda) *
+        cos(pc.elevation_angle)^2.65 *
         cosd(sys.rotor.bank_angle_deg)^2.65
     for (er, f) in zip(sys.expansion_rotors, exp_factors)
         v_er = v_mag * f
         r_nom = (sys.nodes[sys.ring_ids[er.ring_idx]]::KiteTurbineDynamics.RingNode).radius
-        area = expansion_annulus_area(er, r_nom)
-        r_rep = r_nom + (er.blade_hub_radius + er.blade_tip_radius) / 2 * cosd(er.bank_angle_deg)
-        lambda_er = clamp(w * r_rep / v_er, 0.0, 12.0)
-        P += 0.5 * pc.rho * v_er^3 * area * cp_at_tsr(lambda_er)
+        _, tau_er = disc_rotor_forces(er, pc, pc.rho, v_er, w, r_nom)
+        P += tau_er * w
     end
     return P
 end
@@ -76,9 +109,14 @@ end
     w = 10.0
     v_mag = 11.0
     P = KiteTurbineDynamics.settle_aero_power(sys, pc, w, v_mag)
-    expected = ref_power(sys, pc, w, v_mag;
+    expected = ref_power(
+        sys,
+        pc,
+        w,
+        v_mag;
         hub_factor=BLOCKING_WIND_FACTOR_5KW,
-        exp_factors=[BLOCKING_WIND_FACTOR_5KW, 1.0])
+        exp_factors=[BLOCKING_WIND_FACTOR_5KW, 1.0],
+    )
     @test P ≈ expected rtol=1e-12
 end
 

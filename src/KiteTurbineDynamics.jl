@@ -58,7 +58,7 @@ export set_tether_drag!, tether_drag_cd, tether_drag_model
 export TETHER_DRAG_CD_PHYSICAL, TETHER_DRAG_CD_DAISY_LUMPED
 export trpt_twist_limit, trpt_torque_capacity_axial, trpt_axial_force
 export ExpansionRotorParams,
-    expansion_rotor_forces, effective_radius, expansion_rotor_inertia
+    expansion_rotor_forces, disc_rotor_forces, effective_radius, expansion_rotor_inertia
 export EXP_CL_DESIGN, EXP_CD0_DESIGN, EXP_K_INDUCED
 export solve_expansion_induction, expansion_cl, expansion_annulus_area
 export set_expansion_physics!,

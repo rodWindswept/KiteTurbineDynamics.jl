@@ -1098,20 +1098,15 @@ function settle_aero_power(
         # (test_settle_drag_alignment).
         cosd(sys.rotor.bank_angle_deg)^2.65
     # Expansion rotors — each de-rated by its own wind factor (the lowest,
-    # upstream rotor keeps 1.0).
+    # upstream rotor keeps 1.0).  The disc authority `disc_rotor_forces`
+    # carries the 2.65 bank derate, resolving the §4.0.1 open question: a
+    # banked rotor is a banked rotor, the stacked ones included.
     P_exp = 0.0
     for er in sys.expansion_rotors
         v_er = v_mag * er.wind_factor
-        # 2026-08-24 (geometry audit): er.blade_tip/hub are OFFSETS from the
-        # rotor's ring radius, not absolute radii.  Use the same annulus +
-        # mean-radius convention as the ODE (expansion_annulus_area, r_mean).
         r_nom = (sys.nodes[sys.ring_ids[er.ring_idx]]::RingNode).radius
-        area = expansion_annulus_area(er, r_nom)
-        r_rep =
-            r_nom +
-            (er.blade_hub_radius + er.blade_tip_radius) / 2 * cosd(er.bank_angle_deg)
-        lambda_er = clamp(w * r_rep / v_er, 0.0, 12.0)
-        P_exp += 0.5 * p.rho * v_er^3 * area * cp_at_tsr(lambda_er)
+        _, tau_er = disc_rotor_forces(er, p, p.rho, v_er, w, r_nom)
+        P_exp += tau_er * w
     end
     return P_hub + P_exp
 end

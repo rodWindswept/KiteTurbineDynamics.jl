@@ -132,6 +132,21 @@ counter-read: `docs/reporting/room-responses/`.
 | 4 | No positive power past the anchor zero. The brake band survives. No Betz clamp fires. | `test_call7_nsurface.jl` | GREEN 2026-12-03 | same run |
 | 5 | The four disc-power sites read cp_ode. The clamped sizing read stays off the ODE torque path. CT does not move. | `test_call7_nsurface.jl` | GREEN 2026-12-03 | same run |
 
+## Current item (2026-12-03): stacked rotors fly the disc model (Fix 5)
+
+Fix 5 of the Stage 3 lifter-scale refactor. The ODE flew the stacked rotors
+through the banked alpha/induction model. That model brakes at high
+solidity. The Suite D diagnostic broke on all three rows. One disc
+authority, `disc_rotor_forces`, now serves the ODE and the settle scan.
+Power carries the cos(bank)^2.65 derate alone. Thrust carries no bank
+derate. The raw annulus feeds both. This resolves the §4.0.1 open question.
+
+| # | Behaviour under test | Test file | Colour | Evidence |
+|---|---|---|---|---|
+| 1 | Power carries the 2.65 bank derate alone. Thrust carries no bank derate. | `test_disc_stacked_rotor.jl` | GREEN 2026-12-03 | RED first: UndefVarError disc_rotor_forces, line 38. GREEN: `scripts/ktd-test-one test_disc_stacked_rotor` PASS |
+| 2 | The thrust is the disc form on the raw annulus. The torque is the disc power over the shaft speed. | `test_disc_stacked_rotor.jl` | GREEN 2026-12-03 | same run |
+| 3 | The ODE and the settle read the one authority. The alpha model is off the ODE expansion loop. The settle's linear-cosd term is gone. | `test_disc_stacked_rotor.jl` | GREEN 2026-12-03 | same run |
+
 ## Closed item: one word, one sense for FoS (2026-10-21)
 
 The tether panel printed `TETHER_SWL / T_max` under the word FoS. The frame

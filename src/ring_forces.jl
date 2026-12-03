@@ -289,24 +289,12 @@ function compute_ring_forces!(
                 # rotor keeps wind_factor = 1.0.
                 v_wind_mag_ring = norm(v_wind_ring) * er.wind_factor
 
-                # Tether tension estimate from main rotor thrust
-                T_est =
-                    0.5 *
-                    p.rho *
-                    v_hub_mag^2 *
-                    main_rotor_swept_area(sys) *
-                    ct_at_tsr(lambda_t) *
-                    cos(elev_angle)^2.0
-
-                F_radial, F_axial, tau_net, r_eff, _ = expansion_rotor_forces(
-                    er,
-                    p.rho,
-                    v_wind_mag_ring,
-                    omega[ring_ri],
-                    rad2deg(elev_angle),
-                    r_nom,
-                    T_est,
-                    p.n_lines,
+                # Disc model for the stacked rotors (AGENTS.md law, §4.0.1):
+                # power with the cos(bank)^2.65 derate, thrust without one.
+                # The banked alpha/induction model brakes at high solidity
+                # and stays available to the sizer's load build only.
+                F_axial, tau_net = disc_rotor_forces(
+                    er, p, p.rho, v_wind_mag_ring, omega[ring_ri], r_nom
                 )
 
                 # Axial thrust along tether direction

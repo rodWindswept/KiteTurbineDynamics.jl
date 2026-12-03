@@ -10,6 +10,37 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-03] The stacked rotors fly the disc model with the 2.65 bank derate (Stage 3 Fix 5)
+
+**Context.** The ODE modelled every stacked (expansion) rotor through the
+banked alpha/induction model (`expansion_rotor_forces`), which brakes at high
+solidity; the settle scan already used a disc Cp for the same rotors but with
+a linear `cosd(bank)` projection. The Stage 3 Suite D diagnostic (coaxial
+stack, Falcon class) broke or read TETHER_LOW_FOS on all three rows.
+
+**Decided.** One disc authority, `disc_rotor_forces(er, p, rho, v, omega,
+r_nom)`, serves the ODE expansion loop and the settle scan:
+`F_axial = 0.5·rho·v²·A·ct(λ)` on the RAW annulus with no bank derate
+(thrust has no measured bank derate), and
+`tau = 0.5·rho·v³·A·cp_ode(n_lines, λ)·cosd(bank)^2.65 / omega` — the 2.65
+exponent alone carries the bank derate, exactly as the main rotor applies
+it. The representative radius is the un-banked mean.
+
+This resolves the §4.0.1 open question (the expansion rotors' linear
+`cosd(bank)`): a banked rotor is a banked rotor, so the stacked rotors now
+carry 2.65 like the main rotor. `expansion_annulus_area` keeps its projected
+form on the Betz ceiling path only.
+
+**Recorded gap.** The closed-form sizer's load build (`size_beams_closed_form`
+and the objective paths) still reads `expansion_rotor_forces` for the stacked
+rotors' radial and axial ring loads, so its beam envelope stays conservative
+relative to the disc-model ODE. The equilibrium solve it drives is unchanged.
+The Stage 3 re-run will show whether the gap is benign; if not, the sizer
+switches to the same authority in a follow-up.
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
 ## [2026-12-03] The lift chain scales with the design lift tension (Stage 3 Fix 3)
 
 **Context.** Four lift-chain quantities were fixed at 5 kW values: the

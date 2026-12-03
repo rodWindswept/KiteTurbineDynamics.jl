@@ -67,9 +67,9 @@
 # Re 2×10⁶ with the actual chord and AR would be the authoritative source.
 # Marked as CALIBRATED (not VALIDATED) — better than placeholder, but CFD
 # confirmation is pending.  See 03_missing_context.md item M5.
-const EXP_CL_DESIGN  = 0.7
+const EXP_CL_DESIGN = 0.7
 const EXP_CD0_DESIGN = 0.010
-const EXP_K_INDUCED  = 0.050
+const EXP_K_INDUCED = 0.050
 
 # Post-stall drag rise — provisional, pending real airfoil polars (M5).
 # Below |CL_raw| ≤ CL_MAX:  CD = CD0 + k·CL²  (unchanged induced-drag model).
@@ -124,12 +124,34 @@ struct ExpansionRotorParams
 end
 
 # Backward-compat: legacy 11-arg construction means freestream (no blocking).
-ExpansionRotorParams(n_blades, blade_tip_radius, blade_hub_radius, blade_chord,
-                     CL_blade, CD0_blade, k_induced, bank_angle_deg, mass,
-                     ring_idx, shaft_coupling) =
-    ExpansionRotorParams(n_blades, blade_tip_radius, blade_hub_radius, blade_chord,
-                         CL_blade, CD0_blade, k_induced, bank_angle_deg, mass,
-                         ring_idx, shaft_coupling, 1.0)
+function ExpansionRotorParams(
+    n_blades,
+    blade_tip_radius,
+    blade_hub_radius,
+    blade_chord,
+    CL_blade,
+    CD0_blade,
+    k_induced,
+    bank_angle_deg,
+    mass,
+    ring_idx,
+    shaft_coupling,
+)
+    return ExpansionRotorParams(
+        n_blades,
+        blade_tip_radius,
+        blade_hub_radius,
+        blade_chord,
+        CL_blade,
+        CD0_blade,
+        k_induced,
+        bank_angle_deg,
+        mass,
+        ring_idx,
+        shaft_coupling,
+        1.0,
+    )
+end
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Per-annulus axial induction + α model (2026-07-18, induction_fix_proposal.md)
@@ -158,8 +180,8 @@ ExpansionRotorParams(n_blades, blade_tip_radius, blade_hub_radius, blade_chord,
 # once and any new era constant is added here.
 
 @kwdef mutable struct ExpansionPhysics
-    induction::Bool      = true    # per-annulus induction + α model
-    blade_inertia::Bool  = true    # blade mass in rotational ODE (Gate 2b)
+    induction::Bool = true    # per-annulus induction + α model
+    blade_inertia::Bool = true    # blade mass in rotational ODE (Gate 2b)
 end
 
 "Named era — pinned by all legacy-reproduction scripts."
@@ -168,7 +190,7 @@ const LEGACY_PHYSICS_PRE_2026_07_18 = ExpansionPhysics(false, false)
 const EXPANSION_PHYSICS = Ref{ExpansionPhysics}(ExpansionPhysics())
 
 "Set all physics flags atomically. The pre-2026-07-17 era is `LEGACY_PHYSICS_PRE_2026_07_18`."
-set_expansion_physics!(p::ExpansionPhysics) = (EXPANSION_PHYSICS[] = p; p)
+set_expansion_physics!(p::ExpansionPhysics) = (EXPANSION_PHYSICS[]=p; p)
 "No-argument query."
 expansion_physics() = EXPANSION_PHYSICS[]
 
@@ -183,21 +205,23 @@ end
 expansion_induction() = EXPANSION_PHYSICS[].induction
 
 # α model constants (stated per proposal §2a)
-const EXP_CL_SLOPE   = 2π                    # lift-curve slope (1/rad)
-const EXP_CL_MAX     = 1.2                   # symmetric stall clamp
+const EXP_CL_SLOPE = 2π                    # lift-curve slope (1/rad)
+const EXP_CL_MAX = 1.2                   # symmetric stall clamp
 const EXP_TSR_DESIGN = 3.0                   # design annulus tip-speed ratio
 const EXP_PHI_DESIGN = atan(1.0 / EXP_TSR_DESIGN)  # design inflow angle (rad)
 # Back-solved incidence: CL(φ_design) ≡ EXP_CL_DESIGN exactly
-const EXP_THETA_I    = EXP_PHI_DESIGN - EXP_CL_DESIGN / EXP_CL_SLOPE
+const EXP_THETA_I = EXP_PHI_DESIGN - EXP_CL_DESIGN / EXP_CL_SLOPE
 
 "CL from inflow angle φ (rad) under the α model."
-expansion_cl(phi::Float64) = clamp(EXP_CL_SLOPE * (phi - EXP_THETA_I), -EXP_CL_MAX, EXP_CL_MAX)
+function expansion_cl(phi::Float64)
+    return clamp(EXP_CL_SLOPE * (phi - EXP_THETA_I), -EXP_CL_MAX, EXP_CL_MAX)
+end
 
 "Shaft-axis swept annulus area (m²) for an expansion rotor at ring radius r_nominal."
 function expansion_annulus_area(er::ExpansionRotorParams, r_nominal::Float64)
     bank_rad = deg2rad(er.bank_angle_deg)
     r_out = r_nominal + er.blade_tip_radius * cos(bank_rad)
-    r_in  = max(r_nominal + er.blade_hub_radius * cos(bank_rad), 0.0)
+    r_in = max(r_nominal + er.blade_hub_radius * cos(bank_rad), 0.0)
     return π * max(r_out^2 - r_in^2, 0.0)
 end
 
@@ -237,8 +261,12 @@ Per-annulus axial-induction fixed point: bisection on
 silently clamped — acceptance test 1 fails on it).
 """
 function solve_expansion_induction(
-    er::ExpansionRotorParams, rho::Float64, v_wind::Float64,
-    omega_shaft::Float64, elevation_deg::Float64, r_nominal::Float64,
+    er::ExpansionRotorParams,
+    rho::Float64,
+    v_wind::Float64,
+    omega_shaft::Float64,
+    elevation_deg::Float64,
+    r_nominal::Float64,
 )
     bank_rad = deg2rad(er.bank_angle_deg)
     r_mean = r_nominal + (er.blade_hub_radius + er.blade_tip_radius)/2 * cos(bank_rad)
@@ -248,8 +276,9 @@ function solve_expansion_induction(
     (v_axial <= 1e-9 || A_ann <= 1e-9) && return (0.0, true, 0, 0.0)
 
     T_ref = 0.5 * rho * A_ann * v_axial^2          # residual scale
-    f(a) = _thrust_be(er, rho, v_axial, omega_shaft, r_mean, bank_rad, a) -
-           0.5 * rho * A_ann * v_axial^2 * _ct_momentum(a)
+    f(a) =
+        _thrust_be(er, rho, v_axial, omega_shaft, r_mean, bank_rad, a) -
+        0.5 * rho * A_ann * v_axial^2 * _ct_momentum(a)
 
     f0 = f(0.0)
     f0 <= 0.0 && return (0.0, true, 0, 0.0)        # no/negative thrust → no induction
@@ -339,7 +368,8 @@ function expansion_rotor_forces(
     local a_ind::Float64 = 0.0
     if EXPANSION_PHYSICS[].induction
         a_ind, _, _, _ = solve_expansion_induction(
-            er, rho, v_wind, omega_shaft, elevation_deg, r_nominal)
+            er, rho, v_wind, omega_shaft, elevation_deg, r_nominal
+        )
     end
     v_axial = v_axial_free * (1.0 - a_ind)
 
@@ -360,7 +390,10 @@ function expansion_rotor_forces(
     # aerodynamic damping in saturated regime (aero dead-zone fix).
     CL_raw = EXP_CL_SLOPE * (phi - EXP_THETA_I)
     d_stall = max(abs(CL_raw) - EXP_CL_MAX, 0.0)
-    D_blade = q * er.blade_chord * blade_span *
+    D_blade =
+        q *
+        er.blade_chord *
+        blade_span *
         (er.CD0_blade + er.k_induced * CL_eff^2 + EXP_CD_STALL[] * (d_stall + d_stall^2))
 
     # Resolve lift perpendicular to apparent wind into shaft-frame components.
@@ -386,10 +419,10 @@ function expansion_rotor_forces(
     D_tangential = D_blade * cos_phi                    # per blade, tangential
 
     F_radial = er.n_blades * L_blade * cos_phi * sin(bank_rad)
-    F_axial  = er.n_blades * L_blade * cos_phi * cos(bank_rad)
+    F_axial = er.n_blades * L_blade * cos_phi * cos(bank_rad)
     tau_lift = er.n_blades * L_tangential * r_mean
     tau_drag = er.n_blades * D_tangential * r_mean
-    tau_net  = tau_lift - tau_drag   # > 0 = driving, < 0 = braking
+    tau_net = tau_lift - tau_drag   # > 0 = driving, < 0 = braking
 
     # Effective radius from force balance at tether attachment point
     geometry_factor = 2.0 * sin(π / n_lines)
@@ -400,6 +433,50 @@ function expansion_rotor_forces(
     omega_rotor = omega_shaft
 
     return (F_radial, F_axial, tau_net, r_eff, omega_rotor)
+end
+
+"""
+    disc_rotor_forces(er, p, rho, v_wind, omega, r_nom) → (F_axial, tau)
+
+Disc cp/ct model for a banked rotor on a TRPT ring (AGENTS.md law,
+physics-topology.md §4.0.1): power carries the cos(bank)^2.65 derate and
+thrust carries no bank derate.  `omega` is the ring's shaft angular
+velocity.  This is the ODE and settle authority for the stacked
+(expansion) rotors.  The banked alpha/induction model stays available to
+the closed-form sizer's load build only.
+"""
+function disc_rotor_forces(
+    er::ExpansionRotorParams,
+    p::SystemParams,
+    rho::Float64,
+    v_wind::Float64,
+    omega::Float64,
+    r_nom::Float64,
+)
+    # The swept area is the RAW annulus: the bank derate enters as the
+    # cos(bank)^2.65 factor alone (the measured law, §4.0.1), exactly as the
+    # main rotor applies it.  `expansion_annulus_area` projects the offsets
+    # by cos(bank) — the linear derate the §4.0.1 open question recorded —
+    # and stays on the Betz ceiling path only.
+    r_out = r_nom + er.blade_tip_radius
+    r_in = max(r_nom + er.blade_hub_radius, 0.0)
+    area = π * max(r_out^2 - r_in^2, 0.0)
+    # The representative radius is the UN-banked mean: the bank derate enters
+    # as the cos(bank)^2.65 factor alone (the measured law, §4.0.1), exactly
+    # as the main rotor applies it.  Shifting lambda with cosd(bank) would
+    # double-count the derate.
+    r_rep = r_nom + (er.blade_hub_radius + er.blade_tip_radius) / 2
+    lambda = clamp(abs(omega) * r_rep / max(v_wind, 0.1), 0.0, 12.0)
+    F_axial = 0.5 * rho * v_wind^2 * area * ct_at_tsr(lambda)
+    P =
+        0.5 *
+        rho *
+        v_wind^3 *
+        area *
+        BEM.cp_ode(p.n_lines, lambda) *
+        cosd(er.bank_angle_deg)^2.65
+    tau = omega >= 0.0 ? P / max(omega, 0.5) : 0.0
+    return (F_axial, tau)
 end
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -486,8 +563,7 @@ blades weigh 3-15× more.  All winners VOID; campaign re-runs on this law.
 - `span_ref`: reference span at the anchor (default 1.0 m, Daisy)
 """
 function expansion_blade_mass(
-    span::Float64, n_blades::Union{Int,Nothing}=nothing;
-    span_ref::Float64=1.0,
+    span::Float64, n_blades::Union{Int, Nothing}=nothing; span_ref::Float64=1.0
 )::Float64
     n = n_blades === nothing ? 3 : max(n_blades, 0)
     return n * M_BLADE_REF_KG * (span / span_ref)^3
@@ -518,8 +594,8 @@ discards. `nothing` = disabled = current behavior (bit-identical).
 """
 @kwdef struct SpokeParams
     d_line::Float64 = 0.007
-    SWL_N::Float64  = 19_800.0
-    C_D::Float64    = 1.0
-    enabled::Bool   = true
+    SWL_N::Float64 = 19_800.0
+    C_D::Float64 = 1.0
+    enabled::Bool = true
     epsilon::Float64 = 1e-6  # minimum ring drift before spoke engages (m)
 end
