@@ -67,7 +67,7 @@ _Findings from the last cycle that are not rows yet: edge cases, API quirks,
 unstated constraints. Move each one to a row above or to an issue before the item
 closes._
 
-## Current item (2026-12-03): tether safe working load scales with tether diameter
+## Landed item (2026-12-03): tether safe working load scales with tether diameter
 
 Fix 1 of the Stage 3 lifter-scale refactor. The handoff lives at
 `/mnt/Windswept Energy/_hermes_brain/SESSIONS/2026-12-03-ktd-stage3-refactor-handoff.md`.
@@ -84,6 +84,20 @@ The convention reads `SWL(d) = 7.0e8 Pa * (pi/4) * d^2`. That is FoS 2 on the
 | 3 | The ODE frame and the evaluator gate read the diameter. They use the function. The fixed constant is gone from both files. | `test_tether_swl.jl` | GREEN 2026-12-03 | same run |
 | 4 | The SWL is positive. It grows with the diameter. | `test_tether_swl.jl` | GREEN 2026-12-03 | same run |
 | 5 | The dashboard label formatter takes the SWL as a parameter. The smoke test re-pins at the 3 mm value. | `test_dashboard_smoke.jl` | GREEN 2026-12-03 | `scripts/ktd-test-one test_dashboard_smoke` PASS |
+
+## Current item (2026-12-03): size_beams_closed_form reads the elevation and lifter angles from params
+
+Fix 2 of the Stage 3 lifter-scale refactor. The closed-form sizer hardcoded
+two angles. The elevation read pi over 6 (30 degrees). The lifter floor read
+sind(70.0). A design sized at 50 degrees elevation came back identical to the
+30 degree build. The fix reads p.elevation_angle and p.lifter_elevation. Both
+fields are in radians. The Stage 3 script sets them with override_params.
+
+| # | Behaviour under test | Test file | Colour | Evidence |
+|---|---|---|---|---|
+| 1 | The sizer reads the elevation from p.elevation_angle. A 50 degree build differs from the 30 degree build. | `test_beam_sizing_closed_form.jl` | GREEN 2026-12-03 | RED first: line 182, s50.T equal to s30.T. GREEN: `scripts/ktd-test-one test_beam_sizing_closed_form` PASS |
+| 2 | The lifter floor reads p.lifter_elevation. A 45 degree floor sits above the 70 degree floor. | `test_beam_sizing_closed_form.jl` | GREEN 2026-12-03 | same run |
+| 3 | The sizing function carries no hardcoded angle. | `test_beam_sizing_closed_form.jl` | GREEN 2026-12-03 | same run |
 
 ## Closed item: one word, one sense for FoS (2026-10-21)
 

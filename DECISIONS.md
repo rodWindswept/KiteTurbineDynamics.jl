@@ -10,6 +10,23 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-03] The closed-form sizer reads the elevation and lifter angles from params
+
+**Context.** `size_beams_closed_form` hardcoded `elev_rad = π / 6` and a
+`sind(70.0)` lifter floor while the ODE reads `p.elevation_angle` and
+`p.lifter_elevation`. The Stage 3 campaign script sets both fields per row
+(elevation 40–75°, lifter angle 40–75°), so the sizer ignored the row's
+elevation and sized every lifter-scale design as a 30° machine with a 70°
+lifter.
+
+**Decided.** The sizer reads `p_base.elevation_angle` and
+`p_base.lifter_elevation` (both in radians), the same authority the ODE and
+`sized_lifter_for` use. Default params keep 30° and 70°, so the 5 kW anchor
+is unchanged.
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
 ## [2026-12-03] Tether safe working load scales with the line diameter (Stage 3 convention)
 
 **Context.** The simulator held a fixed `TETHER_SWL = 3500 N` constant (3 mm
