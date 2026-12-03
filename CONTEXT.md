@@ -223,7 +223,7 @@ The controller (`src/soft_ramp_controller.jl`) manages generator loading to trac
 | `src/ring_element_analysis.jl` | Per-ring space-frame FEA for buckling utilisation |
 | `src/bem.jl` | BEM Cp/Ct lookup (AeroDyn, NACA 4412) |
 | `src/lift_kite.jl` | Lift device models: single kite, stacked kites, rotary lifter |
-| `src/structural_safety.jl` | `TETHER_SWL`, tether FoS |
+| `src/structural_safety.jl` | `tether_swl(d)` / `tether_breaking_load(d)`, tether FoS |
 | `src/economics.jl` | LCOE, carbon intensity |
 | `src/visualization.jl` | GLMakie V1 dashboard |
 | `src/dashboard_panels.jl` | V2 panel functions |

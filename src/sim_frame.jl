@@ -162,7 +162,7 @@ function capture_frame(
     # ── Structural ────────────────────────────────────────────────────────
     # Call stateless helper for true tether tension:
     T_max, n_slack = get_max_rope_tension(u, sys, p)
-    fos_tether = T_max > 0.0 ? TETHER_SWL / T_max : Inf
+    fos_tether = T_max > 0.0 ? tether_swl(p.tether_diameter) / T_max : Inf
 
     # Ring buckling safety — ground ring (index 1) excluded: it is ground-supported
     # and can be arbitrarily strong (doesn't count against airborne mass).

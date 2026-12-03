@@ -45,7 +45,7 @@ Pkg.activate(joinpath(@__DIR__, "..", "..", "..", "..", ".."))
 using KiteTurbineDynamics, GLMakie, LinearAlgebra, SHA
 
 const OUTDIR = @__DIR__
-const OUT    = joinpath(OUTDIR, "dashboard-twisted-state-head.png")
+const OUT = joinpath(OUTDIR, "dashboard-twisted-state-head.png")
 
 # Window geometry: 300 px control column + 3D viewport + 370 px HUD column
 # (the dashboard's fixed widths). 950 tall, viewport column 1367 x 950.
@@ -54,9 +54,9 @@ const OUT    = joinpath(OUTDIR, "dashboard-twisted-state-head.png")
 # its own column edge, so this is the width that leaves a chrome-free span of
 # exactly 2696 device px — the cell — between the two ink boundaries.
 const CTRL_W = 300
-const HUD_W  = 370
-const VW_H   = 950
-const VW_W   = CTRL_W + HUD_W + 1367
+const HUD_W = 370
+const VW_H = 950
+const VW_W = CTRL_W + HUD_W + 1367
 
 println("Loading 10 kW system parameters...")
 p = params_10kw()
@@ -69,45 +69,53 @@ wind_fn = (pos, t) -> begin
     sh = (z / p.h_ref)^(1.0 / 7.0)
     [p.v_wind_ref * sh, 0.0, 0.0]
 end
-u_start = settle_to_operational_state(sys, u0, p, 9.5; lift_device = ld, wind_fn = wind_fn)
+u_start = settle_to_operational_state(sys, u0, p, 9.5; lift_device=ld, wind_fn=wind_fn)
 
 # Receipt numbers: the settled operating state the frame pictures.
-sf   = capture_frame(u_start, sys, p, 0.0, wind_fn, nothing)
-pk   = capture_peaks([sf])
-N    = sys.n_total
-Nr   = sys.n_ring
+sf = capture_frame(u_start, sys, p, 0.0, wind_fn, nothing)
+pk = capture_peaks([sf])
+N = sys.n_total
+Nr = sys.n_ring
 a_hub = u_start[6N + sys.nodes[sys.ring_ids[Nr]].ring_idx]
 a_pto = u_start[6N + sys.nodes[sys.ring_ids[1]].ring_idx]
 println("state  twist Δα = $(round(rad2deg(a_hub - a_pto), digits=2))° (hub − PTO)")
-println("state  T_peak = $(round(pk.T_peak, digits=1)) N (SWL $(Int(TETHER_SWL)) N)")
+println(
+    "state  T_peak = $(round(pk.T_peak, digits=1)) N (SWL $(round(Int, tether_swl(p.tether_diameter))) N)",
+)
 println("state  ω_hub  = $(round(pk.omega_peak, digits=3)) rad/s")
 println("state  P      = $(round(pk.P_peak / 1000, digits=2)) kW")
 
 # The scene prints the peak tension in pixels. Read the string back from the
 # same formatter the frame uses, and check it carries the receipt's value —
 # so the numeral in the picture and the number in the receipt are one source.
-tlabel = KiteTurbineDynamics._tension_label_text(pk.T_peak)
-tline  = replace(tlabel, "\n" => "  ·  ")
+tlabel = KiteTurbineDynamics._tension_label_text(pk.T_peak, tether_swl(p.tether_diameter))
+tline = replace(tlabel, "\n" => "  ·  ")
 println("state  annotation  \"$(tline)\"")
-occursin(string(round(pk.T_peak, digits=1)), tlabel) ||
-    error("annotation \"$(tline)\" does not carry the receipt value $(round(pk.T_peak, digits=1)) N")
+occursin(string(round(pk.T_peak; digits=1)), tlabel) || error(
+    "annotation \"$(tline)\" does not carry the receipt value $(round(pk.T_peak, digits=1)) N",
+)
 
 println("Building the dashboard (window $(VW_W) x $(VW_H))...")
 fig, _cfg = build_dashboard(
-    sys, p, [u_start];
-    times = [0.0], u_settled = u_start, wind_fn = wind_fn,
-    config_name = "Canonical 5-line",
-    figsize = (VW_W, VW_H),
+    sys,
+    p,
+    [u_start];
+    times=[0.0],
+    u_settled=u_start,
+    wind_fn=wind_fn,
+    config_name="Canonical 5-line",
+    figsize=(VW_W, VW_H),
 )
 
 # The 3D viewport is the dashboard's scene; the figure holds exactly one.
 ax3ds = [c for c in fig.content if c isa Axis3]
-length(ax3ds) == 1 || error("expected one Axis3 in the dashboard figure, found $(length(ax3ds))")
+length(ax3ds) == 1 ||
+    error("expected one Axis3 in the dashboard figure, found $(length(ax3ds))")
 ax3d = ax3ds[1]
 
 println("Saving the dashboard window at px_per_unit = 2 ...")
 FULL = joinpath(OUTDIR, "dashboard-twisted-window-head.png")
-save(FULL, fig; px_per_unit = 2.0)
+save(FULL, fig; px_per_unit=2.0)
 b_full = read(FULL)
 println("full window $(FULL)")
 println("full bytes  $(length(b_full))")

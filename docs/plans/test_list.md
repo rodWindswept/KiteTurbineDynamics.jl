@@ -67,6 +67,24 @@ _Findings from the last cycle that are not rows yet: edge cases, API quirks,
 unstated constraints. Move each one to a row above or to an issue before the item
 closes._
 
+## Current item (2026-12-03): tether safe working load scales with tether diameter
+
+Fix 1 of the Stage 3 lifter-scale refactor. The handoff lives at
+`/mnt/Windswept Energy/_hermes_brain/SESSIONS/2026-12-03-ktd-stage3-refactor-handoff.md`.
+This fix replaces the fixed `TETHER_SWL = 3500 N` with the Stage 3 convention.
+The convention reads `SWL(d) = 7.0e8 Pa * (pi/4) * d^2`. That is FoS 2 on the
+1.4 GPa braided HMPE SK78 UTS. The code threads the SWL from `p.tether_diameter`
+(default 0.003 m). At 3 mm the SWL reads 4948.0 N. The retired constant read
+3500 N.
+
+| # | Behaviour under test | Test file | Colour | Evidence |
+|---|---|---|---|---|
+| 1 | `tether_swl(d)` follows the Stage 3 convention. FoS 2 on 1.4 GPa braided SK78. Quadratic in d. It reads 4948.0084 N at 3 mm. It reads 26939.157 N at 7 mm. | `test_tether_swl.jl` | GREEN 2026-12-03 | RED first: UndefVarError tether_swl, line 21. GREEN: `scripts/ktd-test-one test_tether_swl` PASS |
+| 2 | The breaking load is 2 x the SWL. It stays within 3 % of the Marlow SK78 table at 3 mm and 7 mm. | `test_tether_swl.jl` | GREEN 2026-12-03 | same run |
+| 3 | The ODE frame and the evaluator gate read the diameter. They use the function. The fixed constant is gone from both files. | `test_tether_swl.jl` | GREEN 2026-12-03 | same run |
+| 4 | The SWL is positive. It grows with the diameter. | `test_tether_swl.jl` | GREEN 2026-12-03 | same run |
+| 5 | The dashboard label formatter takes the SWL as a parameter. The smoke test re-pins at the 3 mm value. | `test_dashboard_smoke.jl` | GREEN 2026-12-03 | `scripts/ktd-test-one test_dashboard_smoke` PASS |
+
 ## Closed item: one word, one sense for FoS (2026-10-21)
 
 The tether panel printed `TETHER_SWL / T_max` under the word FoS. The frame

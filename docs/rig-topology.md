@@ -113,7 +113,7 @@ banked rotors against the rotation plane (Rod).
 | TRPT line lateral load | Point load at bridle anchor | ⬜ Needs bridle model |
 | Spoke tension | Dyneema SWL | ✅ `SpokeParams`, evaluator |
 | Spoke drag | Parasitic torque | ✅ `ring_forces.jl` (ODE only) |
-| Tether axial tension | TETHER_SWL | ✅ Gate 4 in objective_v10 |
+| Tether axial tension | `tether_swl(d)` (FoS 2 on braided SK78 UTS) | ✅ Gate 4 in objective_v10 |
 | Back line | Catenary model | ✅ `ring_forces.jl` |
 | Swivel RPM | Hardware ceiling | TBD — Rod |
 

@@ -114,10 +114,28 @@ struct RotorSpecV10
 end
 
 # Backward-compat: legacy 8-arg construction means freestream (no blocking).
-RotorSpecV10(ring_idx, bank_angle_deg, blade_scale, v_wind, r_rotor,
-             blade_tip_radius, blade_hub_radius, blade_chord) =
-    RotorSpecV10(ring_idx, bank_angle_deg, blade_scale, v_wind, r_rotor,
-                 blade_tip_radius, blade_hub_radius, blade_chord, 1.0)
+function RotorSpecV10(
+    ring_idx,
+    bank_angle_deg,
+    blade_scale,
+    v_wind,
+    r_rotor,
+    blade_tip_radius,
+    blade_hub_radius,
+    blade_chord,
+)
+    return RotorSpecV10(
+        ring_idx,
+        bank_angle_deg,
+        blade_scale,
+        v_wind,
+        r_rotor,
+        blade_tip_radius,
+        blade_hub_radius,
+        blade_chord,
+        1.0,
+    )
+end
 
 """
     canonical_v10(x) → Vector{Float64}
@@ -140,7 +158,7 @@ function canonical_v10(x::AbstractVector)
     elseif length(x) >= TRPT_V10_DIM
         return collect(Float64, x[1:TRPT_V10_DIM])
     end
-    error("canonical_v10 expects ≥ $TRPT_V10_DIM values, got $(length(x))")
+    return error("canonical_v10 expects ≥ $TRPT_V10_DIM values, got $(length(x))")
 end
 
 """
@@ -164,7 +182,7 @@ function _normalize_v10_14(
         core = collect(Float64, x[1:TRPT_V10_DIM])
         return vcat([beam_Do_top, beam_t_over_D, beam_aspect, beam_Do_scale_exp], core)
     end
-    error("design_from_vector_v10 expects ≥ $TRPT_V10_DIM values, got $(length(x))")
+    return error("design_from_vector_v10 expects ≥ $TRPT_V10_DIM values, got $(length(x))")
 end
 
 """
@@ -189,7 +207,7 @@ function design_from_vector_v10(
     rotor_count_mode::Bool=false,   # 2026-08-25: x10 = {1,2,3} concurrent top rotors (replaces bitmask)
     cone_slope_deg::Float64=22.0,   # swept: TRPT transition-cone slope (Jensen/Tulloch 22° reference)
     rotor_spacing_frac::Float64=0.8,   # swept: min rotor spacing = frac · 2·r_rotor (0.8 reference)
-    power_split::Union{Nothing,Float64}=nothing,   # top-rotor power fraction; nothing = equal P/n
+    power_split::Union{Nothing, Float64}=nothing,   # top-rotor power fraction; nothing = equal P/n
     blocking_factor::Float64=1.0,   # downstream-rotor inflow de-rating (1.0 = no wake/blocking)
     beam_Do_top::Float64=0.05,
     beam_t_over_D::Float64=0.055,
@@ -197,15 +215,25 @@ function design_from_vector_v10(
     beam_Do_scale_exp::Float64=1.0,
 )
     x14 = _normalize_v10_14(
-        x; beam_Do_top=beam_Do_top, beam_t_over_D=beam_t_over_D,
-        beam_aspect=beam_aspect, beam_Do_scale_exp=beam_Do_scale_exp,
+        x;
+        beam_Do_top=beam_Do_top,
+        beam_t_over_D=beam_t_over_D,
+        beam_aspect=beam_aspect,
+        beam_Do_scale_exp=beam_Do_scale_exp,
     )
     return _decode_v10_14(
-        x14, beam_profile, p;
-        max_ground_radius=max_ground_radius, power_W=power_W, v_rated=v_rated,
-        cylinder_cone=cylinder_cone, rotor_count_mode=rotor_count_mode,
-        cone_slope_deg=cone_slope_deg, rotor_spacing_frac=rotor_spacing_frac,
-        power_split=power_split, blocking_factor=blocking_factor,
+        x14,
+        beam_profile,
+        p;
+        max_ground_radius=max_ground_radius,
+        power_W=power_W,
+        v_rated=v_rated,
+        cylinder_cone=cylinder_cone,
+        rotor_count_mode=rotor_count_mode,
+        cone_slope_deg=cone_slope_deg,
+        rotor_spacing_frac=rotor_spacing_frac,
+        power_split=power_split,
+        blocking_factor=blocking_factor,
     )
 end
 
@@ -220,7 +248,7 @@ function _decode_v10_14(
     rotor_count_mode::Bool=false,   # 2026-08-25: x10 = {1,2,3} concurrent top rotors (replaces bitmask)
     cone_slope_deg::Float64=22.0,   # swept: TRPT transition-cone slope (Jensen/Tulloch 22° reference)
     rotor_spacing_frac::Float64=0.8,   # swept: min rotor spacing = frac · 2·r_rotor (0.8 reference)
-    power_split::Union{Nothing,Float64}=nothing,   # top-rotor power fraction; nothing = equal P/n
+    power_split::Union{Nothing, Float64}=nothing,   # top-rotor power fraction; nothing = equal P/n
     blocking_factor::Float64=1.0,   # downstream-rotor inflow de-rating (1.0 = no wake/blocking)
 )
     # Base v5 design (first 9 vars)
@@ -258,15 +286,20 @@ function _decode_v10_14(
         end
         cone_length = (design.r_hub - design.r_bottom) / tan(deg2rad(cone_slope_deg))
         taper_start_z = clamp(
-            design.tether_length - harvest_length - cone_length, 0.0,
-            max(design.tether_length - harvest_length, 0.0)
+            design.tether_length - harvest_length - cone_length,
+            0.0,
+            max(design.tether_length - harvest_length, 0.0),
         )
     end
 
     # Ring geometry (full cone when taper_start_z == 0 and harvest_length == 0).
     zs, radii, _ = ring_spacing_v5(
-        design.r_hub, design.r_bottom, design.tether_length, design.target_Lr,
-        taper_start_z, harvest_length;
+        design.r_hub,
+        design.r_bottom,
+        design.tether_length,
+        design.target_Lr,
+        taper_start_z,
+        harvest_length;
         density_profile=design.density_profile,
     )
     n_rings = length(zs)
@@ -308,7 +341,11 @@ function _decode_v10_14(
     # through the `power_split` kwarg.  If unset (nothing), rotor_count_mode falls
     # back to equal P/n (legacy); the x[15] probe is retained defensively.
     if power_split === nothing
-        power_split = (rotor_count_mode && length(x) >= 15) ? clamp(x[15], 0.2, 0.8) : 1.0 / max(n_active, 1)
+        power_split = if (rotor_count_mode && length(x) >= 15)
+            clamp(x[15], 0.2, 0.8)
+        else
+            1.0 / max(n_active, 1)
+        end
     else
         power_split = clamp(power_split, 0.0, 1.0)
     end
@@ -322,7 +359,9 @@ function _decode_v10_14(
         # Projected reference (2026-10-07): the spacing guard compares against
         # the f-sized rotor, the same convention the rotor spans (:352) use.
         r_rotor_ref = BEM.rotor_radius_for_power(
-            power_W / n_active, v_rated, design.n_lines;
+            power_W / n_active,
+            v_rated,
+            design.n_lines;
             f=BEM.projection_factor(bank_top, p.elevation_angle),
         )
         spacing_ok = ring_spacing >= rotor_spacing_frac * 2 * r_rotor_ref
@@ -353,7 +392,11 @@ function _decode_v10_14(
         v_i *= wind_factor_i
 
         # BEM rotor radius for this rotor at its power share + local wind speed
-        P_i = (i == 1) ? power_split * power_W : (1.0 - power_split) * power_W / max(n_active - 1, 1)
+        P_i = if (i == 1)
+            power_split * power_W
+        else
+            (1.0 - power_split) * power_W / max(n_active - 1, 1)
+        end
         # Projected size (2026-10-07): the rotor is sized to DELIVER its share
         # through the same bank × elevation factor the ODE charges.
         f_i = BEM.projection_factor(bank_i, p.elevation_angle)
@@ -376,15 +419,34 @@ function _decode_v10_14(
         blade_hub = -0.3 * span
         blade_chord = 0.113 * r_rotor_i * blade_scale_i
 
-        push!(rotors, RotorSpecV10(
-            pos, bank_i, blade_scale_i, v_i, r_rotor_i, blade_tip, blade_hub, blade_chord,
-            wind_factor_i,
-        ))
+        push!(
+            rotors,
+            RotorSpecV10(
+                pos,
+                bank_i,
+                blade_scale_i,
+                v_i,
+                r_rotor_i,
+                blade_tip,
+                blade_hub,
+                blade_chord,
+                wind_factor_i,
+            ),
+        )
     end
 
-    return (design=design, rotors=rotors, n_rings=n_rings, zs=zs, radii=radii, mask=mask,
-            n_active=n_active, taper_start_z=taper_start_z, harvest_length=harvest_length,
-            spacing_ok=spacing_ok)
+    return (
+        design=design,
+        rotors=rotors,
+        n_rings=n_rings,
+        zs=zs,
+        radii=radii,
+        mask=mask,
+        n_active=n_active,
+        taper_start_z=taper_start_z,
+        harvest_length=harvest_length,
+        spacing_ok=spacing_ok,
+    )
 end
 
 """
@@ -411,8 +473,9 @@ ABSOLUTE radius (`r_ring + tip`), never the `tip` offset alone — the offset is
 `dec` is the NamedTuple from `design_from_vector_v10` (fields `zs`, `radii`,
 `rotors`, all ground-first; `radii` and `zs` share indices).
 """
-function lowest_rotor_clearance(dec; ground_offset::Float64=1.0,
-                                elevation_deg::Float64=30.0)
+function lowest_rotor_clearance(
+    dec; ground_offset::Float64=1.0, elevation_deg::Float64=30.0
+)
     zs = dec.zs
     radii = dec.radii
     clearance = Inf
@@ -422,9 +485,9 @@ function lowest_rotor_clearance(dec; ground_offset::Float64=1.0,
         r_ring = radii[idx]
         tip = rotor.blade_tip_radius
         bank = rotor.bank_angle_deg
-        alt_tip = ground_offset +
-                  (z - tip * sind(bank)) * sind(elevation_deg) -
-                  (r_ring + tip * cosd(bank)) * cosd(elevation_deg)
+        alt_tip =
+            ground_offset + (z - tip * sind(bank)) * sind(elevation_deg) -
+            (r_ring + tip * cosd(bank)) * cosd(elevation_deg)
         clearance = min(clearance, alt_tip)
     end
     return clearance
@@ -478,7 +541,12 @@ function objective_v10(
 )
     # ── Decode design ────────────────────────────────────────────────────
     result = design_from_vector_v10(
-        x, beam_profile, p; max_ground_radius=max_ground_radius, power_W=power_W, v_rated=v_rated
+        x,
+        beam_profile,
+        p;
+        max_ground_radius=max_ground_radius,
+        power_W=power_W,
+        v_rated=v_rated,
     )
     design = result.design
     rotors = result.rotors
@@ -497,11 +565,15 @@ function objective_v10(
     # ── Ring geometry ────────────────────────────────────────────────────
     radii_in = copy(zs)
     for i in 1:n_rings
-        radii_in[i] = design.r_hub - (design.r_hub - design.r_bottom) * (zs[i] / design.tether_length)
+        radii_in[i] =
+            design.r_hub - (design.r_hub - design.r_bottom) * (zs[i] / design.tether_length)
     end
     # Actually use ring_spacing_v4 for correct radii
     _, radii, _ = ring_spacing_v4(
-        design.r_hub, design.r_bottom, design.tether_length, design.target_Lr;
+        design.r_hub,
+        design.r_bottom,
+        design.tether_length,
+        design.target_Lr;
         density_profile=design.density_profile,
     )
     n_rings_tot = length(radii)
@@ -519,9 +591,17 @@ function objective_v10(
             continue
         end
         er = ExpansionRotorParams(
-            n_lines, rotor.blade_tip_radius, rotor.blade_hub_radius, rotor.blade_chord,
-            EXP_CL_DESIGN, EXP_CD0_DESIGN, EXP_K_INDUCED,
-            rotor.bank_angle_deg, 0.0, ri, 1.0,  # mass computed later
+            n_lines,
+            rotor.blade_tip_radius,
+            rotor.blade_hub_radius,
+            rotor.blade_chord,
+            EXP_CL_DESIGN,
+            EXP_CD0_DESIGN,
+            EXP_K_INDUCED,
+            rotor.bank_angle_deg,
+            0.0,
+            ri,
+            1.0,  # mass computed later
         )
         push!(expansion_params, er)
     end
@@ -532,8 +612,12 @@ function objective_v10(
     # Projected reference (2026-10-07): the sized machine the rank charges
     # thrust and structure against carries the topmost rotor's projection.
     r_ref = BEM.rotor_radius_for_power(
-        P_per_rotor, v_ref_rotor, n_lines;
-        f=BEM.projection_factor(isempty(rotors) ? 0.0 : rotors[1].bank_angle_deg, elev_angle),
+        P_per_rotor,
+        v_ref_rotor,
+        n_lines;
+        f=BEM.projection_factor(
+            isempty(rotors) ? 0.0 : rotors[1].bank_angle_deg, elev_angle
+        ),
     )
 
     # ── Effective k_mppt scaled by blade area ──────────────────────────
@@ -547,13 +631,22 @@ function objective_v10(
     # blade_scale; λ is reserved for tip-speed ratio.)
     λ_eff = rotors[1].blade_scale
     k_mppt_eff = p.k_mppt * λ_eff^2
-    ctrl_scaled = ControlSpec(p.i_pto, k_mppt_eff, p.p_rated_w, p.β_min, p.β_max, p.β_rate_max, p.kp_elev)
+    ctrl_scaled = ControlSpec(
+        p.i_pto, k_mppt_eff, p.p_rated_w, p.β_min, p.β_max, p.β_rate_max, p.kp_elev
+    )
     p_scaled = override_params(p; k_mppt=k_mppt_eff)
 
     # ── Equilibrium solve ────────────────────────────────────────────────
     ω_eq, r_hub_rotor = solve_equilibrium_self_consistent(
-        design, expansion_params, p_scaled, n_lines, radii, zs;
-        P_per_rotor=P_per_rotor, v_wind=v_rated, elev_rad=elev_angle,
+        design,
+        expansion_params,
+        p_scaled,
+        n_lines,
+        radii,
+        zs;
+        P_per_rotor=P_per_rotor,
+        v_wind=v_rated,
+        elev_rad=elev_angle,
     )
 
     # ── Gate 7: Power balance — equilibrium must exist ────────────────────
@@ -633,9 +726,10 @@ function objective_v10(
 
     # ── Gate 4: Tether tension FoS ───────────────────────────────────────
     T_per_line = cumulative_thrust[end] / n_lines
-    tether_fos = TETHER_SWL / max(T_per_line, 1.0)
+    tether_fos = tether_swl(p.tether_diameter) / max(T_per_line, 1.0)
     if tether_fos < fos_req
-        return eval_result.mass_total_kg * min(fos_req / max(tether_fos, 0.01), 10.0) + 1_000_000.0
+        return eval_result.mass_total_kg * min(fos_req / max(tether_fos, 0.01), 10.0) +
+               1_000_000.0
     end
 
     # ── Gate 5: Torsional overtwist (Tulloch limit) ──────────────────────
@@ -643,7 +737,7 @@ function objective_v10(
     # Simplified: max inter-ring twist from tau_net
     max_twist_abs = 0.0
     for ri in 2:n_rings_tot
-        twist_ri = abs(tau_net_per_ring[ri]) * L_seg[ri-1] / (1e3 * radii[ri]^2)  # simplified GJ
+        twist_ri = abs(tau_net_per_ring[ri]) * L_seg[ri - 1] / (1e3 * radii[ri]^2)  # simplified GJ
         max_twist_abs = max(max_twist_abs, twist_ri)
     end
     if max_twist_abs >= 0.95π
@@ -662,7 +756,8 @@ function objective_v10(
     # generator at the ground ring.
     min_tether_tension = minimum(cumulative_thrust) / n_lines
     if min_tether_tension <= 0.0
-        return eval_result.mass_total_kg * max(10.0, abs(min_tether_tension) / 100.0 + 1.0) + 1_000_000.0
+        return eval_result.mass_total_kg *
+               max(10.0, abs(min_tether_tension) / 100.0 + 1.0) + 1_000_000.0
     end
 
     # ── Gate 8: Parasitic drag check (embedded in equilibrium solve) ─────
@@ -680,7 +775,8 @@ function objective_v10(
     end
 
     # Tether mass
-    m_tether = design.n_lines * design.tether_length * (970.0 * π * (p.tether_diameter / 2)^2)
+    m_tether =
+        design.n_lines * design.tether_length * (970.0 * π * (p.tether_diameter / 2)^2)
 
     total_mass = eval_result.mass_total_kg + m_expansion + m_tether
 

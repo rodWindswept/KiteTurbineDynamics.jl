@@ -10,6 +10,47 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-03] Tether safe working load scales with the line diameter (Stage 3 convention)
+
+**Context.** The simulator held a fixed `TETHER_SWL = 3500 N` constant (3 mm
+Dyneema) in `src/structural_safety.jl`. The Stage 3 lifter-scale campaign
+(awes-tension-performance, v1 at `eb2dbd5c`) found every lifter-scale row at
+4 kN and above failing with ROPE_BROKEN; the fixed strength is one of the five
+friction points behind it. The campaign script already sizes tethers by
+diameter (1.4 GPa braided HMPE SK78 UTS, FoS 3.5 for sizing) and reports a
+physical FoS against the diameter-scaled breaking load, but the engine's own
+FoS kept reading a fixed 3500 N.
+
+**Decided.** The fixed constant retires. `src/structural_safety.jl` carries two
+functions instead: `tether_breaking_load(d) = 1.4e9 * (pi/4) * d^2` and
+`tether_swl(d) = 7.0e8 * (pi/4) * d^2` — the breaking load and the FoS-2 design
+allowable on the braided SK78 UTS (Bosman 2013/2014; Joshi 2024). The SWL reads
+`p.tether_diameter` (default 3 mm) at the frame capture (`sim_frame.jl`), the
+evaluator gate (`objective_v10.jl` Gate 4) and the dashboard tension scales.
+At 3 mm the SWL is 4948 N where the retired constant read 3500 N — an
+undocumented FoS 2.83 on the same UTS.
+
+**Alternatives.** (a) Keep the fixed constant. Rejected: it cannot describe the
+4–200 kN tension ladder at all. (b) Anchor the formula so that 3 mm reproduces
+3500 N (FoS 2.83). Rejected: the Stage 3 convention and the session handoff
+rule FoS 2; the two differ by a plain factor, and the anchor case would hide
+it.
+
+**Industry cross-check.** The Marlow 12-strand SK78 average breaking-load table
+reads 9.758 kN at 3 mm and 52.56 kN at 7 mm; the 1.4 GPa area model reads
+9.896 kN (+1.4 %) and 53.88 kN (+2.5 %). The FoS-2 allowable follows the AWES
+literature convention (a safety factor of 2 on the breaking tension).
+
+**Impact on the 5 kW anchor.** The ODE never read the constant, so trajectories
+are unchanged. Gate 4 in the design evaluator relaxes: at 5 kW the per-line
+tension sits near 100–150 N, so Gate 4 holds FoS 20 and above, and no 5 kW
+design can flip. The reported `fos_tether` rises by the ratio 4948/3500 = 1.41
+at 3 mm. The fast suite and the evaluator/gate/settle-drag acceptance trio
+re-verify the anchor before this lands.
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
 ## [2026-12-01] Terminology law — internal shortcut jargon retired (R62)
 
 **Context.** The term "left-flank" (and its mirror "right-flank") was model
