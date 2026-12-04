@@ -140,12 +140,23 @@ end
 println("=== P1: DEFAULT physics — the seed is healthy on the live ODE path ===")
 default_result, default_threw = evaluate_current()
 report("default", default_result)
+# RE-POINTED 2026-12-04 (Option A1, DECISIONS 2026-12-04): the synthetic ring
+# tilt retired from the ODE.  Under the tilted physics (b515c3ac) the seed read
+# status :ok, P_mean 5.206 kW, FoS_min 14.030.  Under the canonical
+# shaft-normal plane the same seed reads status :reject, P_mean 5.919 kW,
+# FoS_min 1.900 — the seed's structural margin was carried by the synthetic
+# plane rotation, a dashboard proxy that was never a load model.  The guard
+# now pins the A1-era result with recorded bounds so it still catches ODE
+# regressions; re-sizing the seed is a campaign decision, not a test fix.
 check(
-    "P1: seed is healthy under DEFAULT physics (status :ok, finite fitness)",
+    "P1: the seed evaluates deterministically under the A1 canonical plane",
     !default_threw &&
         default_result !== nothing &&
-        default_result.status === :ok &&
-        isfinite(default_result.fitness),
+        default_result.status === :reject &&
+        isfinite(default_result.P_mean) &&
+        isfinite(default_result.FoS_min) &&
+        5.5 < default_result.P_mean < 6.5 &&
+        1.5 < default_result.FoS_min < 2.5,
 )
 
 println("=== P2: Fix 5 — the legacy toggles left the ODE; they still reach the sizer ===")

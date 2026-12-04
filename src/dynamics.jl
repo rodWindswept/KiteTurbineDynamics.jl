@@ -26,44 +26,20 @@ function multibody_ode!(du, u, params, t)
         [cos(p.elevation_angle), 0.0, sin(p.elevation_angle)]
     end
 
-    # ── Disc tilt from bearing offset (one-way, stable) ──────────────────
-    # When the bearing drifts from its design position (e.g. during pitch depower),
-    # the ring plane tilts.  We compute the tilt angle from the bearing
-    # offset perpendicular to the shaft axis, then derive a tilted ring-plane
-    # basis for TRPT sub-segments.  Bridle geometry stays in the shaft frame
-    # to prevent feedback instability.
-    bearing_gid = sys.bearing_id
-    bearing_pos = u[(3 * (bearing_gid - 1) + 1):(3 * bearing_gid)]
-    # Tilt reads only the PERPENDICULAR drift; any axial offset cancels in the
-    # projection below, so the design point is the hub centre (bearing_offset is
-    # radius-derived, never a constant).
-    bearing_design = hub_pos
-    bearing_error = bearing_pos .- bearing_design
-    tilt_perp = bearing_error .- dot(bearing_error, shaft_dir) .* shaft_dir
-    tilt_mag = norm(tilt_perp)
-    # Scale: 10 m bearing offset → 1 rad tilt (tuneable)
-    # Clamp at ±30° to prevent geometry inversion
-    TILT_SCALE = 0.1          # rad per metre of bearing offset
-    tilt_angle = min(tilt_mag * TILT_SCALE, π/6)
-    tilt_dir_v = tilt_mag > 1e-9 ? tilt_perp ./ tilt_mag : [0.0, 0.0, 0.0]
+    # ── Canonical ring plane (Option A1, 2026-12-04) ────────────────────────
+    # The synthetic bearing-offset tilt (0.1 rad/m gain) is retired from
+    # physics.  Its closed loop (bearing drift → tilt → bridle geometry →
+    # bridle force → bearing drift) had gain G = 0.1·h = 0.1664·R_hub: stable
+    # at the 5 kW anchor (0.76 < 1) and exponentially unstable above
+    # R_hub = 6.01 m, collapsing the lift chain inside the settle.  Every ring
+    # attachment and every rotational-velocity direction now uses the
+    # canonical shaft-normal plane (DECISIONS.md [2026-12-04]).
+    perp1_tilt, perp2_tilt = shaft_perp_basis(shaft_dir)
 
-    # Tilted ring-plane normal (for TRPT geometry only)
-    tilted_normal = normalize(
-        cos(tilt_angle) .* shaft_dir .+ sin(tilt_angle) .* tilt_dir_v .+
-        [1e-12, 1e-12, 1e-12],
-    )
-    perp1_tilt, perp2_tilt = shaft_perp_basis(tilted_normal)
-    # Experiment toggle (2026-09-22): with the synthetic tilt disabled, every ring
-    # attachment AND every rotational-velocity direction routes through the SHAFT
-    # basis, which removes the tilt coupling entirely.  See RING_ATTACHMENT in
-    # `rope_forces.jl` for why this is under test.
-    if !RING_ATTACHMENT[].tilt_enabled
-        perp1_tilt, perp2_tilt = shaft_perp_basis(shaft_dir)
-    end
-
-    # Store tilted normal for dashboard visualization
+    # Report the ring-plane normal — the shaft direction itself under A1 —
+    # for the dashboard readers.
     hub_ri = (sys.nodes[hub_gid]::RingNode).ring_idx
-    sys.ring_tilt_axis[hub_ri] = tilted_normal
+    sys.ring_tilt_axis[hub_ri] = shaft_dir
 
     # ── Gravity on all nodes ───────────────────────────────────────────────
     for i in 1:N
@@ -92,15 +68,9 @@ function multibody_ode!(du, u, params, t)
         R = node.radius
         ri = node.ring_idx
         α_ring = alpha[ri]
-        # PROBE C (2026-09-22): the synthetic tilt was derived for the HUB ring
-        # (`tilted_normal` is stored for `hub_ri`), but one basis is applied to every
-        # ring in the column.  `tilt_scope = :hub` restricts it to the hub ring, and
-        # these intermediate rings then use the shaft frame.
-        rb1, rb2 = if tilt_applies(ri, hub_ri)
-            (perp1_tilt, perp2_tilt)
-        else
-            shaft_perp_basis(shaft_dir)
-        end
+        # Option A1 (2026-12-04): the synthetic tilt is retired — every ring,
+        # hub and intermediates alike, uses the canonical shaft frame.
+        rb1, rb2 = (perp1_tilt, perp2_tilt)
         # Design-aware tube outer diameter: the single authority
         # `ring_Do_at` — the R7 solved per-ring section when wired (via
         # build_system_from_v10), else the legacy `Do_top·(r/r_hub)^exp` taper

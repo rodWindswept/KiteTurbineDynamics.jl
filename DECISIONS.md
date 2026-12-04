@@ -10,6 +10,63 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-04] The synthetic ring tilt retires from physics (Option A1, one shaft-normal plane)
+
+**Context.** Each ring has 4 DOF (3D centre + spin angle α); there is no 2-axis
+pitch DOF. In May 2026 a synthetic `TILT_SCALE = 0.1 rad/m` proxy was added so
+the rotor disc visibly pitches in the dashboard during furl. The 2026-09-22
+One-Plane Ruling (one attachment plane per ring) re-closed the synthetic loop
+`tilt → bridle geometry → bridle force → bearing offset → tilt` with
+closed-loop gain `G = 0.1·h = 0.1664·R_hub`. At 5 kW (`R_hub = 4.58 m`)
+`G = 0.76 < 1` was marginally stable; every rotor above `R_hub = 6.01 m` has
+`G > 1` (1.20–4.65 across Stage 3), so the tilt diverges exponentially inside
+`settle_to_operational_state`, unloads one side of the bridle cone, and
+collapses the lift chain before the ODE window starts. Read-only diagnosis
+(2026-12-03) plus WP0 pre-flight (2026-12-04) confirm `n_slack = 0` and
+T_max ≈ steady median tension on 1.5 kN, 34.3 kN and 200 kN rows with the tilt
+disabled via the existing runtime toggle.
+
+**Decided — Option A1.** The synthetic tilt retires from the force/geometry
+path. Every ring attachment and every rotational-velocity direction routes
+through the canonical shaft-normal basis (`shaft_perp_basis(shaft_dir)`,
+`shaft_dir = hub_pos/|hub_pos|`); `RING_ATTACHMENT.tilt_enabled`/`tilt_scope`
+leave physics, and `sys.ring_tilt_axis` reports the true shaft direction. The
+dashboard readers follow the same plane. Full proposal:
+`docs/plans/2026-12-04-retire-synthetic-tilt-a1.md`.
+
+**What this preserves.** The pitch-depower coupling never used `TILT_SCALE`:
+`compute_ring_forces!` reads `elev_angle` from the live 3D hub position and
+applies `cos(elev)^2.0` to thrust and `cos(elev)^2.65` to power. Under A1 the
+backline payout still lifts the sky anchor/bearing/hub to a steeper elevation,
+`shaft_dir` tilts from the real force balance, and the rotor spills power —
+whole-column elevation pitch works cleanly with zero synthetic terms.
+
+**Measured at the 5 kW anchor — the tilt was load-bearing at the seed.** The
+loop was stable at 5 kW (`G = 0.76 < 1`), but the synthetic plane rotation was
+not neutral. `test_physics_path_ode.jl` P1 on the S2-fold seed: under the
+tilted physics (`b515c3ac`) the seed read `status :ok`, P_mean 5.206 kW,
+FoS_min 14.030; under the A1 canonical plane the same seed reads
+`status :reject`, P_mean 5.919 kW, **FoS_min 1.900 — below the 2.5 hard
+floor**. The seed's structural margin was carried by a dashboard proxy, never
+a load model. The campaign winner stays healthy under A1 (the evaluator/gate/
+settle-drag acceptance trio passes; WP0 anchor ΔP = 0.010 kW), because the
+bankderate2 hunt optimised within the tilted era and landed a genome that is
+robust in the canonical frame too. P1 is re-pointed to the A1 era
+(deterministic reject, recorded bounds); re-sizing the seed is a campaign
+decision. The Stage 3 v3 re-run evaluates everything under the canonical
+plane, so all v3 rows are directly comparable.
+
+**What this rules out.** Ring planes stay perpendicular to `shaft_dir`, so
+independent local tilt of the top rotor disc relative to the lower tether
+chord is not expressible by a 4-DOF ring. If that mode is needed later, the
+clean routes are 2 rotational pitch DOF per ring with real moments and pitch
+inertia (`docs/plans/2026-05-12-disc-tilt-redesign.md` Option A) or per-ring
+vertex mass nodes (2026-09-13 lift-chain handover Phase 1a). Re-introducing a
+synthetic `TILT_SCALE` proxy into the force path is ruled out.
+
+**Status.** Active. Lands with the Stage 3 Bug A fix on `stage3-lifter-scale`,
+after the Bug B kite_pos snap.
+
 ## [2026-12-03] Acceptance re-points after the Stage 3 landings
 
 **The lifter-scale anchor constant re-pointed.** The first anchor for the

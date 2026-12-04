@@ -693,6 +693,15 @@ function settle_to_equilibrium(
     N = sys.n_total
     Nr = sys.n_ring
     du = zeros(Float64, length(u))
+    # Bug B (2026-12-04): snap the lift kite to the lift line length before the
+    # relaxation loop.  The builder places it 25.0 m from the sky anchor
+    # regardless of lift_device.line_length; for L_lift > 25 m the lift line
+    # would enter the settle slack (T_lift = 0) and the sky anchor free-falls
+    # while update_kite_pos! relaxes over TAU_RELAX_S.  dt = 0.0 snaps, so at
+    # the 5 kW anchor (L_lift = 25 m) this is bit-identical to the builder init.
+    if lift_device !== nothing
+        update_kite_pos!(sys, u, lift_device, p, 0.0)
+    end
     # Cut the bridles for the design preload (2026-09-13): the builder cuts them
     # to the bare design gap, which is zero strain, so the cone can never carry
     # the lift however correct the geometry is.
@@ -1879,17 +1888,18 @@ function trpt_matched_place(
         if τ_carry > 0.0 && T_s > 0.0 && r_a * r_b > 0.0
             # Prescribe the tension → the chord, then solve the torque balance.
             #
-            # KNOWN LIMITATION (2026-09-11): this uses the law of cosines for a
-            # ring plane perpendicular to the shaft axis.  The ODE's actual
-            # attachment planes are tilted by `_tilted_ring_basis` (from the
-            # bearing offset), which shifts the chord.  Correcting it needs the
-            # settled tilt basis, i.e. a second pass after the operational settle.
+            # KNOWN LIMITATION, RESOLVED under Option A1 (2026-12-04): this
+            # uses the law of cosines for a ring plane perpendicular to the
+            # shaft axis.  The ODE once carried synthetic tilted attachment
+            # planes (`_tilted_ring_basis` from the bearing offset); that proxy
+            # is retired (DECISIONS.md [2026-12-04]) and the ODE planes are the
+            # same shaft-normal planes, so this closed form now matches the
+            # ODE geometry.
             #
             # Retracted 2026-09-13: the "~35 % high" figure once quoted here came
             # from the old second case in test_settle_preload_consistency.jl, which
             # was BOTH over-cliff and evaluated against a reference computed at a
-            # foreign ω.  Against the settle's own ω that error is 0.0, so the tilt
-            # limitation is currently UNQUANTIFIED rather than 35 % — do not quote
+            # foreign ω.  Against the settle's own ω that error is 0.0 — do not quote
             # the old number.
             chord = chord0 * (1 + T_s / EA_single)
             chord_v[s] = chord
@@ -2281,6 +2291,13 @@ function settle_to_operational_state(
 )
     # Reset mechanical brake engagement
     sys.brake_engaged[] = false
+
+    # Bug B (2026-12-04): snap the lift kite to the lift line length at entry,
+    # before settle_to_equilibrium runs.  Covers direct callers of the
+    # operational settle; the equilibrium settle carries the same snap.
+    if lift_device !== nothing
+        update_kite_pos!(sys, u0, lift_device, p, 0.0)
+    end
 
     u_start = settle_to_equilibrium(sys, u0, p; lift_device=lift_device, wind_fn=wind_fn)
 

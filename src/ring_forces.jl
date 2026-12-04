@@ -647,10 +647,11 @@ Compute 3×n_lines matrix of vertex positions for a ring, given the ODE state
 Each vertex j is at: centre + R * (cos(α + 2πj/n) * perp1 + sin(α + 2πj/n) * perp2)
 
 Uses `shaft_perp_basis` with the shaft direction for the ring-plane basis.
-NOTE: `_tilted_ring_basis` (geometry.jl) introduces a visual amplification
-(TILT_SCALE=0.1) designed for dashboard rendering — it is NOT suitable for
-physics computations.  For vertex-level spoke forces, use the non-amplified
-basis derived from the design shaft direction.
+NOTE (Option A1, 2026-12-04): `_tilted_ring_basis` (geometry.jl) once carried a
+synthetic bearing-offset tilt (0.1 rad/m gain) for dashboard
+rendering; that proxy is retired and the two bases now agree.  For
+vertex-level spoke forces, use the basis derived from the design shaft
+direction, as here.
 """
 function ring_vertex_positions(
     u::AbstractVector,
@@ -664,8 +665,7 @@ function ring_vertex_positions(
     ring_idx = node.ring_idx
     α = alpha[ring_idx]
 
-    # Use non-amplified basis from design shaft direction (not _tilted_ring_basis
-    # which has TILT_SCALE=0.1 visual amplification).
+    # Design shaft direction basis (the canonical ring plane under A1).
     shaft_dir = [cos(p.elevation_angle), 0.0, sin(p.elevation_angle)]
     perp1, perp2 = shaft_perp_basis(shaft_dir)
 
