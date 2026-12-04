@@ -10,6 +10,90 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-04] The active tension-controlled back-line winch lands (WP3)
+
+**Context.** The back line flew as a rigid catenary with a bi-linear element:
+soft over the bungee travel, then hard against the Dyneema. The only winch was
+the depower trim, which chased a scripted payout share. A gust slammed the sky
+anchor against the hard stop (4-5x snatch spikes at scale); a lull unloaded the
+line to zero; and the Falcon C1/C2 rows flew with sustained slack at the
+operating point (n_slack 8-52 across campaign v3). Proposal:
+`docs/plans/2026-12-04-active-winching-backline-proposal.md` (approved
+2026-12-04).
+
+**Decided.** One back-line model per class, dispatched in `ring_forces.jl`:
+`PassiveBungeeBackline` (the legacy element, bit-preserved) and
+`ActiveWinchBackline` (drum state `(L_winch, v_winch)` plus two loops). The
+winch state lives in a device struct carried through the ODE params tuple
+beside the lift device; `run_canonical_sim!`, `settle_to_operational_state`
+and `run_pitch_depower!` all drive the same `step_active_winch!`. The fast
+loop regulates the elastic tension `T_el = EA·(b_dist − rest)/rest` through
+the line stiffness with hard bounds on the drum rate and acceleration; the
+slow loop trims `T_set` from the low-passed elevation error and holds the
+settled operating elevation. `T_set0` comes from the sky-anchor force balance
+`T_set = (T_lift·sin(θ_lift) − T_cyan·sin(β_cyan) − m_sa·g)/sin(β_back)`,
+never a fixed constant; `T_min = max(0.2·T_set0, 10 N)` floors the set point
+so the line never unloads. Scale laws: `v_max` anchors at 0.75 m/s at the
+5 kW machine and scales with the tether length; `c_drum = 0.8·T_set0/v_max`
+so a full depower runs the drum at `v_max` at every rung and the fast-loop
+time constant absorbs the load scale exactly; `k_elev = 0.5·T_set0` with a
+trim rate cap `|dT_set/dt| ≤ T_set0/12 s` so small holds close within the
+elevation time constant while a full furl is paced and the lift line never
+outruns the lift kite.
+
+**Two sign rulings — the approved proposal carried two sign inconsistencies.**
+(1) Proposal §3: `v_cmd = −(T_el − T_set)/c_drum` with
+`rest = L0 + L_winch` cannot both hold while paying out on a gust. Resolved
+payout-positive, matching the legacy payout semantics:
+`v > 0 = paying out`, `v_cmd = +(T_el − T_set)/c_drum`. (2) Proposal §4:
+`T_set ← T_set − k_elev·e` with `e = β − β_target` is positive feedback under
+its own definition (a high machine must RAISE `T_set` to reel in and come
+down). Resolved `dT_set/dt = +k_elev·e` with `e = β_live − β_target`, which
+matches the proposal's own prose ("raising T_set pulls the sky anchor down").
+An anti-windup ceiling `T_set ≤ 5·T_set0` bounds an unreachable target.
+
+**The settle must run the drum live.** Freezing the drum through the settle
+made the back line ~100x stiffer than the bungee (68 kN/m against 400 N/m),
+pinned the anchor, and landed the polish on a slack equilibrium branch
+(n_slack ~78 on the anchor). The drum is the bungee's replacement, so the
+settle and the polish step the two loops: the back line keeps its compliance
+and the settle lands the same taut branch the passive machine flies. The
+legacy path is untouched — passing `dt` changes nothing when no device is
+present (guarded bit-for-bit by the wiring test).
+
+**The 320 N anchor figure is the pre-resize machine's.** The law reproduces
+the taut 2x2 split to machine precision (ratio 1.000000000 at the rigid,
+placed and settled hub), but the A1-re-sized seed (8 lines, 3 rotors, r_hub
+2.6 m, bank 11°) balances at ~388 N back / ~306 N cyan at its operating hub,
+not 320 N — the 320 N constant was calibrated on the pre-resize S2-fold seed
+(2026-09-20). `BACK_LINE_T_DESIGN_N = 320.0` stays the passive element's
+calibration. The test pins the re-sized seed's measured split.
+
+**The §6 constant audit applies to the active-winch path only.** The node
+masses (`m = m_ref·s·18.8/L`), the bridle/cyan damping
+(`c = c_ref·s·√(18.8/L)`) and the diameters (`d = d_ref·√s`) scale with the
+sized lifter; `CYAN_L0_DESIGN` stays 5 m (a cut length). Applied only when
+the winch device is present: the passive path and the v3 campaign provenance
+keep the current constants bit-for-bit, and the winch is the consumer of the
+constraint (its actuator bandwidth must sit below the sky-anchor axial mode,
+which the audited masses keep bounded). `stable_dt_for_system` was audited
+and left as-is: with the audited masses the lift-chain mode stays in the
+anchor's band, so the geometry law needs no extension.
+
+**Measured.** Anchor: the handoff reads ratio-1 and the tension loop tracks
+within 2%. Acceptance W1 (gust/lull): bounded drum rates, no unload below the
+floor class, no new snatch (7/7). W2: a 3° downward hold closes monotonically
+over ~20 s in steady wind (7/7). W3: the depower raises the anchor +1.4° with
+~0.6 m of payout (the legacy bungee needs 9.4 m for +2.2°) and the line never
+unloads (7/7). W4 (Falcon C1): n_slack = 0 with T_max 9.26 kN against the
+passive twin's 11.16 kN — 17 per cent lower, no snatch (4/4). Note: the
+campaign v3 reading of n_slack 8-52 came from the campaign evaluator's own
+protocol; this headless window reads 0 on the passive twin too, so the
+campaign-protocol before/after belongs to the v4 sweep.
+
+**Status.** Active. Lands on `stage3-lifter-scale`. Campaign v4 (the uniform
+winch architecture 5 kW to 200 kN) fires after the suites are green.
+
 ## [2026-12-04] The 5 kW seed re-sizes for the A1 canonical plane (Rod ruling)
 
 **Context.** Under the A1 retirement of the synthetic tilt the S2-fold seed

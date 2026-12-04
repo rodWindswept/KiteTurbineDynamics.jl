@@ -183,7 +183,9 @@ function compute_ring_forces!(
     wind_fn::Function,
     t::Float64,
     lift_device::Union{Nothing, LiftDevice}=nothing,
-    spoke::Union{Nothing, KiteTurbineDynamics.SpokeParams}=nothing,
+    spoke::Union{Nothing, KiteTurbineDynamics.SpokeParams}=nothing;
+    backline::Union{Nothing, BacklineModel}=nothing,
+    dt::Float64=0.0,
 )
     N = sys.n_total
     Nr = sys.n_ring
@@ -588,14 +590,34 @@ function compute_ring_forces!(
     # `back_line_tension`, so the force model and the design preload cannot drift.
     # Lifter-scale (2026-12-03): the design tension and the Dyneema stiffness
     # scale with the sized lifter's tension (ratio 1 at the 5 kW anchor).
+    # WP3 (2026-12-04): the model dispatches on the backline class.  The
+    # passive branch (nothing / PassiveBungeeBackline) is BIT-PRESERVED — the
+    # exact legacy call.  The active branch treats the line as the elastic
+    # member with the drum state as the payout, and steps the two loops once
+    # per ODE step (dt > 0).
     s_scale = lifter_scale_factor(lift_device, p)
-    T_back = back_line_tension(
-        b_dist,
-        back_L0_design,
-        p.backline_payout,
-        p.EA_back_line * s_scale,
-        back_line_T_design(lift_device, p),
-    )
+    T_back = if backline isa ActiveWinchBackline
+        # `p.backline_payout` is IGNORED on this path: the drum state IS the
+        # payout, carried by the device across every driver.
+        active_winch_tension(backline, b_dist, back_L0_design, p.EA_back_line * s_scale)
+    else
+        back_line_tension(
+            b_dist,
+            back_L0_design,
+            p.backline_payout,
+            p.EA_back_line * s_scale,
+            back_line_T_design(lift_device, p),
+        )
+    end
+    if backline isa ActiveWinchBackline && dt > 0.0
+        # The two loops step ONCE per ODE step, from the force path every
+        # driver shares (run_canonical_sim!, settle_to_operational_state,
+        # run_pitch_depower! all call multibody_ode!).  The machine elevation
+        # is the live hub angle — the same authority the pitch-depower
+        # coupling reads (A1, 2026-12-04).
+        beta_live = atan(hub_pos[3], sqrt(hub_pos[1]^2 + hub_pos[2]^2))
+        step_active_winch!(backline, T_back, beta_live, dt)
+    end
     if T_back > 0.0
         # Near-vertical, so the force is dominated by its vertical component.
         # Fx < 0 (pulls toward the anchor), Fz < 0 (pulls down).

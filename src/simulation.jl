@@ -71,6 +71,12 @@ function run_canonical_sim!(
     lin_damp::Float64=0.05,
     callback::Union{Nothing, Function}=nothing,
     spoke::Union{Nothing, KiteTurbineDynamics.SpokeParams}=nothing,
+    # Active back-line winch (WP3, 2026-12-04).  `nothing` and
+    # `PassiveBungeeBackline()` take the legacy bi-linear element bit-for-bit;
+    # `ActiveWinchBackline` carries the drum state and steps the two loops once
+    # per ODE step.  The device is handed off (force-balance set point measured
+    # from the current state) at entry if the settle did not do it.
+    backline::Union{Nothing, BacklineModel}=nothing,
     # Rope-break detection (Rod, 2026-09-16).  Operational callers that measure a
     # STEADY state enable it and must follow the established protocol of a relax
     # phase between settle and measurement (`objective_evaluator.jl`,
@@ -90,6 +96,9 @@ function run_canonical_sim!(
     # Break detection is gated on the caller's protocol, not forced.
     sys.breaks_enabled[] = breaks_enabled
     sys.breaks_arm_s[] = breaks_arm_s
+    if backline isa ActiveWinchBackline && !backline.handoff_done
+        initialize_active_winch!(backline, u, sys, p, lift_device, wind_fn)
+    end
     du = zeros(Float64, length(u))
     t = 0.0
     ode_params = if lift_device === nothing
@@ -105,6 +114,7 @@ function run_canonical_sim!(
             (sys, p, wind_fn, lift_device, spoke)
         end
     end
+    ode_params = with_backline(ode_params, backline)
 
     for step in 1:n_steps
         # Rope break early exit (2026-08-14, option B): a broken line
@@ -125,7 +135,7 @@ function run_canonical_sim!(
         for ri in findall(!isfinite, alpha_pre)
             alpha_pre[ri] = 0.0
         end
-        multibody_ode!(du, u, ode_params, t)
+        multibody_ode!(du, u, ode_params, t, dt)
         t += dt
 
         @views u[(3N + 1):6N] .+= dt .* du[(3N + 1):6N]
@@ -311,6 +321,12 @@ function run_pitch_depower!(
     payout_duration::Float64=NaN,
     save_every::Int=max(1, round(Int, 0.02 / dt)),
     design::Union{Nothing, SpacerRingDesign}=nothing,
+    # Active back-line winch (WP3, 2026-12-04).  In winch mode the depower
+    # commands an ELEVATION RAMP, not a payout trajectory: the device's
+    # `beta_target` ramps from the settled elevation to the furl elevation,
+    # the slow loop lowers `T_set`, the tension loop pays out as the trim
+    # demands, and `T_min` floors the payout so the line never unloads.
+    backline::Union{Nothing, BacklineModel}=nothing,
 )
     N = sys.n_total
     Nr = sys.n_ring
@@ -337,6 +353,15 @@ function run_pitch_depower!(
     t_total = n_steps * dt
     n_seg = sys.n_ring - 1
     n_lines_p = p_base.n_lines
+
+    # Winch mode: hand off at entry if the settle did not, and capture the
+    # settled elevation the trim ramps from (the device holds it).
+    if backline isa ActiveWinchBackline
+        backline.handoff_done ||
+            initialize_active_winch!(backline, u, sys, p_base, lift_device, wind_fn)
+    end
+    beta_ramp0 =
+        backline isa ActiveWinchBackline ? backline.beta_target : p_base.elevation_angle
 
     # Node indices for angular velocity extraction
     hub_gid = sys.rotor.node_id
@@ -380,7 +405,16 @@ function run_pitch_depower!(
             depower_dur = isnan(payout_duration) ? 0.70 * t_total : payout_duration
             target_sig = clamp((t - depower_delay) / depower_dur, 0.0, 1.0)
 
-            if use_active_winch && target_sig > sigmoid_progress
+            if backline isa ActiveWinchBackline
+                # WP3 pitch-depower cooperation: command the ELEVATION ramp.
+                # The tension loop pays out as the trim demands; T_min floors
+                # the set point so the line never unloads.  No payout
+                # trajectory, no 5 kW-specific rate feedback.
+                sigmoid_progress = target_sig
+                release_frac = 3.0 * sigmoid_progress^2 - 2.0 * sigmoid_progress^3
+                backline.beta_target =
+                    beta_ramp0 + (ACTIVE_WINCH_BETA_FURL_RAD - beta_ramp0) * release_frac
+            elseif use_active_winch && target_sig > sigmoid_progress
                 # T_min: minimum average segment tension (proxy for stack slack)
                 T_min_d = Inf
                 for s in 1:n_seg
@@ -392,20 +426,27 @@ function run_pitch_depower!(
                 end
                 rate_factor = clamp(T_min_d / 150.0, 0.0, 1.0)
                 sigmoid_progress += rate_factor * 0.002 * (target_sig - sigmoid_progress)
+                release_frac = 3.0 * sigmoid_progress^2 - 2.0 * sigmoid_progress^3
             else
                 sigmoid_progress = target_sig
+                release_frac = 3.0 * sigmoid_progress^2 - 2.0 * sigmoid_progress^3
             end
-
-            release_frac = 3.0 * sigmoid_progress^2 - 2.0 * sigmoid_progress^3
         end
 
-        # Second-order compliant winch actuator model: steps at the simulation rate dt
-        L_target = max_payout * release_frac
-        omega_n = 2.0 * pi * 1.0  # 1.0 Hz actuator natural frequency
-        zeta_act = 1.0            # Critically damped response
-        a_winch = (omega_n^2 * (L_target - L_winch)) - (2.0 * zeta_act * omega_n * v_winch)
-        v_winch += dt * a_winch
-        L_winch += dt * v_winch
+        if backline isa ActiveWinchBackline
+            # The drum state lives in the device (stepped inside the ODE).
+            L_winch = backline.L_winch
+            v_winch = backline.v_winch
+        else
+            # Second-order compliant winch actuator model: steps at the simulation rate dt
+            L_target = max_payout * release_frac
+            omega_n = 2.0 * pi * 1.0  # 1.0 Hz actuator natural frequency
+            zeta_act = 1.0            # Critically damped response
+            a_winch =
+                (omega_n^2 * (L_target - L_winch)) - (2.0 * zeta_act * omega_n * v_winch)
+            v_winch += dt * a_winch
+            L_winch += dt * v_winch
+        end
 
         # Stall governor delay logic for Option 3 with smoothing
         stall_ramp = if depower_sequence == 3
@@ -419,19 +460,33 @@ function run_pitch_depower!(
         kscale_actual += (dt / 0.2) * (kscale_target - kscale_actual)
         k_mppt_scale = kscale_actual
 
-        p_step = override_params(
-            p_base;
-            backline_payout=L_winch,
-            k_mppt=p_base.k_mppt * k_mppt_scale,
-            β_rate_max=damping_mode,
-            kp_elev=use_field_imu ? 1.0 : 0.0,
-        )
+        p_step = if backline isa ActiveWinchBackline
+            # The drum state IS the payout; the mode-0 generator spill reads
+            # the REAL elevation through the A1 coupling, so the payout knob
+            # stays at zero on the winch path (no double spill).
+            override_params(
+                p_base;
+                backline_payout=0.0,
+                k_mppt=p_base.k_mppt * k_mppt_scale,
+                β_rate_max=damping_mode,
+                kp_elev=use_field_imu ? 1.0 : 0.0,
+            )
+        else
+            override_params(
+                p_base;
+                backline_payout=L_winch,
+                k_mppt=p_base.k_mppt * k_mppt_scale,
+                β_rate_max=damping_mode,
+                kp_elev=use_field_imu ? 1.0 : 0.0,
+            )
+        end
 
         ode_p = if isnothing(lift_device)
             (sys, p_step, wind_fn)
         else
             (sys, p_step, wind_fn, lift_device)
         end
+        ode_p = with_backline(ode_p, backline)
         fill!(du, 0.0)
         # ── Pre-ODE NaN/Inf guard: clamp ω, α in state vector ──────────────
         omega_pre = @view u[(6N + Nr + 1):(6N + 2Nr)]
@@ -442,7 +497,7 @@ function run_pitch_depower!(
         for ri in findall(!isfinite, alpha_pre)
             alpha_pre[ri] = 0.0
         end
-        multibody_ode!(du, u, ode_p, t)
+        multibody_ode!(du, u, ode_p, t, dt)
         t += dt
 
         # ── Whiplash and jerk diagnostics (V4 Campaign) ──
@@ -541,7 +596,9 @@ function run_pitch_depower!(
             # tau_gen: the true applied torque, from the single authority
             # (D4, 2026-10-07) -- inherits the law, clamp, elevation scaling,
             # damping and brake budget the integrator applies.
-            tg, _ = get_generator_torque(u, sys, p_step, t, wind_fn; brake_engaged=sys.brake_engaged[])
+            tg, _ = get_generator_torque(
+                u, sys, p_step, t, wind_fn; brake_engaged=sys.brake_engaged[]
+            )
 
             T_mx = 0.0
             n_sl = 0

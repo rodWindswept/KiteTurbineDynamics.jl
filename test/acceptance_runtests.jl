@@ -54,6 +54,7 @@ const ACCEPTANCE_FILES = [
     "test_physics_path_ode",
     "test_jtheta_no_reversal",
     "test_trpt_drag_torque_balance",
+    "test_active_winch_ode",
 ]
 
 # Launch each acceptance file as its own julia process. Each file is a
@@ -63,7 +64,7 @@ const ACCEPTANCE_FILES = [
 # proper local — a bare top-level `for` would hit Julia's soft-scope rules and
 # silently leave the global `failed` as `false` (masking a red run as exit 0).
 function main()
-    procs = [run(`julia --project=. test/$f.jl`, wait=false) for f in ACCEPTANCE_FILES]
+    procs = [run(`julia --project=. test/$f.jl`; wait=false) for f in ACCEPTANCE_FILES]
 
     failed = false
     for (f, p) in zip(ACCEPTANCE_FILES, procs)

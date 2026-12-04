@@ -45,17 +45,22 @@ const TEST_DIR = @__DIR__
 
 # Files with a known, documented reason to keep a fixed step.  Keep this list
 # EMPTY if at all possible: each entry is a test pinned to one geometry.
-const ALLOWED_FIXED_DT = Dict{String,String}(
+const ALLOWED_FIXED_DT = Dict{String, String}(
     # The 1 ms dashboard step is the SUBJECT here, not a facility: the testset
     # demonstrates that the explicit brake Euler velocity constraint clamps the
     # PTO without the ~4 us Euler limit the brake model alone would need.  The
     # step size is what is under test, so converting it would destroy the test.
     "test_bearing_alignment.jl" => "1 ms dashboard step is the subject (brake constraint)",
+    # The pure controller-loop unit test (WP3, 2026-12-04) drives
+    # `step_active_winch!` directly — no ODE, no mesh, no system to derive a
+    # stable step from.  Its dt is the controller's facility, and the test's
+    # own assertions check the dt-scaled contract (Δv ≤ a_max·dt) on both sides.
+    "test_active_winch_loop.jl" => "pure controller-loop unit: no ODE to derive dt from; dt-scaling is the subject",
 )
 
 """Return (line number, text) for each hardcoded dt/DT assignment or dt argument."""
 function hardcoded_dt_lines(path::AbstractString)
-    hits = Tuple{Int,String}[]
+    hits = Tuple{Int, String}[]
     for (i, ln) in enumerate(eachline(path))
         s = strip(ln)
         startswith(s, "#") && continue
@@ -84,7 +89,7 @@ end
     files = filter(f -> endswith(f, ".jl"), readdir(TEST_DIR; join=true))
     @test !isempty(files)
 
-    offenders = Pair{String,Vector{Tuple{Int,String}}}[]
+    offenders = Pair{String, Vector{Tuple{Int, String}}}[]
     for f in files
         base = basename(f)
         base == basename(@__FILE__) && continue          # this file names the pattern

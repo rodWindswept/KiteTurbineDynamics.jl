@@ -24,6 +24,10 @@ const CYAN_L0_DESIGN = 5.0                # m, lift bearing → sky anchor (a cu
 const BEARING_MASS_KG = 0.3               # kg, bearing + skateboard wheel
 const SKY_ANCHOR_MASS_KG = 0.3            # kg, splice/knot (not the lifter)
 const BRIDLE_EA_DESIGN = 500_000.0        # N, 2 mm Dyneema bridle
+const BRIDLE_C_DAMP_N_S = 500.0           # N·s/m — ~80% of critical for the anchor bearing mass
+const CYAN_C_DAMP_N_S = 500.0             # N·s/m — the same critical fraction on the cyan
+const BRIDLE_DIAM_DESIGN_M = 0.002        # m — 2 mm Dyneema bridle line
+const CYAN_DIAM_DESIGN_M = 0.003          # m — 3 mm Dyneema cyan (carries the lifter load)
 
 # ── Back line — bi-linear, tension-only (Rod, 2026-09-15; landed 2026-09-16) ──
 #
@@ -375,17 +379,17 @@ function _build_kite_turbine_system_impl(
     # and the back line down to the ground anchor.  This three-way splice
     # ("Sky Anchor") replaces the old fixed-direction lift force on the
     # bearing and lets the system rise when the back line is paid out.
-    BEARING_MASS = 0.3           # kg — small bearing + skateboard wheel
-    BRIDLE_EA = 500_000.0     # N  — stiff bridle lines (Dyneema 2mm)
-    BRIDLE_C_DAMP = 500.0         # N·s/m — ~80% of critical for bearing mass
-    BRIDLE_DIAM = 0.002         # m  — 2mm Dyneema bridle line
+    BEARING_MASS = BEARING_MASS_KG       # kg — small bearing + skateboard wheel
+    BRIDLE_EA = BRIDLE_EA_DESIGN         # N  — stiff bridle lines (Dyneema 2mm)
+    BRIDLE_C_DAMP = BRIDLE_C_DAMP_N_S    # N·s/m — ~80% of critical for bearing mass
+    BRIDLE_DIAM = BRIDLE_DIAM_DESIGN_M   # m  — 2mm Dyneema bridle line
     bearing_offset = bridle_bearing_offset(ring_radii[end])   # apex of the bridle cone, derived from the top-ring radius
 
-    SKY_ANCHOR_MASS = 0.3           # kg — small splice/knot, not the lifter itself
-    CYAN_L0 = CYAN_L0_DESIGN        # m — bearing↔sky-anchor line (a cut rope length)
-    CYAN_EA = 500_000.0     # N  — same Dyneema as bridles
-    CYAN_C_DAMP = 500.0         # N·s/m — same critical fraction
-    CYAN_DIAM = 0.003         # m  — 3 mm Dyneema (carries lifter load)
+    SKY_ANCHOR_MASS = SKY_ANCHOR_MASS_KG # kg — small splice/knot, not the lifter itself
+    CYAN_L0 = CYAN_L0_DESIGN             # m — bearing↔sky-anchor line (a cut rope length)
+    CYAN_EA = BRIDLE_EA_DESIGN           # N  — same Dyneema as bridles
+    CYAN_C_DAMP = CYAN_C_DAMP_N_S        # N·s/m — same critical fraction
+    CYAN_DIAM = CYAN_DIAM_DESIGN_M       # m  — 3 mm Dyneema (carries lifter load)
 
     # Bearing slot (n_total-1) and sky anchor slot (n_total)
     bearing_gid = n_total - 1
@@ -679,6 +683,10 @@ function settle_to_equilibrium(
     n_steps::Int=4_000,
     dt::Float64=4e-5,
     damp::Float64=0.05,   # per-step velocity kill; stability needs damp < 1/(1+ω_max·dt) ≈ 0.56 (see docstring)
+    # Active back-line winch (WP3, 2026-12-04): carried through the settle
+    # with its loops LIVE — the drum regulates to the design tension, keeping
+    # the back line's compliance so the settle lands on the taut branch.
+    backline::Union{Nothing, BacklineModel}=nothing,
 )
     # Auto-adjust dt to the SHORTEST sub-segment actually built (2026-08-24,
     # build-geometry audit): the geometric taper (ring_spacing_v4) can produce
@@ -709,10 +717,21 @@ function settle_to_equilibrium(
     wind_zero = wind_fn === nothing ? (pos, t) -> zeros(3) : wind_fn
     ode_params =
         lift_device === nothing ? (sys, p, wind_zero) : (sys, p, wind_zero, lift_device)
+    ode_params = with_backline(ode_params, backline)
 
     for _ in 1:n_use
         fill!(du, 0.0)
-        multibody_ode!(du, u, ode_params, 0.0)
+        # The active winch steps its loops when dt > 0: during the settle the
+        # drum regulates T_el → T_set (the design tension), so the back line
+        # keeps the bungee's compliance instead of pinning the anchor on the
+        # stiff Dyneema — the settle finds the SAME taut operating point the
+        # passive machine flies.  The legacy path passes no dt and is
+        # bit-identical.
+        if backline isa ActiveWinchBackline
+            multibody_ode!(du, u, ode_params, 0.0, dt_use)
+        else
+            multibody_ode!(du, u, ode_params, 0.0)
+        end
 
         # Semi-implicit Euler: velocities first, then positions
         @views u[(3N + 1):6N] .+= dt_use .* du[(3N + 1):6N]
@@ -909,14 +928,19 @@ function simulate(
     lin_damp::Float64=0.05,
     ang_damp::Float64=1.0,        # transverse bearing damping; ~0.7 s e-folding (see docstring)
     bearing_tr_damp::Float64=0.99994,
+    backline::Union{Nothing, BacklineModel}=nothing,
 )
     u = copy(u0)
     N = sys.n_total
     Nr = sys.n_ring
     du = zeros(Float64, length(u))
     t = 0.0
+    if backline isa ActiveWinchBackline && !backline.handoff_done
+        initialize_active_winch!(backline, u, sys, p, lift_device, wind_fn)
+    end
     ode_params =
         lift_device === nothing ? (sys, p, wind_fn) : (sys, p, wind_fn, lift_device)
+    ode_params = with_backline(ode_params, backline)
 
     β0 = p.elevation_angle
     sd0 = [cos(β0), 0.0, sin(β0)]   # design shaft direction (fallback)
@@ -926,7 +950,7 @@ function simulate(
 
     for _ in 1:n_steps
         fill!(du, 0.0)
-        multibody_ode!(du, u, ode_params, t)
+        multibody_ode!(du, u, ode_params, t, dt)
         t += dt
 
         @views u[(3N + 1):6N] .+= dt .* du[(3N + 1):6N]
@@ -2050,7 +2074,7 @@ const OPERATIONAL_POLISH_DT = 5.0e-5
 const OPERATIONAL_POLISH_MAX_ITERS = 80_000
 
 """
-    _polish_node_forces!(F, u_work, du_work, ode_params, p, sys, N)
+    _polish_node_forces!(F, u_work, du_work, ode_params, p, sys, N, dt)
 
 Net force on every node on the FULL handoff force path: the rigid-body orbital
 velocity field is re-derived for the current positions
@@ -2059,17 +2083,30 @@ at zero, then `multibody_ode!` is evaluated.  `omega` is retained, so rotor
 thrust and torque stay in the load case, and the spinning-cable drag and rope
 material damper are included — this is the force field the ODE integrates.
 
+`dt` is passed through to `multibody_ode!` so the active back-line winch (WP3)
+keeps regulating during the polish — the drum supplies the back line's
+compliance and the DR lands the taut operating branch, not the stiff-law slack
+one.  The legacy path consumes `dt` nowhere (the winch is the only dt user), so
+it stays bit-identical.
+
 `u_work` and `du_work` are scratch buffers owned by the caller; `u_work`'s
 translational-velocity block is mutated in place.  Fills the length-`3N` vector
 `F`.
 """
 function _polish_node_forces!(
-    F, u_work, du_work, ode_params, p::SystemParams, sys::KiteTurbineSystem, N::Int
+    F,
+    u_work,
+    du_work,
+    ode_params,
+    p::SystemParams,
+    sys::KiteTurbineSystem,
+    N::Int,
+    dt::Float64,
 )
     set_orbital_velocities!(u_work, sys, p)
     @views u_work[(3N + 1):(3N + 3)] .= 0.0          # ground ring is fixed
     fill!(du_work, 0.0)
-    multibody_ode!(du_work, u_work, ode_params, 0.0)
+    multibody_ode!(du_work, u_work, ode_params, 0.0, dt)
     for g in 1:N
         m = sys.nodes[g].mass
         @views F[(3 * (g - 1) + 1):(3 * g)] .=
@@ -2131,7 +2168,7 @@ function _polish_operational_equilibrium!(
     ke_prev = 0.0
     ndamp = 0
     for _ in 1:max_iters
-        _polish_node_forces!(F, u_work, du_work, ode_params, p, sys, N)
+        _polish_node_forces!(F, u_work, du_work, ode_params, p, sys, N, dt)
         @views v .+= (F ./ mf) .* dt
         @views u_work[1:(3N)] .+= v .* dt
         ke = 0.5 * sum(mf .* v .^ 2)
@@ -2288,6 +2325,11 @@ function settle_to_operational_state(
     # 1/T, so one step lands on target.  Genomes already inside the margin
     # (e.g. the campaign seed) pay nothing.  0 disables the correction.
     polish_realisability_max_corrections::Int=2,
+    # Active back-line winch (WP3, 2026-12-04): carried through the settle
+    # with its two loops LIVE (the drum regulates to the design tension, so
+    # the back line keeps the bungee's compliance and the settle lands on the
+    # taut operating branch); handed off on the settled state before return.
+    backline::Union{Nothing, BacklineModel}=nothing,
 )
     # Reset mechanical brake engagement
     sys.brake_engaged[] = false
@@ -2299,7 +2341,18 @@ function settle_to_operational_state(
         update_kite_pos!(sys, u0, lift_device, p, 0.0)
     end
 
-    u_start = settle_to_equilibrium(sys, u0, p; lift_device=lift_device, wind_fn=wind_fn)
+    # WP3 §6 constant audit (2026-12-04) — the ACTIVE-winch path only: node
+    # masses, bridle/cyan damping and diameters scale with the sized lifter so
+    # the winch's actuator-bandwidth constraint (below the sky-anchor axial
+    # mode) holds at every rung.  The passive path keeps the current constants
+    # bit-for-bit (the red-green record, the v3 campaign provenance).
+    if backline isa ActiveWinchBackline && lift_device !== nothing
+        apply_lift_chain_audit!(sys, p, lift_device)
+    end
+
+    u_start = settle_to_equilibrium(
+        sys, u0, p; lift_device=lift_device, wind_fn=wind_fn, backline=backline
+    )
 
     N = sys.n_total
     Nr = sys.n_ring
@@ -2471,13 +2524,21 @@ function settle_to_operational_state(
         wind_use = wind_fn === nothing ? (pos, t) -> zeros(3) : wind_fn
         ode_params =
             lift_device === nothing ? (sys, p, wind_use) : (sys, p, wind_use, lift_device)
+        ode_params = with_backline(ode_params, backline)
         dt_op = stable_dt_for_system(sys, p)
         n_op_use = n_op  # 6 s simulated — long enough for bearing+rope to
         # reach orbital equilibrium from any starting state
 
         for _ in 1:n_op_use
             fill!(du2, 0.0)
-            multibody_ode!(du2, u_start, ode_params, 0.0)
+            # The winch regulates during the operational settle too (see
+            # settle_to_equilibrium): the drum supplies the compliance, so the
+            # machine settles on the taut branch, not the stiff-law slack one.
+            if backline isa ActiveWinchBackline
+                multibody_ode!(du2, u_start, ode_params, 0.0, dt_op)
+            else
+                multibody_ode!(du2, u_start, ode_params, 0.0)
+            end
             @views u_start[(3N + 1):6N] .+= dt_op .* du2[(3N + 1):6N]
             @views u_start[1:3N] .+= dt_op .* u_start[(3N + 1):6N]
             @views u_start[(6N + Nr + 1):(6N + 2Nr)] .= ω_eq   # pin ω throughout
@@ -2671,6 +2732,7 @@ function settle_to_operational_state(
         else
             (sys, p, wind_polish, lift_device)
         end
+        ode_params_polish = with_backline(ode_params_polish, backline)
         _polish_operational_equilibrium!(
             u_start, sys, p, ode_params_polish; dt=polish_dt, max_iters=polish_iters
         )
@@ -2730,6 +2792,16 @@ function settle_to_operational_state(
 
     set_orbital_velocities!(u_start, sys, p)
     @views u_start[(3N + 3 * (sys.ring_ids[1] - 1) + 1):(3N + 3 * sys.ring_ids[1])] .= 0.0
+
+    # ── Active-winch handoff (WP3, 2026-12-04) ──────────────────────────────
+    # Measure the SETTLED state and set the force-balance set point, so the
+    # winch starts with zero error at the operating point.  The settle ran
+    # with the drum regulating to the design tension, so the machine settled
+    # on the taut branch; the handoff re-anchors the set point to the settled
+    # balance (ratio-1) and the trim then holds the settled elevation.
+    if backline isa ActiveWinchBackline
+        initialize_active_winch!(backline, u_start, sys, p, lift_device, wind_fn)
+    end
 
     sys.brake_engaged[] = false
     return u_start

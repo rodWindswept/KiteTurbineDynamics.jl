@@ -11,6 +11,8 @@ include("structural_constants.jl")
 include("expansion_stack.jl")
 include("wind_profile.jl")
 include("types.jl")
+include("active_winch.jl")   # defines BacklineModel — needed by the backline kwargs of
+# initialization.jl and ring_forces.jl (included later)
 include("spacer_ring_design.jl")
 using .SpacerRingDesignModule
 include("geometry.jl")
@@ -76,6 +78,23 @@ export shaft_perp_basis, attachment_point, rope_helix_pos
 export build_kite_turbine_system, build_kite_turbine_system_v5, state_size
 export compute_rope_forces!, compute_ring_forces!, apply_brake_constraint!
 export multibody_ode!
+# Active tension-controlled back-line winch (WP3, 2026-12-04)
+export BacklineModel, PassiveBungeeBackline, ActiveWinchBackline
+export active_winch_tension, active_winch_t_set, active_winch_max_payout
+export step_active_winch!, initialize_active_winch!, with_backline
+export lift_node_mass, lift_line_damping_audit, lift_chain_diameter, apply_lift_chain_audit!
+export ACTIVE_WINCH_T_MIN_FRAC,
+    ACTIVE_WINCH_T_MIN_FLOOR_N,
+    ACTIVE_WINCH_V_MAX_REF_MPS,
+    ACTIVE_WINCH_C_DRUM_FRAC,
+    ACTIVE_WINCH_TAU_ACCEL_S,
+    ACTIVE_WINCH_TAU_ELEV_S,
+    ACTIVE_WINCH_K_ELEV_REL,
+    ACTIVE_WINCH_T_SET_RATE_TAU_S,
+    ACTIVE_WINCH_L_MAX_FRAC,
+    ACTIVE_WINCH_T_SET_MAX_FRAC,
+    ACTIVE_WINCH_BETA_FURL_RAD
+export BRIDLE_C_DAMP_N_S, CYAN_C_DAMP_N_S, BRIDLE_DIAM_DESIGN_M, CYAN_DIAM_DESIGN_M
 export settle_to_equilibrium, simulate
 export run_canonical_sim!,
     DepowerResult, run_pitch_depower!, override_params, update_kite_pos!

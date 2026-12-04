@@ -76,4 +76,8 @@ using KiteTurbineDynamics
     include("test_kite_pos_init.jl")  # 2026-12-04: settle entry snaps kite_pos to lift_device.line_length (Bug B, Stage 3)
     include("test_ring_tilt_stability.jl")  # 2026-12-04: synthetic ring tilt retired (Bug A, Option A1) — scaled settle stays taut and aligned
     include("test_disc_stacked_rotor.jl")  # 2026-12-03: stacked rotors fly the disc model with the 2.65 bank derate (Stage 3)
+    include("test_active_winch_static.jl")  # 2026-12-04: WP3 — T_set force balance + scale laws (Stage 3)
+    include("test_active_winch_loop.jl")  # 2026-12-04: WP3 — fast/slow loop unit (Stage 3)
+    include("test_active_winch_wiring.jl")  # 2026-12-04: WP3 — dispatch, bit-identity red-green (Stage 3)
+    include("test_active_winch_audit.jl")  # 2026-12-04: WP3 — §6 lift-chain constant audit (Stage 3)
 end
