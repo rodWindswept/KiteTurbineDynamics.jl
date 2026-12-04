@@ -32,7 +32,7 @@
 #       v_cmd = (T_el − T_set)/c_drum, |v| ≤ v_max, |dv/dt| ≤ a_max
 #
 #   SLOW (outer):  elevation trim, separated in time
-#       e = lowpass(β − β_target, τ_elev),  dT_set/dt = −k_elev·e
+#       e = lowpass(β − β_target, τ_elev),  dT_set/dt = +k_elev·e
 #       T_set is floored at T_min = max(0.2·T_set0, T_MIN_FLOOR) so the line
 #       never unloads (pitch-depower cooperation, proposal §7).
 #
@@ -87,7 +87,7 @@ function with_backline(params::Tuple, backline::Union{Nothing, BacklineModel})
     n == 3 && return (params..., nothing, nothing, backline)
     n == 4 && return (params..., nothing, backline)
     n == 5 && return (params..., backline)
-    error("with_backline: unexpected ode_params length $n")
+    return error("with_backline: unexpected ode_params length $n")
 end
 
 mutable struct ActiveWinchBackline <: BacklineModel
@@ -109,7 +109,7 @@ mutable struct ActiveWinchBackline <: BacklineModel
     a_max::Float64     # m/s²
     c_drum::Float64    # N·s/m — v_cmd = (T_el − T_set)/c_drum
     tau_elev::Float64  # s — outer-loop lowpass time constant
-    k_elev::Float64    # N/(rad·s) — dT_set/dt = −k_elev·e_lp
+    k_elev::Float64    # N/(rad·s) — dT_set/dt = +k_elev·e_lp
     L_winch_min::Float64  # m — payout travel limit (depower authority)
     L_winch_max::Float64  # m — reel-in travel limit (drum capacity)
 end
@@ -145,13 +145,14 @@ function ActiveWinchBackline(
     tau_accel::Float64=ACTIVE_WINCH_TAU_ACCEL_S,
     v_max::Union{Nothing, Float64}=nothing,
 )
-    (L0 > 0.0 && T_set0 > 0.0) || error(
-        "ActiveWinchBackline: bad geometry — L0=$L0, T_set0=$T_set0",
-    )
+    (L0 > 0.0 && T_set0 > 0.0) ||
+        error("ActiveWinchBackline: bad geometry — L0=$L0, T_set0=$T_set0")
     max_payout >= 0.0 || error("ActiveWinchBackline: max_payout must be ≥ 0")
-    vmax =
-        v_max === nothing ?
-        ACTIVE_WINCH_V_MAX_REF_MPS * p.tether_length / BACK_ANCHOR_REF_L_M : v_max
+    vmax = if v_max === nothing
+        ACTIVE_WINCH_V_MAX_REF_MPS * p.tether_length / BACK_ANCHOR_REF_L_M
+    else
+        v_max
+    end
     vmax > 0.0 || error("ActiveWinchBackline: v_max must be positive")
     return ActiveWinchBackline(
         0.0,                    # L_winch
@@ -184,9 +185,7 @@ the drum motion replaces both, so there is no stop left to snatch against.
 function active_winch_tension(
     dev::ActiveWinchBackline, b_dist::Float64, L0::Float64, EA::Float64
 )
-    (L0 > 0.0 && EA > 0.0) || error(
-        "active_winch_tension: bad geometry — L0=$L0, EA=$EA",
-    )
+    (L0 > 0.0 && EA > 0.0) || error("active_winch_tension: bad geometry — L0=$L0, EA=$EA")
     rest = L0 + dev.L_winch
     rest > 0.0 || error(
         "active_winch_tension: non-positive rest length $rest (L0=$L0, L_winch=$(dev.L_winch))",
@@ -217,7 +216,8 @@ function active_winch_t_set(
     s_back::Float64,
     m_sa::Float64,
 )
-    s_back > 0.0 || error("active_winch_t_set: non-positive sin(β_back) — degenerate geometry")
+    s_back > 0.0 ||
+        error("active_winch_t_set: non-positive sin(β_back) — degenerate geometry")
     return (T_lift * sin(theta_lift) - T_cyan * s_cyan - m_sa * 9.81) / s_back
 end
 
@@ -313,12 +313,14 @@ function initialize_active_winch!(
     wf = wind_fn === nothing ? (pos, t) -> [p.v_wind_ref, 0.0, 0.0] : wind_fn
     v_lift = wf(sa_pos, 0.0)
     v_hmag = sqrt(v_lift[1]^2 + v_lift[2]^2)
-    T_lift, theta_lift =
-        lift_device === nothing ? (0.0, 0.0) :
+    T_lift, theta_lift = if lift_device === nothing
+        (0.0, 0.0)
+    else
         begin
-            _, T, el_deg = lift_force_steady(lift_device, p.rho, v_hmag, p)
-            T, deg2rad(el_deg)
-        end
+        _, T, el_deg = lift_force_steady(lift_device, p.rho, v_hmag, p)
+        T, deg2rad(el_deg)
+    end
+    end
 
     m_sa = sys.nodes[sky_gid].mass
 

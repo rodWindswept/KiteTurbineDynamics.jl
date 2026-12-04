@@ -50,7 +50,7 @@ payout-positive, matching the legacy payout semantics:
 its own definition (a high machine must RAISE `T_set` to reel in and come
 down). Resolved `dT_set/dt = +k_elev·e` with `e = β_live − β_target`, which
 matches the proposal's own prose ("raising T_set pulls the sky anchor down").
-An anti-windup ceiling `T_set ≤ 5·T_set0` bounds an unreachable target.
+An anti-windup ceiling `T_set ≤ 5·T_set0` bounds an unreachable target. Rod approved both sign resolutions (Option A) on 2026-12-04.
 
 **The settle must run the drum live.** Freezing the drum through the settle
 made the back line ~100x stiffer than the bungee (68 kN/m against 400 N/m),
