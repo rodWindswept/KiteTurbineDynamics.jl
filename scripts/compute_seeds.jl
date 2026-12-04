@@ -19,10 +19,20 @@ const DAISY = (r_hub=1.52, tether=10.31, n_lines=6, r_bottom=0.315)
 
 # V10 50kW campaign best genome (structural proportions only — aero eval was broken)
 const V10_50KW = [
-    0.060, 0.01, 0.880, 1.0,     # Do_top, t_over_D, beam_aspect, Do_scale_exp
-    2.889, 2.0, 2.988, 13.0,     # r_hub, r_bottom, target_Lr, n_lines (rounded)
+    0.060,
+    0.01,
+    0.880,
+    1.0,     # Do_top, t_over_D, beam_aspect, Do_scale_exp
+    2.889,
+    2.0,
+    2.988,
+    13.0,     # r_hub, r_bottom, target_Lr, n_lines (rounded)
     -0.11,                        # density_profile
-    18.56, 15.0, 15.0, 0.519, 0.1,  # mask, bank_t, bank_b, λ_t, λ_b (banks 0-22° per Rod)
+    18.56,
+    15.0,
+    15.0,
+    0.519,
+    0.1,  # mask, bank_t, bank_b, λ_t, λ_b (banks 0-22° per Rod)
 ]
 
 const RUNGS = [5.0, 7.0, 10.0, 15.0, 25.0, 35.0, 50.0]
@@ -57,17 +67,46 @@ const BLOCKING_WIND_FACTOR_5KW = 0.85^(1 / 3)
 # Do not round the raw winner digits: this vector is the measured machine.
 # Refs: docs/validation/2026-10-04-seed55-probe-rejects-and-s2-seed.md;
 # docs/validation/2026-10-04-seed55-aero-review.md; room, 2026-10-05.
+#
+# RE-SIZED 2026-12-04 (Option A1 era, Rod ruling): under the canonical
+# shaft-normal ring plane the 2026-10-05 vector floor-rejects — its structural
+# margin (FoS 1.900) was carried by the retired synthetic tilt.  The new seed
+# is the 2026-09-14 candidate family ([2.6, 0.575…, 2.0, n, 0.0, 3.0, 11.0,
+# 11.0, 0.8, 0.8]) whose 2026-09-14 blocker — the operational settle's bridle
+# tension collapsing to 0.000 N — is the exact failure class the A1 tilt
+# retirement and the Bug B kite-pos snap fixed.
+#
+# Candidate search (scratch/stage3_nslack_diag/probe_seed_resize_v{2,3}.jl),
+# gates = evaluator health + zero-drag settle (no torsional cliff) + gate
+# clearance bar (>= 1.5 m):
+#   * the documented n = 6 member cliffs the zero-drag settle on the
+#     torsional realisability ceiling (the same blocker that ruled out the
+#     a82cafd machine in 2026-10) — its own raise message suggests "more
+#     lines, larger attachment radius, lower k_mppt";
+#   * widening r_hub to 3.0/3.2 fixes the cliff but the swept area shrinks
+#     (blades = R_rotor - r_hub), landing P at or below the 5.0 kW floor
+#     (low-k honest path reads P_end 4.99 -> reject) and, at r3.2, dropping
+#     the tip clearance to 0.59 m below the gate bar;
+#   * n = 8 keeps the documented r_hub 2.6 and the DECIDED 11° bank, widens
+#     the transmission so the zero-drag settle lands cleanly, and keeps
+#     power margin and clearance.
+# Selected seed measured through the fixed evaluator under A1 (cold start,
+# k = 2.24, honest window): status :ok, P_mean 5.688 kW, FoS_min 6.185,
+# fitness 49.424 kg, no twist crossing; the zero-drag settle lands at
+# ω = 15.0788 rad/s with no cliff; pre-flight tip clearance 2.23 m.
+# Bank 11° is the DECIDED value (Rod 2026-09-14).  Keep the raw digits: this
+# vector is a measured machine.  See DECISIONS.md [2026-12-04].
 const S2_FOLD_SEED = [
-    4.32,                  # r_hub — pinned to the old box ceiling (the fold point)
-    0.7968682519739593,    # r_bottom
-    2.0999999999999996,    # target_Lr
-    3.0,                   # n_lines
-    0.22525551607801375,   # density_profile
-    1.26727299084247,      # rotor-count gene (decodes to 1 active rotor)
-    10.739909223435728,    # bank_top (°)
-    7.182981922129365,     # bank_bottom (°)
-    1.0,                   # blade_scale_top — pinned to the 1.0 hard cap
-    1.0,                   # blade_scale_bottom
+    2.6,                   # r_hub
+    0.5751086853804245,    # r_bottom
+    2.0,                   # target_Lr
+    8.0,                   # n_lines — 8 lines widen the transmission past the zero-drag cliff
+    0.0,                   # density_profile
+    3.0,                   # rotor-count gene (decodes to 3 co-axial rotors)
+    11.0,                  # bank_top (°) — the DECIDED value
+    11.0,                  # bank_bottom (°)
+    0.8,                   # blade_scale_top
+    0.8,                   # blade_scale_bottom
 ]
 
 function seed_n_lines(kw::Float64)::Float64
@@ -120,23 +159,23 @@ function seed_genome(kw)
     g[1] = 2.4                          # r_hub
     g[2] = DAISY.r_bottom * geom_scale    # r_bottom
     g[3] = 1.5                            # target_Lr: ring spacing ratio (Tulloch L/r ≥ 1)
-                                          # RE-SEED 2026-09-16 (Rod): 2.0 -> 1.5.  At 2.0 the
-                                          # seed sits exactly ON the torsional realisability floor
-                                          # (measured demand 0.9524 against the 1/1.05 = 0.9524
-                                          # target, zero headroom), so the taut back line's tension
-                                          # drop at design tips it past the cliff and the evaluator
-                                          # reports twist_crossed = true.  L/r scales the floor
-                                          # exactly with the chord: measured demand 1.147 -> 0.871
-                                          # at 6 lines, for -0.3 % airborne mass (29.31 -> 29.22 kg),
-                                          # because the closed-form ring sizing makes each ring
-                                          # lighter as spans shorten.  Cost: 8 -> 12 rings.  See
-                                          # docs/plans/ACTIVE.md item 2 and DECISIONS.md [2026-09-15].
+    # RE-SEED 2026-09-16 (Rod): 2.0 -> 1.5.  At 2.0 the
+    # seed sits exactly ON the torsional realisability floor
+    # (measured demand 0.9524 against the 1/1.05 = 0.9524
+    # target, zero headroom), so the taut back line's tension
+    # drop at design tips it past the cliff and the evaluator
+    # reports twist_crossed = true.  L/r scales the floor
+    # exactly with the chord: measured demand 1.147 -> 0.871
+    # at 6 lines, for -0.3 % airborne mass (29.31 -> 29.22 kg),
+    # because the closed-form ring sizing makes each ring
+    # lighter as spans shorten.  Cost: 8 -> 12 rings.  See
+    # docs/plans/ACTIVE.md item 2 and DECISIONS.md [2026-09-15].
     g[4] = seed_n_lines(kw)               # 6 at ≤5 kW (Daisy-proven)
     g[5] = 0.0                            # density_profile: uniform
     g[6] = 3.0                           # rotor count (rotor_count_mode): 3 co-axial top rotors.
-                                          # The 08-25 "37.7 vs 59.4 kg single" rationale is void
-                                          # (measured pre-FoS-fix); keep 3 for a multi-rotor seed
-                                          # so the DE explores 1/2/3 from a safe start.
+    # The 08-25 "37.7 vs 59.4 kg single" rationale is void
+    # (measured pre-FoS-fix); keep 3 for a multi-rotor seed
+    # so the DE explores 1/2/3 from a safe start.
     g[7] = 0.0                           # bank_top
     g[8] = 0.0                           # bank_bottom
     g[9] = 0.7                           # blade_scale_top: 0.7 clears 5 kW on the 3-rotor stack
@@ -183,11 +222,21 @@ function tight_bounds(seed, kw; do_min::Float64=0.03)
     #   target_Lr: lo=1.0 (Tulloch: L/r can be as high as 6; minimum ~1.0 for stability)
     #   bank angles: lo=0° (blades exactly in rotor plane)
     #   blade_scale: hi=1.0 (not 2.0) — too many weak-aero stalling turbines at scale>1
-    sp = [0.80, 0.50, 0.40, 0.00,    # r_hub, r_bot, Lr, n_lines (handled below)
-          1.0,                        # density: full range
-          0.80, 0.80, 0.80, 0.80, 0.80]  # count, bank_t, bank_b, blade_t, blade_b
+    sp = [
+        0.80,
+        0.50,
+        0.40,
+        0.00,    # r_hub, r_bot, Lr, n_lines (handled below)
+        1.0,                        # density: full range
+        0.80,
+        0.80,
+        0.80,
+        0.80,
+        0.80,
+    ]  # count, bank_t, bank_b, blade_t, blade_b
 
-    lo = zeros(10); hi = zeros(10)
+    lo = zeros(10)
+    hi = zeros(10)
     for i in 1:10
         if i == 4
             # n_lines: [3, 9] (Rod 2026-09-02).  n_lines = 2 is flown-unstable;
@@ -196,10 +245,12 @@ function tight_bounds(seed, kw; do_min::Float64=0.03)
             lo[i] = 3.0
             hi[i] = 9.0
         elseif i == 5
-            lo[i] = -0.8; hi[i] = 0.8
+            lo[i] = -0.8
+            hi[i] = 0.8
         elseif i == 6
             # rotor count (rotor_count_mode): {1,2,3}
-            lo[i] = 1.0; hi[i] = 3.0
+            lo[i] = 1.0
+            hi[i] = 3.0
         elseif i in (7, 8)
             # bank angles: 0° minimum, 22° maximum (Rod: >22° back-winds blades on slanted TRPT)
             lo[i] = 0.0
@@ -236,46 +287,63 @@ function tight_bounds(seed, kw; do_min::Float64=0.03)
     lo[2] = max(lo[2], 0.1)
 
     for i in 1:10
-        if lo[i] >= hi[i]; lo[i] = hi[i] * 0.5; end
+        if lo[i] >= hi[i]
+            lo[i] = hi[i] * 0.5
+        end
     end
 
     return lo, hi
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-println("=== Seeds & Tight Bounds ===\n")
-println("Reference: Daisy 1.5kW  r_hub=$(DAISY.r_hub)m  tether=$(DAISY.tether)m  n_lines=$(DAISY.n_lines)")
-println("           V10 50kW     r_hub=$(V10_50KW[5])m  n_lines=$(Int(V10_50KW[8]))\n")
+    println("=== Seeds & Tight Bounds ===\n")
+    println(
+        "Reference: Daisy 1.5kW  r_hub=$(DAISY.r_hub)m  tether=$(DAISY.tether)m  n_lines=$(DAISY.n_lines)",
+    )
+    println("           V10 50kW     r_hub=$(V10_50KW[5])m  n_lines=$(Int(V10_50KW[8]))\n")
 
-for kw in RUNGS
-    seed = seed_genome(kw)
-    lo, hi = tight_bounds(seed, kw)
-    bad = findall(lo .>= hi)
-    n_bad = count(i -> seed[i] < lo[i] || seed[i] > hi[i], 1:10)
-    
-    # Compute Daisy-scaled r_hub for comparison
-    daisy_r_hub_scaled = DAISY.r_hub * sqrt(kw / 1.5)
-    
-    println("── $kw kW  (geom_scale=$(round(sqrt(kw/50), digits=3)), Daisy-scaled r_hub=$(round(daisy_r_hub_scaled, digits=2))m) ──")
-    println("  n_lines seed = $(Int(seed[4]))  (bounds [$(Int(lo[4])), $(Int(hi[4]))])")
-    println("  r_hub   seed = $(round(seed[1], digits=3)) m")
-    println("  seed = [", join(round.(seed, digits=4), ", "), "]")
-    println("  lo   = [", join(round.(lo, digits=4), ", "), "]")
-    println("  hi   = [", join(round.(hi, digits=4), ", "), "]")
-    isempty(bad) || println("  ❌ BAD BOUNDS: ", bad)
-    n_bad > 0 ? println("  ⚠️  $n_bad seed vals out of bounds") : println("  ✅ all seed vals in bounds")
-    println()
-end
+    for kw in RUNGS
+        seed = seed_genome(kw)
+        lo, hi = tight_bounds(seed, kw)
+        bad = findall(lo .>= hi)
+        n_bad = count(i -> seed[i] < lo[i] || seed[i] > hi[i], 1:10)
 
-println("=== DE size per rung ===")
-for kw in RUNGS
-    s = kw <= 10 ? "30×5, 100 gen" : kw <= 25 ? "40×8, 200 gen" :
-        kw <= 35 ? "60×12, 500 gen" : "80×20, 2000 gen"
-    println("  $kw kW → $s")
-end
+        # Compute Daisy-scaled r_hub for comparison
+        daisy_r_hub_scaled = DAISY.r_hub * sqrt(kw / 1.5)
 
-println("\n=== ObjectiveConfig ===")
-for kw in RUNGS
-    println("  $kw kW: power_W=$(Int(kw*1000))  p_floor=$(kw*0.5)kW  p_ceiling=$(kw)kW")
-end
+        println(
+            "── $kw kW  (geom_scale=$(round(sqrt(kw/50), digits=3)), Daisy-scaled r_hub=$(round(daisy_r_hub_scaled, digits=2))m) ──",
+        )
+        println("  n_lines seed = $(Int(seed[4]))  (bounds [$(Int(lo[4])), $(Int(hi[4]))])")
+        println("  r_hub   seed = $(round(seed[1], digits=3)) m")
+        println("  seed = [", join(round.(seed; digits=4), ", "), "]")
+        println("  lo   = [", join(round.(lo; digits=4), ", "), "]")
+        println("  hi   = [", join(round.(hi; digits=4), ", "), "]")
+        isempty(bad) || println("  ❌ BAD BOUNDS: ", bad)
+        if n_bad > 0
+            println("  ⚠️  $n_bad seed vals out of bounds")
+        else
+            println("  ✅ all seed vals in bounds")
+        end
+        println()
+    end
+
+    println("=== DE size per rung ===")
+    for kw in RUNGS
+        s = if kw <= 10
+            "30×5, 100 gen"
+        elseif kw <= 25
+            "40×8, 200 gen"
+        elseif kw <= 35
+            "60×12, 500 gen"
+        else
+            "80×20, 2000 gen"
+        end
+        println("  $kw kW → $s")
+    end
+
+    println("\n=== ObjectiveConfig ===")
+    for kw in RUNGS
+        println("  $kw kW: power_W=$(Int(kw*1000))  p_floor=$(kw*0.5)kW  p_ceiling=$(kw)kW")
+    end
 end  # if abspath(PROGRAM_FILE) == @__FILE__

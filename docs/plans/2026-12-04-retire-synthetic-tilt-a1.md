@@ -92,7 +92,10 @@ neutral at 5 kW.
 The loop was stable at 5 kW, but the synthetic plane rotation carried the structural margin of
 the seed. The bankderate2 winner stays healthy under A1 (the acceptance trio passes), because
 the hunt optimised within the tilted era and landed a genome that also passes in the canonical
-frame. P1 now points to the A1 era. Re-sizing the seed is a campaign decision
+frame. Rod ruled the seed re-size (2026-12-04): the seed is now the 2026-09-14 candidate
+family, 8 lines, 3 rotors, r_hub 2.6 m, bank 11°, measured under A1 at status :ok,
+P_mean 5.688 kW, FoS_min 6.185, fitness 49.424 kg, zero-drag settle lands with
+no torsional cliff (ω = 15.0788 rad/s), tip clearance 2.23 m
 (DECISIONS.md [2026-12-04]).
 
 ## 4. Tests that landed (failing first, then the fix)
@@ -106,8 +109,10 @@ frame. P1 now points to the A1 era. Re-sizing the seed is a campaign decision
    `tilt_enabled`/`tilt_scope` fields, and the ODE reads `shaft_perp_basis(shaft_dir)`.
 4. **Pitch-depower A1 guard** (`test/test_pitch_depower_sequence.jl`). All three depower
    sequences run with `n_slack = 0` at every saved frame under the canonical ring plane.
-5. **Acceptance re-point.** `test_physics_path_ode.jl` P1 now pins the A1-era seed result
-   (deterministic reject, recorded bounds 5.5 < P_mean < 6.5, 1.5 < FoS_min < 2.5).
+5. **Acceptance re-point.** `test_physics_path_ode.jl` P1 now pins the healthy baseline
+   of the re-sized seed (status :ok, 5.3 < P_mean < 6.1, FoS_min > 5.0). P2a probes the
+   toggle-indifference of the ODE kernel on the 1-rotor pre-A1 seed (`X_P2A`). P2b keeps the
+   3-rotor sizer coverage.
 
 Suites: fast 4491/4491, acceptance 9/9.
 

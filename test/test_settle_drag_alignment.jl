@@ -45,12 +45,25 @@ const SEED5 = seed_genome(5.0)
 
 function params_at_length(L::Float64)
     p2 = params_daisy()
-    geo = GeometrySpec(p2.elevation_angle, p2.lifter_elevation, p2.rotor_radius,
-        L, p2.trpt_hub_radius, p2.trpt_rL_ratio, p2.n_lines, p2.n_rings, p2.n_blades)
+    geo = GeometrySpec(
+        p2.elevation_angle,
+        p2.lifter_elevation,
+        p2.rotor_radius,
+        L,
+        p2.trpt_hub_radius,
+        p2.trpt_rL_ratio,
+        p2.n_lines,
+        p2.n_rings,
+        p2.n_blades,
+    )
     mat = MaterialSpec(p2.tether_diameter, p2.e_modulus, p2.m_ring, p2.m_blade)
     aero = AeroSpec(p2.rho, p2.v_wind_ref, p2.h_ref, p2.cp)
-    ctrl = ControlSpec(p2.i_pto, p2.k_mppt, p2.p_rated_w, p2.β_min, p2.β_max, p2.β_rate_max, p2.kp_elev)
-    back = BackLineSpec(p2.EA_back_line, p2.c_back_line, p2.back_anchor_fwd_x, p2.backline_payout)
+    ctrl = ControlSpec(
+        p2.i_pto, p2.k_mppt, p2.p_rated_w, p2.β_min, p2.β_max, p2.β_rate_max, p2.kp_elev
+    )
+    back = BackLineSpec(
+        p2.EA_back_line, p2.c_back_line, p2.back_anchor_fwd_x, p2.backline_payout
+    )
     scaled = mass_scale(SystemParams(geo, mat, aero, ctrl, back), 1.5, KW)
     # LENGTH FIX (2026-08-22): mass_scale also scales the tether length; L is
     # the FINAL machine length — restore it after rung scaling.
@@ -58,8 +71,11 @@ function params_at_length(L::Float64)
 end
 
 # Campaign mass-aware constant-tension lift (mirrors ode_gate_v13.jl).
-lift_for(sys, p) = KiteTurbineDynamics.sized_lifter_for(
-    sys, p; margin=1.5, v_ref=11.0, const_tension=true)
+function lift_for(sys, p)
+    return KiteTurbineDynamics.sized_lifter_for(
+        sys, p; margin=1.5, v_ref=11.0, const_tension=true
+    )
+end
 
 function build_from_genome(x::Vector{Float64}, p::SystemParams)
     xr = copy(x)
@@ -73,17 +89,26 @@ function build_from_genome(x::Vector{Float64}, p::SystemParams)
         xr[4] = Float64(round(Int, clamp(xr[4], 3, 16)))    # n_lines
         xr[6] = Float64(round(Int, clamp(xr[6], 1, 3)))     # rotor count
     end
-    dec = design_from_vector_v10(xr, PROFILE_ELLIPTICAL, p; power_W=PW,
-        cylinder_cone=true, rotor_count_mode=true, power_split=0.6,
-        cone_slope_deg=22.0, rotor_spacing_frac=0.8,
-        blocking_factor=BLOCKING_WIND_FACTOR_5KW)
-    sys, u0, pc = KiteTurbineDynamics.build_system_from_v10(dec, 1.0, K_MPPT_5KW_HONEST;
-        tether_diameter=p.tether_diameter, base_params=p)
+    dec = design_from_vector_v10(
+        xr,
+        PROFILE_ELLIPTICAL,
+        p;
+        power_W=PW,
+        cylinder_cone=true,
+        rotor_count_mode=true,
+        power_split=0.6,
+        cone_slope_deg=22.0,
+        rotor_spacing_frac=0.8,
+        blocking_factor=BLOCKING_WIND_FACTOR_5KW,
+    )
+    sys, u0, pc = KiteTurbineDynamics.build_system_from_v10(
+        dec, 1.0, K_MPPT_5KW_HONEST; tether_diameter=p.tether_diameter, base_params=p
+    )
     return sys, u0, pc, dec
 end
 
 function hub_omega(u, sys)
-    return u[6*sys.n_total + 2*sys.n_ring]
+    return u[6 * sys.n_total + 2 * sys.n_ring]
 end
 
 # ACCEPTANCE REFERENCE, REPOINTED 2026-10-07 (work-division §6 item 2).
@@ -96,39 +121,40 @@ end
 const X_WINNER = seed_genome(5.0)
 
 @testset "Settle drag alignment — acceptance" begin
-
     @testset "B. bit-identity with zero drag" begin
-        # Pre-change master value was 16.05 for the stale 5kW seed; re-measured
-        # on the corrected seed (daisy/18.8).  ω_zero_drag now lands near the
-        # settle cp-peak clamp; see A for the gap.
-        # FOLD RE-BASELINE (2026-10-07): the pin moves with the seed — the 5 kW
-        # rung folds to the S2 class (bd5114e) and the zero-drag settle saturates
-        # at the cp-peak clamp, ω = 10.672891015260438 (raw probe
-        # sv_settle_b_raw_probe.log; same value as the fold winner's park).
-        # Pre-fold pin 15.6 dates from fda2fae.  At bd5114e^ (a82cafd) this test
-        # ERRORS on the torsional realisability cliff (τ 542.43 N·m vs the
-        # 493.47 N·m ceiling at 220.21 N/line, sin Δα = 1.0992 —
-        # sv_settle_drag_a82cafd.log), so the six-reds "green on the un-folded
-        # tree" control does not apply to B.  NOTE: the failure line prints
-        # abs(ω - pin), not ω — read the raw probe, not the test output.
+        # RE-ANCHORED 2026-12-04 (seed re-size, DECISIONS 2026-12-04): the pin
+        # moves with the seed.  The re-sized seed (8 lines, 3 rotors, r_hub 2.6,
+        # bank 11°) settles the zero-drag path with NO torsional cliff and lands
+        # at ω = 15.0788 rad/s (probe_seed_resize_v3.jl; the n = 6 member of the
+        # family CLIFFED this path — the same blocker that ruled out the a82cafd
+        # machine in 2026-10 — which is why the seed search included this
+        # condition and why the seed carries 8 lines).
+        # Pre-fold pin 15.6 dates from fda2fae.  Fold pin 10.6729 (2026-10-07)
+        # was measured on the pre-A1 S2-fold seed.
         p = params_at_length(18.8)
         sys, u0, pc, dec = build_from_genome(SEED5, p)
         lift = lift_for(sys, pc)
-        u = settle_to_operational_state(sys, copy(u0), pc, 60.0;
+        u = settle_to_operational_state(
+            sys,
+            copy(u0),
+            pc,
+            60.0;
             lift_device=lift,
             wind_fn=(r, t) -> [p.v_wind_ref, 0.0, 0.0],
-            n_op=20_000, drag_fn=(_...) -> 0.0)
+            n_op=20_000,
+            drag_fn=(_...) -> 0.0,
+        )
         ω_zero_drag = hub_omega(u, sys)
-        @test abs(ω_zero_drag - 10.6729) < 0.5   # re-measured on the S2 fold seed (bd5114e)
+        @test abs(ω_zero_drag - 15.0788) < 0.5   # re-measured on the re-sized seed (2026-12-04)
     end
 
     @testset "E. drag model sanity" begin
         p = params_at_length(18.8)
         sys, u0, pc, dec = build_from_genome(SEED5, p)
         lift = lift_for(sys, pc)
-        u_start = settle_to_equilibrium(sys, u0, pc;
-            lift_device=lift,
-            wind_fn=(r, t) -> [p.v_wind_ref, 0.0, 0.0])
+        u_start = settle_to_equilibrium(
+            sys, u0, pc; lift_device=lift, wind_fn=(r, t) -> [p.v_wind_ref, 0.0, 0.0]
+        )
         fn = KiteTurbineDynamics.settle_parasitic_drag_power
         @test fn(sys, p, 0.0, u_start) == 0.0
         vals = [fn(sys, p, w, u_start) for w in [2.0, 5.0, 10.0, 20.0]]
@@ -142,13 +168,22 @@ const X_WINNER = seed_genome(5.0)
         sys, u0, pc, dec = build_from_genome(x, p)
         lift = lift_for(sys, pc)
         wind_fn(r, t) = [p.v_wind_ref, 0.0, 0.0]
-        u = settle_to_operational_state(sys, copy(u0), pc, 60.0;
-            lift_device=lift, wind_fn=wind_fn, n_op=30_000)
+        u = settle_to_operational_state(
+            sys, copy(u0), pc, 60.0; lift_device=lift, wind_fn=wind_fn, n_op=30_000
+        )
         ω_settle = hub_omega(u, sys)
         sys.k_mppt_ref[] = K_MPPT_5KW_HONEST
         dt = stable_dt(sys, pc)
-        run_canonical_sim!(u, sys, pc, wind_fn, window_steps(sys, pc, 20.0), dt;
-            lift_device=lift, lin_damp=0.05)
+        run_canonical_sim!(
+            u,
+            sys,
+            pc,
+            wind_fn,
+            window_steps(sys, pc, 20.0),
+            dt;
+            lift_device=lift,
+            lin_damp=0.05,
+        )
         ω_final = hub_omega(u, sys)
         gap = abs(ω_settle - ω_final) / ω_settle
         @test ω_final > 0.5
@@ -169,13 +204,16 @@ const X_WINNER = seed_genome(5.0)
         p = params_at_length(18.8)
         sys, u0, pc, dec = build_from_genome(SEED5, p)
         lift = lift_for(sys, pc)
-        u_start = settle_to_equilibrium(sys, u0, pc;
-            lift_device=lift,
-            wind_fn=(r, t) -> [p.v_wind_ref, 0.0, 0.0])
+        u_start = settle_to_equilibrium(
+            sys, u0, pc; lift_device=lift, wind_fn=(r, t) -> [p.v_wind_ref, 0.0, 0.0]
+        )
         Ppar = Float64[]
         for d_tether in [0.002, 0.003, 0.004, 0.005]
             pd = KiteTurbineDynamics.override_params(p; tether_diameter=d_tether)
-            push!(Ppar, KiteTurbineDynamics.settle_parasitic_drag_power(sys, pd, 16.0, u_start))
+            push!(
+                Ppar,
+                KiteTurbineDynamics.settle_parasitic_drag_power(sys, pd, 16.0, u_start),
+            )
         end
         @test issorted(Ppar)                 # drag ↑ with diameter (sign guard)
         @test Ppar[end] > Ppar[1] + 100.0    # and it is material (~300 W), not epsilon
@@ -187,12 +225,21 @@ const X_WINNER = seed_genome(5.0)
         sys, u0, pc, dec = build_from_genome(x, p)
         lift = lift_for(sys, pc)
         wind_fn(r, t) = [p.v_wind_ref, 0.0, 0.0]
-        u = settle_to_operational_state(sys, copy(u0), pc, 60.0;
-            lift_device=lift, wind_fn=wind_fn, n_op=30_000)
+        u = settle_to_operational_state(
+            sys, copy(u0), pc, 60.0; lift_device=lift, wind_fn=wind_fn, n_op=30_000
+        )
         sys.k_mppt_ref[] = K_MPPT_5KW_HONEST
         dt = stable_dt(sys, pc)
-        run_canonical_sim!(u, sys, pc, wind_fn, window_steps(sys, pc, 20.0), dt;
-            lift_device=lift, lin_damp=0.05)
+        run_canonical_sim!(
+            u,
+            sys,
+            pc,
+            wind_fn,
+            window_steps(sys, pc, 20.0),
+            dt;
+            lift_device=lift,
+            lin_damp=0.05,
+        )
         ωf = hub_omega(u, sys)
         Pf = sys.k_mppt_ref[] * ωf^3 / 1000.0
         @test Pf >= 5.0   # campaign floor (was 2.5 on the stale machine)

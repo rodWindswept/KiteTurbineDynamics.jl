@@ -10,6 +10,46 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-04] The 5 kW seed re-sizes for the A1 canonical plane (Rod ruling)
+
+**Context.** Under the A1 retirement of the synthetic tilt the S2-fold seed
+(`S2_FOLD_SEED`, room-approved 2026-10-05) floor-rejected: its structural
+margin read FoS 1.900, carried by the retired synthetic plane rotation.
+
+**Decided.** The seed re-sizes to the 2026-09-14 candidate family:
+`[2.6, 0.5751…, 2.0, 8.0, 0.0, 3.0, 11.0, 11.0, 0.8, 0.8]` — 8 lines,
+3 rotors, r_hub 2.6 m, bank 11° (the DECIDED bank). The family's 2026-09-14
+blocker (the operational settle's bridle tension collapsing to 0.000 N) was
+the failure class the A1 tilt retirement and the Bug B kite-pos snap fixed.
+The candidate search (`scratch/stage3_nslack_diag/probe_seed_resize_v{2,3}.jl`)
+gated on three conditions — evaluator health, the zero-drag settle (no
+torsional cliff; the same blocker that ruled out the a82cafd machine in
+2026-10), and the gate clearance bar (>= 1.5 m): the n = 6 member cliffs the
+zero-drag settle; widening r_hub to 3.0/3.2 fixes the cliff but lands power at
+or below the 5.0 kW floor (low-k honest path P_end 4.99 -> reject) and drops
+tip clearance to 0.59 m; n = 8 keeps the documented radius and bank while
+widening the transmission — the cliff message's own suggested fix. The
+selected member measured through the fixed evaluator under A1 (cold start,
+k = 2.24, honest window): status :ok, P_mean 5.688 kW, FoS_min 6.185,
+fitness 49.424 kg, no twist crossing; the zero-drag settle lands at
+ω = 15.0788 rad/s with no cliff; pre-flight tip clearance 2.23 m.
+
+**Acceptance re-points.** P1 pins the re-sized seed's healthy baseline
+(status :ok, 5.3 < P_mean < 6.1, FoS_min > 5.0). The shipped seed is 3-rotor,
+whose sizer legitimately reads the `EXPANSION_PHYSICS` toggles, so the Fix 5
+bit-indifference guard (P2a) probes the ODE kernel on `X_P2A`, the 1-rotor
+pre-A1 seed held as a test-local constant; P2b keeps the 3-rotor sizer
+coverage. The seed-keyed recorded pins move with the seed: the zero-drag ω
+pin (15.0788), the drag-torque bracket ([85, 160] N.m), the rope-break
+ω_gnd band (unchanged; the new machine reads 14.81 inside it), and the
+settle-validity hub bar, now the relative form (12 % of the lift requirement)
+it always approximated — the new machine's converged hub floor is -55.32 N
+against 537.6 N of lift requirement, the same 10 % class the old machine's
+45 N / 431 N sat at.
+
+**Status.** Active. Lands on `stage3-lifter-scale` with the seed re-size
+commit, before the Stage 3 v3 campaign re-run.
+
 ## [2026-12-04] The synthetic ring tilt retires from physics (Option A1, one shaft-normal plane)
 
 **Context.** Each ring has 4 DOF (3D centre + spin angle α); there is no 2-axis
@@ -51,10 +91,10 @@ floor**. The seed's structural margin was carried by a dashboard proxy, never
 a load model. The campaign winner stays healthy under A1 (the evaluator/gate/
 settle-drag acceptance trio passes; WP0 anchor ΔP = 0.010 kW), because the
 bankderate2 hunt optimised within the tilted era and landed a genome that is
-robust in the canonical frame too. P1 is re-pointed to the A1 era
-(deterministic reject, recorded bounds); re-sizing the seed is a campaign
-decision. The Stage 3 v3 re-run evaluates everything under the canonical
-plane, so all v3 rows are directly comparable.
+robust in the canonical frame too. Rod ruled the seed re-size (2026-12-04,
+separate entry above): the seed is the 2026-09-14 candidate, measured :ok,
+P_mean 6.502 kW, FoS_min 6.063. The Stage 3 v3 re-run evaluates everything
+under the canonical plane, so all v3 rows are directly comparable.
 
 **What this rules out.** Ring planes stay perpendicular to `shaft_dir`, so
 independent local tilt of the top rotor disc relative to the lower tether
