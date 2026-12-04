@@ -69,10 +69,13 @@ end
 """
     _tilted_ring_basis(u, sys, hub_gid, hub_ri) → (perp1, perp2)
 
-Compute the tilted ring-plane basis for dashboard visualization.
-Reads the pre-computed tilted normal from `sys.ring_tilt_axis[hub_ri]`
-(stored by `multibody_ode!` at each step).  Returns the two basis
-vectors spanning the tilted ring plane.
+Canonical ring-plane basis (Option A1, 2026-12-04).  The synthetic
+bearing-offset tilt (0.1 rad/m gain) is retired from physics: ring
+planes stay normal to the shaft direction read from the live hub position,
+and `sys.ring_tilt_axis[hub_ri]` reports that same shaft direction.
+See `docs/plans/2026-12-04-retire-synthetic-tilt-a1.md` and
+DECISIONS.md [2026-12-04].  The function name is preserved so the many
+reader call sites (dashboard, settle, structural safety) stay intact.
 """
 function _tilted_ring_basis(
     u::AbstractVector, sys::KiteTurbineSystem, hub_gid::Int, hub_ri::Int
@@ -80,25 +83,5 @@ function _tilted_ring_basis(
     hub_p = u[(3 * (hub_gid - 1) + 1):(3 * hub_gid)]
     hmag = norm(hub_p)
     shaft_dir = hmag > 0.1 ? hub_p ./ hmag : [cos(0.5236), 0.0, sin(0.5236)]
-
-    bearing_gid = sys.bearing_id
-    bearing_pos = u[(3 * (bearing_gid - 1) + 1):(3 * bearing_gid)]
-    # The tilt reads only the bearing's PERPENDICULAR drift from the shaft axis,
-    # so the design point is the hub centre — any axial offset cancels exactly in
-    # the projection below (bearing_offset is radius-derived, never a constant).
-    bearing_design = hub_p
-    bearing_error = bearing_pos .- bearing_design
-    tilt_perp = bearing_error .- dot(bearing_error, shaft_dir) .* shaft_dir
-    tilt_mag = norm(tilt_perp)
-
-    TILT_SCALE = 0.1
-    tilt_angle = min(tilt_mag * TILT_SCALE, π/6)
-    tilt_dir_v = tilt_mag > 1e-9 ? tilt_perp ./ tilt_mag : [0.0, 0.0, 0.0]
-
-    tilted_normal = normalize(
-        cos(tilt_angle) .* shaft_dir .+ sin(tilt_angle) .* tilt_dir_v .+
-        [1e-12, 1e-12, 1e-12],
-    )
-
-    return shaft_perp_basis(tilted_normal)
+    return shaft_perp_basis(shaft_dir)
 end

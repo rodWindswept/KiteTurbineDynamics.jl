@@ -26,8 +26,14 @@
         # shared externally; provenance archived in commit 4170782.
         # If this row changes, the externally quoted number loses its
         # provenance trail.
-        f = joinpath(root, "scripts", "results", "control_maps", "legacy",
-                     "kickstart_sweep_triangle_legacy.csv")
+        f = joinpath(
+            root,
+            "scripts",
+            "results",
+            "control_maps",
+            "legacy",
+            "kickstart_sweep_triangle_legacy.csv",
+        )
         @test isfile(f)
         anchor = filter(r -> startswith(r, "0.85,2.0,"), readlines(f))
         @test length(anchor) == 1
@@ -39,8 +45,7 @@
         # Claimed externally: 12-line dodecagon, r_hub 2.889 m, r_bottom 2.0 m,
         # decoded from best_vector.csv in v4 field order (fields 5, 6, 8).
         # Guards the artifact the builder reads post-7d43455.
-        f = joinpath(root, "scripts", "results", "v10_campaign_50kw",
-                     "best_vector.csv")
+        f = joinpath(root, "scripts", "results", "v10_campaign_50kw", "best_vector.csv")
         @test isfile(f)
         x = parse.(Float64, split(readline(f), ","))
         @test length(x) >= 14
@@ -57,8 +62,13 @@
         # The −71% mass headline (74.17 kg, n_lines=12) — artifact was
         # overwritten at HEAD by a v6.3 smoke test, recovered from 3fcc795
         # (see scripts/results/v6_2_campaign_50kw/RECOVERY_NOTE.md).
-        f = joinpath(root, "scripts", "results", "v6_2_campaign_50kw",
-                     "best_design_v62_true_optimum_recovered_from_3fcc795.json")
+        f = joinpath(
+            root,
+            "scripts",
+            "results",
+            "v6_2_campaign_50kw",
+            "best_design_v62_true_optimum_recovered_from_3fcc795.json",
+        )
         @test isfile(f)
         txt = read(f, String)
         @test occursin("\"n_lines\"", txt)
@@ -82,16 +92,18 @@
 
     # ── One word, one sense: every frame-visible FoS (2026-10-21) ──────────────
     # The report's structural floor is FoS 2.5 (bankderate2).  The tether panel
-    # printed TETHER_SWL / T_max under the word FoS, which rendered 1.1 — a
+    # printed the SWL / T_max under the word FoS, which rendered 1.1 — a
     # number a reader compares with 2.5 and reads as failure.  That ratio is not
-    # a factor of safety: TETHER_SWL is already derated (splice 0.90 x
-    # creep/fatigue/UV 0.50, expansion_rotor.jl), so it is an SWL margin.  The
+    # a factor of safety: the SWL is the FoS-2 allowable on the braided SK78
+    # UTS (Stage 3 convention, 2026-12-03), so it is an SWL margin.  The
     # ring sites keep the word because their header prints FoS_design = 3 and
     # the quantity is 1 / utilisation against Euler P_crit, which is the sense
     # the floor belongs to.  Prose cannot fail; this test can.
     @testset "dashboard labels: the tether ratio is an SWL margin" begin
-        src = Dict(f => read(joinpath(root, "src", f), String) for f in
-                   ("visualization.jl", "dashboard_panels.jl", "dashboard_v2.jl"))
+        src = Dict(
+            f => read(joinpath(root, "src", f), String) for
+            f in ("visualization.jl", "dashboard_panels.jl", "dashboard_v2.jl")
+        )
 
         # The three interfaces all name the quantity by its own name.
         @test occursin("SWL margin", src["visualization.jl"])

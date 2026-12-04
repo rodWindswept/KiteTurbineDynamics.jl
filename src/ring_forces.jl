@@ -230,7 +230,7 @@ function compute_ring_forces!(
                 p.rho *
                 v_hub_mag^3 *
                 main_rotor_swept_area(sys) *
-                cp_at_tsr(lambda_t) *
+                BEM.cp_ode(p.n_lines, lambda_t) *
                 cos(elev_angle)^2.65 *        # cos²·⁶⁵ — power elevation factor (AeroDyn sweep)
                 cosd(sys.rotor.bank_angle_deg)^2.65  # power bank factor, measured 2026-10-01
             tau_aero = P_aero / max(omega_rotor, 0.5)
@@ -289,24 +289,12 @@ function compute_ring_forces!(
                 # rotor keeps wind_factor = 1.0.
                 v_wind_mag_ring = norm(v_wind_ring) * er.wind_factor
 
-                # Tether tension estimate from main rotor thrust
-                T_est =
-                    0.5 *
-                    p.rho *
-                    v_hub_mag^2 *
-                    main_rotor_swept_area(sys) *
-                    ct_at_tsr(lambda_t) *
-                    cos(elev_angle)^2.0
-
-                F_radial, F_axial, tau_net, r_eff, _ = expansion_rotor_forces(
-                    er,
-                    p.rho,
-                    v_wind_mag_ring,
-                    omega[ring_ri],
-                    rad2deg(elev_angle),
-                    r_nom,
-                    T_est,
-                    p.n_lines,
+                # Disc model for the stacked rotors (AGENTS.md law, §4.0.1):
+                # power with the cos(bank)^2.65 derate, thrust without one.
+                # The banked alpha/induction model brakes at high solidity
+                # and stays available to the sizer's load build only.
+                F_axial, tau_net = disc_rotor_forces(
+                    er, p, p.rho, v_wind_mag_ring, omega[ring_ri], r_nom
                 )
 
                 # Axial thrust along tether direction
@@ -569,7 +557,7 @@ function compute_ring_forces!(
     # offset (the bridle-cone apex) and the cyan cut length.  Both must match
     # initialization.jl — the offset via `bridle_bearing_offset(r_top)`, never a
     # hardcoded number (2026-09-14, Rod).
-    back_ax = p.tether_length * cos(p.elevation_angle) + p.back_anchor_fwd_x
+    back_ax = p.tether_length * cos(p.elevation_angle) + scaled_back_anchor_fwd_x(p)
     r_top = if isempty(sys.expansion_rotors)
         (sys.nodes[hub_gid]::RingNode).radius
     else
@@ -598,7 +586,16 @@ function compute_ring_forces!(
     # Tension-only and bi-linear (2026-09-16, Rod): soft over the bungee's 80 cm
     # of travel, then hard once the Dyneema is taut.  One authority,
     # `back_line_tension`, so the force model and the design preload cannot drift.
-    T_back = back_line_tension(b_dist, back_L0_design, p.backline_payout, p.EA_back_line)
+    # Lifter-scale (2026-12-03): the design tension and the Dyneema stiffness
+    # scale with the sized lifter's tension (ratio 1 at the 5 kW anchor).
+    s_scale = lifter_scale_factor(lift_device, p)
+    T_back = back_line_tension(
+        b_dist,
+        back_L0_design,
+        p.backline_payout,
+        p.EA_back_line * s_scale,
+        back_line_T_design(lift_device, p),
+    )
     if T_back > 0.0
         # Near-vertical, so the force is dominated by its vertical component.
         # Fx < 0 (pulls toward the anchor), Fz < 0 (pulls down).
@@ -650,10 +647,11 @@ Compute 3×n_lines matrix of vertex positions for a ring, given the ODE state
 Each vertex j is at: centre + R * (cos(α + 2πj/n) * perp1 + sin(α + 2πj/n) * perp2)
 
 Uses `shaft_perp_basis` with the shaft direction for the ring-plane basis.
-NOTE: `_tilted_ring_basis` (geometry.jl) introduces a visual amplification
-(TILT_SCALE=0.1) designed for dashboard rendering — it is NOT suitable for
-physics computations.  For vertex-level spoke forces, use the non-amplified
-basis derived from the design shaft direction.
+NOTE (Option A1, 2026-12-04): `_tilted_ring_basis` (geometry.jl) once carried a
+synthetic bearing-offset tilt (0.1 rad/m gain) for dashboard
+rendering; that proxy is retired and the two bases now agree.  For
+vertex-level spoke forces, use the basis derived from the design shaft
+direction, as here.
 """
 function ring_vertex_positions(
     u::AbstractVector,
@@ -667,8 +665,7 @@ function ring_vertex_positions(
     ring_idx = node.ring_idx
     α = alpha[ring_idx]
 
-    # Use non-amplified basis from design shaft direction (not _tilted_ring_basis
-    # which has TILT_SCALE=0.1 visual amplification).
+    # Design shaft direction basis (the canonical ring plane under A1).
     shaft_dir = [cos(p.elevation_angle), 0.0, sin(p.elevation_angle)]
     perp1, perp2 = shaft_perp_basis(shaft_dir)
 

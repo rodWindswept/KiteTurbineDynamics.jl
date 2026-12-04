@@ -10,6 +10,263 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-04] The 5 kW seed re-sizes for the A1 canonical plane (Rod ruling)
+
+**Context.** Under the A1 retirement of the synthetic tilt the S2-fold seed
+(`S2_FOLD_SEED`, room-approved 2026-10-05) floor-rejected: its structural
+margin read FoS 1.900, carried by the retired synthetic plane rotation.
+
+**Decided.** The seed re-sizes to the 2026-09-14 candidate family:
+`[2.6, 0.5751…, 2.0, 8.0, 0.0, 3.0, 11.0, 11.0, 0.8, 0.8]` — 8 lines,
+3 rotors, r_hub 2.6 m, bank 11° (the DECIDED bank). The family's 2026-09-14
+blocker (the operational settle's bridle tension collapsing to 0.000 N) was
+the failure class the A1 tilt retirement and the Bug B kite-pos snap fixed.
+The candidate search (`scratch/stage3_nslack_diag/probe_seed_resize_v{2,3}.jl`)
+gated on three conditions — evaluator health, the zero-drag settle (no
+torsional cliff; the same blocker that ruled out the a82cafd machine in
+2026-10), and the gate clearance bar (>= 1.5 m): the n = 6 member cliffs the
+zero-drag settle; widening r_hub to 3.0/3.2 fixes the cliff but lands power at
+or below the 5.0 kW floor (low-k honest path P_end 4.99 -> reject) and drops
+tip clearance to 0.59 m; n = 8 keeps the documented radius and bank while
+widening the transmission — the cliff message's own suggested fix. The
+selected member measured through the fixed evaluator under A1 (cold start,
+k = 2.24, honest window): status :ok, P_mean 5.688 kW, FoS_min 6.185,
+fitness 49.424 kg, no twist crossing; the zero-drag settle lands at
+ω = 15.0788 rad/s with no cliff; pre-flight tip clearance 2.23 m.
+
+**Acceptance re-points.** P1 pins the re-sized seed's healthy baseline
+(status :ok, 5.3 < P_mean < 6.1, FoS_min > 5.0). The shipped seed is 3-rotor,
+whose sizer legitimately reads the `EXPANSION_PHYSICS` toggles, so the Fix 5
+bit-indifference guard (P2a) probes the ODE kernel on `X_P2A`, the 1-rotor
+pre-A1 seed held as a test-local constant; P2b keeps the 3-rotor sizer
+coverage. The seed-keyed recorded pins move with the seed: the zero-drag ω
+pin (15.0788), the drag-torque bracket ([85, 160] N.m), the rope-break
+ω_gnd band (unchanged; the new machine reads 14.81 inside it), and the
+settle-validity hub bar, now the relative form (12 % of the lift requirement)
+it always approximated — the new machine's converged hub floor is -55.32 N
+against 537.6 N of lift requirement, the same 10 % class the old machine's
+45 N / 431 N sat at.
+
+**Status.** Active. Lands on `stage3-lifter-scale` with the seed re-size
+commit, before the Stage 3 v3 campaign re-run.
+
+## [2026-12-04] The synthetic ring tilt retires from physics (Option A1, one shaft-normal plane)
+
+**Context.** Each ring has 4 DOF (3D centre + spin angle α); there is no 2-axis
+pitch DOF. In May 2026 a synthetic `TILT_SCALE = 0.1 rad/m` proxy was added so
+the rotor disc visibly pitches in the dashboard during furl. The 2026-09-22
+One-Plane Ruling (one attachment plane per ring) re-closed the synthetic loop
+`tilt → bridle geometry → bridle force → bearing offset → tilt` with
+closed-loop gain `G = 0.1·h = 0.1664·R_hub`. At 5 kW (`R_hub = 4.58 m`)
+`G = 0.76 < 1` was marginally stable; every rotor above `R_hub = 6.01 m` has
+`G > 1` (1.20–4.65 across Stage 3), so the tilt diverges exponentially inside
+`settle_to_operational_state`, unloads one side of the bridle cone, and
+collapses the lift chain before the ODE window starts. Read-only diagnosis
+(2026-12-03) plus WP0 pre-flight (2026-12-04) confirm `n_slack = 0` and
+T_max ≈ steady median tension on 1.5 kN, 34.3 kN and 200 kN rows with the tilt
+disabled via the existing runtime toggle.
+
+**Decided — Option A1.** The synthetic tilt retires from the force/geometry
+path. Every ring attachment and every rotational-velocity direction routes
+through the canonical shaft-normal basis (`shaft_perp_basis(shaft_dir)`,
+`shaft_dir = hub_pos/|hub_pos|`); `RING_ATTACHMENT.tilt_enabled`/`tilt_scope`
+leave physics, and `sys.ring_tilt_axis` reports the true shaft direction. The
+dashboard readers follow the same plane. Full proposal:
+`docs/plans/2026-12-04-retire-synthetic-tilt-a1.md`.
+
+**What this preserves.** The pitch-depower coupling never used `TILT_SCALE`:
+`compute_ring_forces!` reads `elev_angle` from the live 3D hub position and
+applies `cos(elev)^2.0` to thrust and `cos(elev)^2.65` to power. Under A1 the
+backline payout still lifts the sky anchor/bearing/hub to a steeper elevation,
+`shaft_dir` tilts from the real force balance, and the rotor spills power —
+whole-column elevation pitch works cleanly with zero synthetic terms.
+
+**Measured at the 5 kW anchor — the tilt was load-bearing at the seed.** The
+loop was stable at 5 kW (`G = 0.76 < 1`), but the synthetic plane rotation was
+not neutral. `test_physics_path_ode.jl` P1 on the S2-fold seed: under the
+tilted physics (`b515c3ac`) the seed read `status :ok`, P_mean 5.206 kW,
+FoS_min 14.030; under the A1 canonical plane the same seed reads
+`status :reject`, P_mean 5.919 kW, **FoS_min 1.900 — below the 2.5 hard
+floor**. The seed's structural margin was carried by a dashboard proxy, never
+a load model. The campaign winner stays healthy under A1 (the evaluator/gate/
+settle-drag acceptance trio passes; WP0 anchor ΔP = 0.010 kW), because the
+bankderate2 hunt optimised within the tilted era and landed a genome that is
+robust in the canonical frame too. Rod ruled the seed re-size (2026-12-04,
+separate entry above): the seed is the 2026-09-14 candidate, measured :ok,
+P_mean 6.502 kW, FoS_min 6.063. The Stage 3 v3 re-run evaluates everything
+under the canonical plane, so all v3 rows are directly comparable.
+
+**What this rules out.** Ring planes stay perpendicular to `shaft_dir`, so
+independent local tilt of the top rotor disc relative to the lower tether
+chord is not expressible by a 4-DOF ring. If that mode is needed later, the
+clean routes are 2 rotational pitch DOF per ring with real moments and pitch
+inertia (`docs/plans/2026-05-12-disc-tilt-redesign.md` Option A) or per-ring
+vertex mass nodes (2026-09-13 lift-chain handover Phase 1a). Re-introducing a
+synthetic `TILT_SCALE` proxy into the force path is ruled out.
+
+**Status.** Active. Lands with the Stage 3 Bug A fix on `stage3-lifter-scale`,
+after the Bug B kite_pos snap.
+
+## [2026-12-03] Acceptance re-points after the Stage 3 landings
+
+**The lifter-scale anchor constant re-pointed.** The first anchor for the
+Stage 3 scaling laws, `T_LIFT_REF_5KW_N = 416.727974 N`, came from an
+unrelated settle receipt. The acceptance machine is the S2-fold seed, whose
+sized lifter tension reads `1.5 * 26.553470 kg * 9.81 / sind(70°) =
+415.810767483185 N`. The constant now carries the seed's value and
+provenance. The acceptance run measured the seed at P_mean 4.997690 kW with
+either anchor's ratio within 0.22 per cent, which proves the laws are
+ratio-1 on this machine.
+
+**B6c re-pointed (pre-existing drift).** The evaluator acceptance check
+"winner still delivers >= 5.0 kW" was red at the Stage 3 branch base
+(`f4a6f257`) before any Stage 3 change landed. The seed's P_mean reads
+4.997690 kW under the post-betz-floor physics era (T4-16, 2026-11-27),
+measured bit-identically at the base and at the branch tip. The >= 5.0
+criterion belongs to the pre-betz-floor era. B6c now asserts the era floor,
+`P_mean >= 4.9950 kW`, with the base measurement as provenance. Whether the
+5 kW hunt itself needs a re-run under the new physics era is a separate
+campaign decision, not part of this refactor.
+
+**P2 re-pointed (Fix 5 consequence).** The acceptance guard "LEGACY physics
+must change the ODE result" held while the banked alpha/induction model was
+on the live ODE path. Fix 5 moved it off by ruling, so the ODE window is now
+deliberately indifferent to the `EXPANSION_PHYSICS` toggles. P2 now asserts
+that indifference (bit-agreement across the toggles) and that the toggles
+still reach the sizer's load build (a 3-rotor genome sizes differently under
+the two settings).
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
+## [2026-12-03] The stacked rotors fly the disc model with the 2.65 bank derate (Stage 3 Fix 5)
+
+**Context.** The ODE modelled every stacked (expansion) rotor through the
+banked alpha/induction model (`expansion_rotor_forces`), which brakes at high
+solidity; the settle scan already used a disc Cp for the same rotors but with
+a linear `cosd(bank)` projection. The Stage 3 Suite D diagnostic (coaxial
+stack, Falcon class) broke or read TETHER_LOW_FOS on all three rows.
+
+**Decided.** One disc authority, `disc_rotor_forces(er, p, rho, v, omega,
+r_nom)`, serves the ODE expansion loop and the settle scan:
+`F_axial = 0.5·rho·v²·A·ct(λ)` on the RAW annulus with no bank derate
+(thrust has no measured bank derate), and
+`tau = 0.5·rho·v³·A·cp_ode(n_lines, λ)·cosd(bank)^2.65 / omega` — the 2.65
+exponent alone carries the bank derate, exactly as the main rotor applies
+it. The representative radius is the un-banked mean.
+
+This resolves the §4.0.1 open question (the expansion rotors' linear
+`cosd(bank)`): a banked rotor is a banked rotor, so the stacked rotors now
+carry 2.65 like the main rotor. `expansion_annulus_area` keeps its projected
+form on the Betz ceiling path only.
+
+**Recorded gap.** The closed-form sizer's load build (`size_beams_closed_form`
+and the objective paths) still reads `expansion_rotor_forces` for the stacked
+rotors' radial and axial ring loads, so its beam envelope stays conservative
+relative to the disc-model ODE. The equilibrium solve it drives is unchanged.
+The Stage 3 re-run will show whether the gap is benign; if not, the sizer
+switches to the same authority in a follow-up.
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
+## [2026-12-03] The lift chain scales with the design lift tension (Stage 3 Fix 3)
+
+**Context.** Four lift-chain quantities were fixed at 5 kW values: the
+back-line design tension (320 N), the bridle and cyan-splice stiffness
+(500 kN), the lift-line stiffness (200 kN) and the back-anchor downwind
+offset (11.0 m). At lifter scale (4-200 kN) the back line cannot balance the
+lift, the machine drifts, the TRPT lines over-strain and the ODE reports
+ROPE_BROKEN. Plan:
+`docs/plans/2026-12-03-lifter-scale-line-stiffness.md`.
+
+**Decided.** One scale authority: the sized lifter's design tension at the
+design wind, `T_ref`. The anchor is the 5 kW acceptance machine, the S2-fold
+seed (closed-form airborne mass 26.553470 kg):
+`T_LIFT_REF_5KW_N = 1.5 * 26.553470 * 9.81 / sind(70°) =
+415.810767483185 N`. Four laws, each ratio 1 at the 5 kW machine:
+
+1. Back-line design tension: `back_line_T_design = 320 N * T_ref / anchor`.
+   `back_line_tension` gains a fifth argument defaulting to 320 N, so
+   existing 4-argument calls keep their behaviour; the ODE passes the scaled
+   value and the scaled Dyneema stiffness.
+2. Bridle and cyan stiffness: `bridle_EA = 500 kN * T_ref / anchor`, applied
+   at the design preload (`apply_design_bridle_preload!`), which also reads
+   the scaled EA for the bridle rest length.
+3. Lift-line stiffness: `sized_lifter_for` defaults `line_EA` to
+   `200 kN * T_ref / anchor`; an explicit `line_EA` still overrides.
+4. Back-anchor offset: `scaled_back_anchor_fwd_x(p)` scales the offset with
+   `tether_length * sin(elevation)`, anchored at the 5 kW campaign build
+   (18.8 m, 30°, 11.0 m), so the back-line angle geometry is preserved at any
+   tether length. The helper replaces the raw field at every geometry site.
+
+**Ruling.** The 2026-09-22 "forward offset does NOT scale" field ruling stays
+for `geom_scale` (power scaling). It is retired for lifter scale: founder
+ruling 2026-12-03. The 6.901 m failure that ruling recorded happened when
+the anchor moved but the design tension stayed pinned at 320 N; law 1 moves
+both together.
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
+## [2026-12-03] The closed-form sizer reads the elevation and lifter angles from params
+
+**Context.** `size_beams_closed_form` hardcoded `elev_rad = π / 6` and a
+`sind(70.0)` lifter floor while the ODE reads `p.elevation_angle` and
+`p.lifter_elevation`. The Stage 3 campaign script sets both fields per row
+(elevation 40–75°, lifter angle 40–75°), so the sizer ignored the row's
+elevation and sized every lifter-scale design as a 30° machine with a 70°
+lifter.
+
+**Decided.** The sizer reads `p_base.elevation_angle` and
+`p_base.lifter_elevation` (both in radians), the same authority the ODE and
+`sized_lifter_for` use. Default params keep 30° and 70°, so the 5 kW anchor
+is unchanged.
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
+## [2026-12-03] Tether safe working load scales with the line diameter (Stage 3 convention)
+
+**Context.** The simulator held a fixed `TETHER_SWL = 3500 N` constant (3 mm
+Dyneema) in `src/structural_safety.jl`. The Stage 3 lifter-scale campaign
+(awes-tension-performance, v1 at `eb2dbd5c`) found every lifter-scale row at
+4 kN and above failing with ROPE_BROKEN; the fixed strength is one of the five
+friction points behind it. The campaign script already sizes tethers by
+diameter (1.4 GPa braided HMPE SK78 UTS, FoS 3.5 for sizing) and reports a
+physical FoS against the diameter-scaled breaking load, but the engine's own
+FoS kept reading a fixed 3500 N.
+
+**Decided.** The fixed constant retires. `src/structural_safety.jl` carries two
+functions instead: `tether_breaking_load(d) = 1.4e9 * (pi/4) * d^2` and
+`tether_swl(d) = 7.0e8 * (pi/4) * d^2` — the breaking load and the FoS-2 design
+allowable on the braided SK78 UTS (Bosman 2013/2014; Joshi 2024). The SWL reads
+`p.tether_diameter` (default 3 mm) at the frame capture (`sim_frame.jl`), the
+evaluator gate (`objective_v10.jl` Gate 4) and the dashboard tension scales.
+At 3 mm the SWL is 4948 N where the retired constant read 3500 N — an
+undocumented FoS 2.83 on the same UTS.
+
+**Alternatives.** (a) Keep the fixed constant. Rejected: it cannot describe the
+4–200 kN tension ladder at all. (b) Anchor the formula so that 3 mm reproduces
+3500 N (FoS 2.83). Rejected: the Stage 3 convention and the session handoff
+rule FoS 2; the two differ by a plain factor, and the anchor case would hide
+it.
+
+**Industry cross-check.** The Marlow 12-strand SK78 average breaking-load table
+reads 9.758 kN at 3 mm and 52.56 kN at 7 mm; the 1.4 GPa area model reads
+9.896 kN (+1.4 %) and 53.88 kN (+2.5 %). The FoS-2 allowable follows the AWES
+literature convention (a safety factor of 2 on the breaking tension).
+
+**Impact on the 5 kW anchor.** The ODE never read the constant, so trajectories
+are unchanged. Gate 4 in the design evaluator relaxes: at 5 kW the per-line
+tension sits near 100–150 N, so Gate 4 holds FoS 20 and above, and no 5 kW
+design can flip. The reported `fos_tether` rises by the ratio 4948/3500 = 1.41
+at 3 mm. The fast suite and the evaluator/gate/settle-drag acceptance trio
+re-verify the anchor before this lands.
+
+**Status.** Active. Lands with the Stage 3 lifter-scale refactor on the
+`stage3-lifter-scale` branch.
+
 ## [2026-12-01] Terminology law — internal shortcut jargon retired (R62)
 
 **Context.** The term "left-flank" (and its mirror "right-flank") was model
@@ -51,8 +308,8 @@ anchor is negative past λ 9.61 too, so the product returns positive power:
 sizing path, which asks only for a positive radius. Both fire on the ODE,
 whose λ band runs to 12.
 
-**Decided (proposed 2026-11-17; awaiting the aero counter-read and the
-builder).** A second named read, `BEM.cp_ode(n, λ)`, corrects the anchor's
+**Decided (proposed 2026-11-17, landed 2026-12-03; aero counter-read signed
+2026-11-17).** A second named read, `BEM.cp_ode(n, λ)`, corrects the anchor's
 positive branch only:
 
     cp_ode(n, λ) = cp_at_tsr(λ) · Rf(n, λ)   while cp_at_tsr(λ) > 0
@@ -79,10 +336,13 @@ Exposure on the signed 508: 11 designs are `n >= 6` (2.2 per cent) and 189
 are `n >= 4` (37.2 per cent). RF-22's 251 of 404 belongs to the bankderate
 campaign, not to bankderate2.
 
-**Status.** Proposed. The acceptance file is `test/test_call7_nsurface.jl`:
-1,746 checks, 1,745 pass on the reference definition, and the one red is the
-implementation gate. It is not wired into `runtests.jl`. No draft numeral, no
-register row and no campaign CSV moves until a re-run is ruled.
+**Status.** Active, landed 2026-12-03 on `stage3-lifter-scale` (founder call
+7 was already ruled Option A). `BEM.cp_ode` is implemented in `src/bem.jl`
+and the four disc-power sites read it (`ring_forces.jl`, `sim_frame.jl`
+twice, `initialization.jl`). `test/test_call7_nsurface.jl` is wired into
+`runtests.jl` beside `test_bem_unified.jl`; the A11 implementation gate is
+green, and the four bit-equality points reproduce the reference definition.
+Expansion rotors stay on `cp_at_tsr`; CT is unchanged.
 
 ## [2026-11-10] F11 lands: the ring-end drag reads the attachment orbital velocity
 

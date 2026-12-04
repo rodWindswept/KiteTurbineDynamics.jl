@@ -72,7 +72,9 @@ Wall thickness of a CFRP tube with outer diameter `Do` and wall ratio
 (`t ≤ Do/2`) so a tube thinner than 4 mm cannot take a wall that exceeds its
 own radius.  Single authority for the wall used in ring mass (2026-09-02, T1).
 """
-function tube_wall_thickness(Do::Float64, t_over_D::Float64; min_wall_m::Float64=MIN_TUBE_WALL_M)::Float64
+function tube_wall_thickness(
+    Do::Float64, t_over_D::Float64; min_wall_m::Float64=MIN_TUBE_WALL_M
+)::Float64
     return min(max(t_over_D * Do, min_wall_m), Do / 2.0)
 end
 
@@ -85,7 +87,13 @@ This is the single authority for ring beam mass (2026-09-02, T1): the builder
 and the airborne-mass sum both use it, so the ring weight is never averaged or
 computed twice.
 """
-function ring_beam_mass(Do::Float64, t_over_D::Float64, n_lines::Int, L::Float64; min_wall_m::Float64=MIN_TUBE_WALL_M)::Float64
+function ring_beam_mass(
+    Do::Float64,
+    t_over_D::Float64,
+    n_lines::Int,
+    L::Float64;
+    min_wall_m::Float64=MIN_TUBE_WALL_M,
+)::Float64
     t = tube_wall_thickness(Do, t_over_D; min_wall_m=min_wall_m)
     area = π / 4.0 * (Do^2 - (Do - 2.0 * t)^2)
     return n_lines * OPT_RHO_CFRP * area * L
@@ -119,7 +127,8 @@ function solve_ring_Do(
     # Grow hi until feasible (P_crit ≥ fos_req · N_comp).
     while strut_properties(
         CircularTube(hi, tube_wall_thickness(hi, t_over_D; min_wall_m=min_wall_m) / hi),
-        L, ends,
+        L,
+        ends,
     ).P_crit < fos_req * N_comp
         hi *= 2.0
     end
@@ -303,7 +312,7 @@ function size_beams_closed_form(
     n_rings_tot = length(radii)
     n_lines = design.n_lines
     n_active = dec.n_active
-    elev_rad = π / 6
+    elev_rad = p_base.elevation_angle
     elev_deg = rad2deg(elev_rad)
     n_seg = n_rings_tot - 1
     L_seg = diff(zs)
@@ -323,8 +332,16 @@ function size_beams_closed_form(
     k_mppt_eff = p_base.k_mppt * λ_eff^2
     p_scaled = override_params(p_base; k_mppt=k_mppt_eff)
     ω_solved, _ = solve_equilibrium_self_consistent(
-        design, expansion_params, p_scaled, n_lines, radii, zs;
-        P_per_rotor=P_per_rotor, v_wind=cfg.v_rated, elev_rad=elev_rad, bank_deg=bank_ref,
+        design,
+        expansion_params,
+        p_scaled,
+        n_lines,
+        radii,
+        zs;
+        P_per_rotor=P_per_rotor,
+        v_wind=cfg.v_rated,
+        elev_rad=elev_rad,
+        bank_deg=bank_ref,
     )
     ω_num = (ω_solved === nothing || !isfinite(ω_solved)) ? 0.0 : ω_solved
 
@@ -338,7 +355,9 @@ function size_beams_closed_form(
     end
     T_hub = if hub_rotor === nothing
         r_ref = BEM.rotor_radius_for_power(
-            P_per_rotor, v_ref_rotor, n_lines;
+            P_per_rotor,
+            v_ref_rotor,
+            n_lines;
             f=BEM.projection_factor(bank_ref, elev_rad),
         )
         peak_hub_thrust(r_ref, elev_rad; v=cfg.v_rated, CT=OPT_CT_RATED)
@@ -359,8 +378,8 @@ function size_beams_closed_form(
     for er in sort(expansion_params; by=r -> r.ring_idx, rev=true)
         gi = er.ring_idx
         (1 <= gi <= n_rings_tot) || continue
-        T_above = gi < n_rings_tot ?
-            sum(@view thrust_per_ring[(gi + 1):end]) / n_lines : 0.0
+        T_above =
+            gi < n_rings_tot ? sum(@view thrust_per_ring[(gi + 1):end]) / n_lines : 0.0
         F_radial, F_axial, _, _, _ = expansion_rotor_forces(
             er, p_base.rho, cfg.v_rated, ω_num, elev_deg, radii[gi], T_above, n_lines
         )
@@ -381,21 +400,23 @@ function size_beams_closed_form(
     T_line_per_ring = zeros(Float64, n_rings_tot)
     for _pass in 1:max(n_mass_passes, 1)
         # Constant-tension lifter floor for THIS pass's beam mass.  Mirrors
-        # sized_lifter_for(margin=1.5, elevation=70°) — the machine carries
-        # itself, so the lifter's own 5 kg is excluded (Rod 2026-08-21).
+        # sized_lifter_for(margin=1.5) at p.lifter_elevation — the machine
+        # carries itself, so the lifter's own 5 kg is excluded (Rod 2026-08-21).
         m_air = _closed_form_airborne_mass(Do_per_ring, dec, p_base, t_over_D, cfg)
-        T_lift_line = 1.5 * m_air * 9.81 / sind(70.0) / n_lines
+        T_lift_line = 1.5 * m_air * 9.81 / sin(p_base.lifter_elevation) / n_lines
 
         for i in 1:n_rings_tot
             r = radii[i]
             L_poly = 2.0 * r * sin(π / n_lines)
-            line_len_below = i > 1 ?
-                sqrt(L_seg[i - 1]^2 + (radii[i] - radii[i - 1])^2) : NaN
-            line_len_above = i < n_rings_tot ?
-                sqrt(L_seg[i]^2 + (radii[i + 1] - radii[i])^2) : NaN
-            T_below = TENSION_LOAD_MARGIN * (i > 1 ? T_seg_thrust[i - 1] : 0.0) + T_lift_line
-            T_above = TENSION_LOAD_MARGIN * (i < n_rings_tot ? T_seg_thrust[i] : 0.0) +
-                      T_lift_line
+            line_len_below =
+                i > 1 ? sqrt(L_seg[i - 1]^2 + (radii[i] - radii[i - 1])^2) : NaN
+            line_len_above =
+                i < n_rings_tot ? sqrt(L_seg[i]^2 + (radii[i + 1] - radii[i])^2) : NaN
+            T_below =
+                TENSION_LOAD_MARGIN * (i > 1 ? T_seg_thrust[i - 1] : 0.0) + T_lift_line
+            T_above =
+                TENSION_LOAD_MARGIN * (i < n_rings_tot ? T_seg_thrust[i] : 0.0) +
+                T_lift_line
 
             # Signed taper kink: tension pulls each ring toward its neighbours.
             F_kink = 0.0
@@ -425,8 +446,12 @@ function size_beams_closed_form(
             N_comp = max(F_kink + F_helix, 0.0) / den
             N_rated_per_ring[i] = N_comp
             Do_rated = solve_ring_Do(
-                N_comp, L_poly, t_over_D;
-                min_wall_m=cfg.min_wall_m, fos_req=cfg.fos_hard * sizing_fos_margin, ends=ends,
+                N_comp,
+                L_poly,
+                t_over_D;
+                min_wall_m=cfg.min_wall_m,
+                fos_req=cfg.fos_hard * sizing_fos_margin,
+                ends=ends,
             )
 
             # Hub ring: additionally size at (T_peak, ω = 0) — peak wind,
@@ -438,8 +463,12 @@ function size_beams_closed_form(
                 F_kink_pk = T_below_pk * (r - radii[i - 1]) / line_len_below
                 N_peak = max(F_kink_pk, 0.0) / den
                 Do_peak = solve_ring_Do(
-                    N_peak, L_poly, t_over_D;
-                    min_wall_m=cfg.min_wall_m, fos_req=cfg.fos_hard * sizing_fos_margin, ends=ends,
+                    N_peak,
+                    L_poly,
+                    t_over_D;
+                    min_wall_m=cfg.min_wall_m,
+                    fos_req=cfg.fos_hard * sizing_fos_margin,
+                    ends=ends,
                 )
                 if Do_peak > Do_rated
                     Do_rated = Do_peak
@@ -487,16 +516,22 @@ function size_beams_closed_form(
     fos_per_ring = fill(Inf, n_rings_tot)
     for i in 1:n_rings_tot
         L_poly = 2.0 * radii[i] * sin(π / n_lines)
-        t_eff = tube_wall_thickness(
-            Do_per_ring[i], t_over_D; min_wall_m=cfg.min_wall_m
-        ) / Do_per_ring[i]
+        t_eff =
+            tube_wall_thickness(Do_per_ring[i], t_over_D; min_wall_m=cfg.min_wall_m) /
+            Do_per_ring[i]
         P_crit = strut_properties(CircularTube(Do_per_ring[i], t_eff), L_poly, ends).P_crit
         fos_per_ring[i] = N_comp_per_ring[i] > 0.0 ? P_crit / N_comp_per_ring[i] : Inf
     end
 
     return BeamSizing(
-        Do_per_ring, t_over_D, N_comp_per_ring, T_line_per_ring,
-        fos_per_ring, cfg.fos_hard, helix_factor, ω_num,
+        Do_per_ring,
+        t_over_D,
+        N_comp_per_ring,
+        T_line_per_ring,
+        fos_per_ring,
+        cfg.fos_hard,
+        helix_factor,
+        ω_num,
     )
 end
 
@@ -513,8 +548,10 @@ function _closed_form_airborne_mass(Do_per_ring, dec, p_base, t_over_D, cfg)
     design = dec.design
     n_lines = design.n_lines
     radii = dec.radii
-    m_tether = n_lines * design.tether_length *
-               (DYNEEMA_DENSITY * π * (p_base.tether_diameter / 2)^2)
+    m_tether =
+        n_lines *
+        design.tether_length *
+        (DYNEEMA_DENSITY * π * (p_base.tether_diameter / 2)^2)
     m_rings = 0.0
     m_knuckle = 0.0
     for i in 2:length(radii)
@@ -534,7 +571,11 @@ function _closed_form_airborne_mass(Do_per_ring, dec, p_base, t_over_D, cfg)
         end
     end
     n_blade_nodes = n_lines + sum(er -> er.n_blades, expansion_params; init=0)
-    return m_tether + m_rings + m_knuckle + m_expansion + m_blades +
+    return m_tether +
+           m_rings +
+           m_knuckle +
+           m_expansion +
+           m_blades +
            n_blade_nodes * OPT_KNUCKLE_MASS_KG
 end
 
@@ -827,12 +868,20 @@ function _evaluate_trpt_design_impl(
     m_blade_total::Float64,
     v_rated::Float64,
     P_rated::Float64,
-    r_eff_override::Union{Nothing,Vector{Float64}}=nothing,
-    F_radial_per_ring::Union{Nothing,Vector{Float64}}=nothing,
-    thrust_per_ring::Union{Nothing,Vector{Float64}}=nothing,
-    m_expansion_blade_per_ring::Union{Nothing,Vector{Float64}}=nothing,
-    spoke::Union{Nothing,KiteTurbineDynamics.SpokeParams}=nothing,
-    expansion_blade_geo::Union{Nothing,Vector{NamedTuple{(:ring_idx, :mass, :bank_deg, :chord, :span),Tuple{Int,Float64,Float64,Float64,Float64}}}}=nothing,
+    r_eff_override::Union{Nothing, Vector{Float64}}=nothing,
+    F_radial_per_ring::Union{Nothing, Vector{Float64}}=nothing,
+    thrust_per_ring::Union{Nothing, Vector{Float64}}=nothing,
+    m_expansion_blade_per_ring::Union{Nothing, Vector{Float64}}=nothing,
+    spoke::Union{Nothing, KiteTurbineDynamics.SpokeParams}=nothing,
+    expansion_blade_geo::Union{
+        Nothing,
+        Vector{
+            NamedTuple{
+                (:ring_idx, :mass, :bank_deg, :chord, :span),
+                Tuple{Int, Float64, Float64, Float64, Float64},
+            },
+        },
+    }=nothing,
     tether_diameter::Float64=0.003,  # for bridle line spec (tether_diameter × 0.8)
 ) where {T}
     n_rings_tot = length(radii)
@@ -894,9 +943,9 @@ function _evaluate_trpt_design_impl(
     # Ground-first cumulative: tension below ring i = sum of thrust above ring i
     # (rings i..end).  reverse(cumsum(reverse(x)))[i] == sum(x[i:end]).
     cumulative_T_rated = reverse(cumsum(reverse(T_ring)))
-    cumulative_T_peak  = reverse(cumsum(reverse(T_ring_peak)))
+    cumulative_T_peak = reverse(cumsum(reverse(T_ring_peak)))
     T_line_axial_rated = T_total_rated / design.n_lines
-    T_line_axial_peak  = sum(T_ring_peak) / design.n_lines
+    T_line_axial_peak = sum(T_ring_peak) / design.n_lines
 
     # ── Per-ring structural analysis ─────────────────────────────────────────
     fos_per_ring = Float64[]
@@ -927,7 +976,7 @@ function _evaluate_trpt_design_impl(
         # Tension at ring i: cumulative thrust from rings 1..i (above and including this ring)
         # divided by n_lines, scaled by geometric factors.
         T_above_rated = cumulative_T_rated[i] / design.n_lines
-        T_above_peak  = cumulative_T_peak[i] / design.n_lines
+        T_above_peak = cumulative_T_peak[i] / design.n_lines
 
         T_line =
             max(T_above_peak, T_above_rated) * max(line_len_below, line_len_above) /
@@ -965,7 +1014,13 @@ function _evaluate_trpt_design_impl(
             m_knuckle +
             m_beam_per_vertex +
             (i == n_rings_tot ? m_blade_per_vertex : 0.0) +
-            (m_expansion_blade_per_ring !== nothing ? m_expansion_blade_per_ring[i] / design.n_lines : 0.0)
+            (
+                if m_expansion_blade_per_ring !== nothing
+                    m_expansion_blade_per_ring[i] / design.n_lines
+                else
+                    0.0
+                end
+            )
 
         F_centripetal = m_vertex * omega_rotor^2 * r
         F_v_total = F_in_per_vertex_aero - F_centripetal - F_exp_per_vertex
@@ -1095,7 +1150,9 @@ function _evaluate_trpt_design_impl(
 
             # Lateral line load at bridle anchor (vector sum of tensions)
             lat = sqrt(T_outer^2 + T_inner^2)
-            if lat > max_lateral; max_lateral = lat; end
+            if lat > max_lateral
+                max_lateral = lat
+            end
         end
     end
     min_fos_bridle = min_fos_bridle_val
@@ -1115,16 +1172,16 @@ function _evaluate_trpt_design_impl(
         "OK"
     else
         (
-        if !torsion_ok
-            "compressive stress > 500 MPa limit"
-        elseif min_fos < fos_req
-            "FOS $(round(min_fos, digits=2)) < $fos_req at ring $worst_idx"
-        elseif !torsional_collapse_ok
-            "Torsional collapse FOS $(round(min_torsional_fos, digits=2)) < $OPT_TORSION_FOS_REQUIRED"
-        else
-            "t/D out of manufacturable bounds"
-        end
-    )
+            if !torsion_ok
+                "compressive stress > 500 MPa limit"
+            elseif min_fos < fos_req
+                "FOS $(round(min_fos, digits=2)) < $fos_req at ring $worst_idx"
+            elseif !torsional_collapse_ok
+                "Torsional collapse FOS $(round(min_torsional_fos, digits=2)) < $OPT_TORSION_FOS_REQUIRED"
+            else
+                "t/D out of manufacturable bounds"
+            end
+        )
     end
 
     return EvalResult(
@@ -1202,7 +1259,16 @@ function evaluate_design(
             false,
             0.0,
             "invalid geometry",
-            0, 0.0, Inf, 0, 0.0, 0.0, Inf, Inf, 0.0, 0.0,
+            0,
+            0.0,
+            Inf,
+            0,
+            0.0,
+            0.0,
+            Inf,
+            Inf,
+            0.0,
+            0.0,
         )
     end
 
@@ -1266,7 +1332,7 @@ function search_bounds(p::SystemParams, profile::BeamProfile)
     # Scale bounds by system size (square-root of rotor radius) so 50 kW and
     # 10 kW share the same bounds function.
     sc = sqrt(p.trpt_hub_radius / 2.0)          # =1 at 10 kW, ≈2.24 at 50 kW
-    Do_lo = 0.005 * sc;
+    Do_lo = 0.005 * sc
     Do_hi = 0.120 * sc     # 5–120 mm at 10 kW
 
     # r_hub is tightly constrained — it must match the rotor-hub mounting
@@ -1288,13 +1354,13 @@ function search_bounds(p::SystemParams, profile::BeamProfile)
     n_rings_hi = 40.0
 
     if profile == PROFILE_ELLIPTICAL
-        ar_lo = 0.25;
+        ar_lo = 0.25
         ar_hi = 1.0          # minor/major
     elseif profile == PROFILE_AIRFOIL
-        ar_lo = 0.08;
+        ar_lo = 0.08
         ar_hi = 0.20         # NACA 0008 to 0020
     else
-        ar_lo = 1.0;
+        ar_lo = 1.0
         ar_hi = 1.0           # ignored (fixed at 1.0 for circular)
     end
     # [Do_top, t_over_D, aspect_ratio, Do_scale_exp, r_hub, taper_ratio, n_rings]

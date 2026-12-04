@@ -21,11 +21,11 @@ using LinearAlgebra
 # They all default to the canonical physics, so a run that sets nothing is the
 # shipped model.
 #
-#   tilt_enabled        = true   use the synthetic tilt for ring attachments
-#                                (false routes every ring through the shaft basis)
-#   tilt_scope          = :all   the tilt applies to EVERY ring in the column
-#                                (:hub applies it to the hub ring only, which is
-#                                what `dynamics.jl` originally intended)
+# Option A1 (2026-12-04): the synthetic tilt left the struct.  The
+# `tilt_enabled`/`tilt_scope` toggles retired with it — the canonical
+# shaft-normal ring plane is the ONLY mode, so there is no toggle to re-enable
+# the unstable path (DECISIONS.md [2026-12-04]).
+#
 #   bridle_axial_torque = true   apply the bridle's axial moment to the ring
 #                                (false isolates the off-axis bridle wrap torque)
 #   expansion_aero      = true   apply the expansion rotors' F_axial and tau_net
@@ -34,8 +34,6 @@ using LinearAlgebra
 #   expansion_aero_off  = Int[]  ring indices whose expansion aero is zeroed
 #                                (PROBE B: rotor-by-rotor isolation)
 @kwdef mutable struct RingAttachmentPhysics
-    tilt_enabled::Bool = true
-    tilt_scope::Symbol = :all
     bridle_axial_torque::Bool = true
     expansion_aero::Bool = true
     expansion_aero_off::Vector{Int} = Int[]
@@ -43,12 +41,6 @@ end
 const RING_ATTACHMENT = Ref{RingAttachmentPhysics}(RingAttachmentPhysics())
 set_ring_attachment!(b::RingAttachmentPhysics) = (RING_ATTACHMENT[]=b; b)
 ring_attachment() = RING_ATTACHMENT[]
-
-"True when the synthetic tilt basis applies to ring `ri` under the current scope."
-function tilt_applies(ri::Int, hub_ri::Int)
-    RING_ATTACHMENT[].tilt_scope === :all && return true
-    return ri == hub_ri
-end
 
 "True when the expansion rotor on ring `ri` should apply F_axial and tau_net."
 function expansion_aero_on(ri::Int)
@@ -148,9 +140,8 @@ function get_max_rope_tension(u::AbstractVector, sys::KiteTurbineSystem, p::Syst
     else
         [cos(p.elevation_angle), 0.0, sin(p.elevation_angle)]
     end
-    perp1_shaft, perp2_shaft = shaft_perp_basis(shaft_dir)
 
-    # Tilted basis
+    # Canonical ring-plane basis (Option A1, 2026-12-04)
     hub_ri = (sys.nodes[hub_gid]::RingNode).ring_idx
     pp1_tilt, pp2_tilt = _tilted_ring_basis(u, sys, hub_gid, hub_ri)
 
@@ -219,9 +210,8 @@ function get_segment_tension(
     else
         [cos(p.elevation_angle), 0.0, sin(p.elevation_angle)]
     end
-    perp1_shaft, perp2_shaft = shaft_perp_basis(shaft_dir)
 
-    # Tilted basis
+    # Canonical ring-plane basis (Option A1, 2026-12-04)
     hub_ri = (sys.nodes[hub_gid]::RingNode).ring_idx
     pp1_tilt, pp2_tilt = _tilted_ring_basis(u, sys, hub_gid, hub_ri)
 
@@ -297,12 +287,9 @@ function compute_rope_forces!(
     end
     perp1_shaft, perp2_shaft = shaft_perp_basis(shaft_dir)
 
-    # Default tilted basis = shaft basis if not provided
+    # Default canonical basis = shaft basis if not provided
     local pp1_tilt = perp1_tilt === nothing ? perp1_shaft : perp1_tilt
     local pp2_tilt = perp2_tilt === nothing ? perp2_shaft : perp2_tilt
-
-    # Ring index of the hub, for the `tilt_scope = :hub` experiment (Probe C).
-    hub_ri_c = (sys.nodes[hub_gid]::RingNode).ring_idx
 
     # ── Pre-allocated scratch buffers (reused across sub_segs, zero per-step allocs) ──
     pa = zeros(3)
@@ -361,11 +348,9 @@ function compute_rope_forces!(
                 sys.effective_radii[ri_a_p]
             end
             ctr_a = @view u[(3 * (ss.end_a.node_id - 1) + 1):(3 * ss.end_a.node_id)]
-            pp1_a, pp2_a = if tilt_applies(ri_a_p, hub_ri_c)
-                (pp1_tilt, pp2_tilt)
-            else
-                (perp1_shaft, perp2_shaft)
-            end
+            # Option A1 (2026-12-04): the synthetic tilt retired — the canonical
+            # shaft-normal basis serves every ring attachment.
+            pp1_a, pp2_a = (pp1_tilt, pp2_tilt)
             attachment_point!(
                 pa, ctr_a, R_a, alpha[ri_a_p], ss.end_a.line_idx, p.n_lines, pp1_a, pp2_a
             )
@@ -384,11 +369,8 @@ function compute_rope_forces!(
                 sys.effective_radii[ri_b_p]
             end
             ctr_b = @view u[(3 * (ss.end_b.node_id - 1) + 1):(3 * ss.end_b.node_id)]
-            pp1_b, pp2_b = if tilt_applies(ri_b_p, hub_ri_c)
-                (pp1_tilt, pp2_tilt)
-            else
-                (perp1_shaft, perp2_shaft)
-            end
+            # Option A1 (2026-12-04): canonical shaft-normal basis, as above.
+            pp1_b, pp2_b = (pp1_tilt, pp2_tilt)
             attachment_point!(
                 pb, ctr_b, R_b, alpha[ri_b_p], ss.end_b.line_idx, p.n_lines, pp1_b, pp2_b
             )

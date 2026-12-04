@@ -154,7 +154,7 @@ function capture_frame(
         V_hub^3 *
         π *
         (sys.rotor.radius^2 - sys.rotor.blade_hub_radius^2) *
-        cp_at_tsr(lambda_t) *
+        BEM.cp_ode(p.n_lines, lambda_t) *
         cos(p.elevation_angle)^2.65 *
         cosd(sys.rotor.bank_angle_deg)^2.65   # bank derate, measured 2026-10-01
     tau_aero = P_aero / max(abs(omega_hub), 0.5)
@@ -162,7 +162,7 @@ function capture_frame(
     # ── Structural ────────────────────────────────────────────────────────
     # Call stateless helper for true tether tension:
     T_max, n_slack = get_max_rope_tension(u, sys, p)
-    fos_tether = T_max > 0.0 ? TETHER_SWL / T_max : Inf
+    fos_tether = T_max > 0.0 ? tether_swl(p.tether_diameter) / T_max : Inf
 
     # Ring buckling safety — ground ring (index 1) excluded: it is ground-supported
     # and can be arbitrarily strong (doesn't count against airborne mass).
@@ -469,7 +469,7 @@ function capture_extended(
 
     rl, ra, rg, ro = String[], Float64[], Float64[], Float64[]
     lambda = clamp(abs(base.omega_hub) * sys.rotor.radius / V_hub, 0.0, 12.0)
-    cp = cp_at_tsr(lambda)
+    cp = BEM.cp_ode(p.n_lines, lambda)
     Pa =
         0.5 *
         p.rho *

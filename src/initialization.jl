@@ -56,6 +56,63 @@ const BACK_LINE_SOFT_TRAVEL_M = 0.8       # m, Σ(ℓ_full,i − ℓ_rest,i) —
 # separate numbers.
 const BACK_LINE_T_DESIGN_N = 320.0         # N, back-line tension at the hard stop
 
+# ── Lifter-scale chain scaling helpers (Stage 3, 2026-12-03) ──────────────────
+# The back-line design tension, the bridle/cyan stiffness and the back-anchor
+# placement all scale with the sized lifter's design tension, anchored ratio-1
+# at the 5 kW machine (T_LIFT_REF_5KW_N).  See
+# docs/plans/2026-12-03-lifter-scale-line-stiffness.md.
+const BACK_ANCHOR_REF_L_M = 18.8            # m — tether length of the 5 kW campaign build
+const BACK_ANCHOR_REF_ELEV_RAD = π / 6      # rad — its elevation
+
+"""
+    lifter_T_ref(dev, p) → N
+
+The sized lifter's design tension at the design wind speed.
+"""
+lifter_T_ref(dev, p::SystemParams) = lift_force_steady(dev, p.rho, p.v_wind_ref, p)[2]
+
+"""
+    lifter_scale_factor(dev, p) → ratio
+
+The lifter-scale tension ratio, 1.0 at the 5 kW anchor.  `nothing` (no lift
+device) reads 1.0 so static paths keep the anchor behaviour.
+"""
+function lifter_scale_factor(dev, p::SystemParams)
+    return dev === nothing ? 1.0 : lifter_T_ref(dev, p) / T_LIFT_REF_5KW_N
+end
+
+"""
+    back_line_T_design(dev, p) → N
+
+Design-point back-line tension, scaled from the 320 N anchor by the lifter
+tension ratio.
+"""
+function back_line_T_design(dev, p::SystemParams)
+    return BACK_LINE_T_DESIGN_N * lifter_scale_factor(dev, p)
+end
+
+"""
+    bridle_EA(dev, p) → N
+
+Bridle and cyan-splice axial stiffness, scaled from the 500 kN anchor by the
+lifter tension ratio.
+"""
+bridle_EA(dev, p::SystemParams) = BRIDLE_EA_DESIGN * lifter_scale_factor(dev, p)
+
+"""
+    scaled_back_anchor_fwd_x(p) → m
+
+Downwind ground-anchor offset that preserves the back-line angle geometry at
+any tether length: the offset scales with `tether_length * sin(elevation)`,
+anchored at the 5 kW campaign build (18.8 m, 30°, 11.0 m).  This retires the
+2026-09-22 no-scaling field ruling for lifter scale (founder ruling
+2026-12-03).
+"""
+function scaled_back_anchor_fwd_x(p::SystemParams)
+    return p.back_anchor_fwd_x * (p.tether_length * sin(p.elevation_angle)) /
+           (BACK_ANCHOR_REF_L_M * sin(BACK_ANCHOR_REF_ELEV_RAD))
+end
+
 """
     back_line_tension(d, trimmed_length, payout, EA) -> T
 
@@ -76,6 +133,8 @@ that at the design length the bungee is fully extended and the Dyneema is taut:
 `T_design` is the tension at full bungee extension and `k_soft = T_design / travel`.
 It is the element's ONE calibration constant (`BACK_LINE_T_DESIGN_N`), set from the
 back line's share of the sky-anchor balance at the measured operating equilibrium.
+The default is the 5 kW anchor; the ODE passes the lifter-scaled value
+(`back_line_T_design`).
 It is deliberately NOT `ΣE_i/(1+travel/trimmed_length)` (which is 2.27 N here): that
 expression is the series stiffness of the pack per unit extension of the whole
 line, not the tension the line carries, so using it placed the hard stop ~6 mm
@@ -104,18 +163,20 @@ Self-checking: returns 0 below the travel, is continuous at the stop (reaching
 `T_design` from both sides), and is monotone in `d`.
 """
 function back_line_tension(
-    d::Float64, trimmed_length::Float64, payout::Float64, EA::Float64
+    d::Float64,
+    trimmed_length::Float64,
+    payout::Float64,
+    EA::Float64,
+    T_design::Float64=BACK_LINE_T_DESIGN_N,
 )
     (trimmed_length > 0.0 && EA > 0.0 && payout >= 0.0) || error(
         "back_line_tension: bad geometry - trimmed_length=$trimmed_length, EA=$EA, payout=$payout",
     )
     (BACK_LINE_E_SUM_N > 0.0 && BACK_LINE_SOFT_TRAVEL_M > 0.0) ||
         error("back_line_tension: bungee constants must be positive")
-    BACK_LINE_T_DESIGN_N > 0.0 ||
-        error("back_line_tension: BACK_LINE_T_DESIGN_N must be positive")
+    T_design > 0.0 || error("back_line_tension: T_design must be positive")
 
     travel = BACK_LINE_SOFT_TRAVEL_M
-    T_design = BACK_LINE_T_DESIGN_N
     k_soft = T_design / travel
     # The winch trim moves the HARD STOP outward.  `payout = 0` reproduces the
     # pre-2026-09-22 law bit-for-bit (stop == trimmed_length).
@@ -632,6 +693,15 @@ function settle_to_equilibrium(
     N = sys.n_total
     Nr = sys.n_ring
     du = zeros(Float64, length(u))
+    # Bug B (2026-12-04): snap the lift kite to the lift line length before the
+    # relaxation loop.  The builder places it 25.0 m from the sky anchor
+    # regardless of lift_device.line_length; for L_lift > 25 m the lift line
+    # would enter the settle slack (T_lift = 0) and the sky anchor free-falls
+    # while update_kite_pos! relaxes over TAU_RELAX_S.  dt = 0.0 snaps, so at
+    # the 5 kW anchor (L_lift = 25 m) this is bit-identical to the builder init.
+    if lift_device !== nothing
+        update_kite_pos!(sys, u, lift_device, p, 0.0)
+    end
     # Cut the bridles for the design preload (2026-09-13): the builder cuts them
     # to the bare design gap, which is zero strain, so the cone can never carry
     # the lift however correct the geometry is.
@@ -914,7 +984,7 @@ function design_preload_from_sky_anchor(
 
     bearing_pos = (p.tether_length + bearing_offset) .* shaft_dir
     sky_pos = (p.tether_length + bearing_offset + cyan_L0) .* shaft_dir
-    back_ax = p.tether_length * cos(β) + p.back_anchor_fwd_x
+    back_ax = p.tether_length * cos(β) + scaled_back_anchor_fwd_x(p)
     back_pos = [back_ax, 0.0, 0.0]
 
     back_dir = normalize(back_pos .- sky_pos)
@@ -1030,27 +1100,22 @@ function settle_aero_power(
         v_hub^3 *
         π *
         (sys.rotor.radius^2 - sys.rotor.blade_hub_radius^2) *
-        cp_at_tsr(lambda) *
+        BEM.cp_ode(p.n_lines, lambda) *
         cos(p.elevation_angle)^2.65 *
         # Bank derate, measured 2026-10-01.  This MUST match the ODE disc branch in
         # ring_forces.jl, or the settle scan and the ODE find different equilibria
         # (test_settle_drag_alignment).
         cosd(sys.rotor.bank_angle_deg)^2.65
     # Expansion rotors — each de-rated by its own wind factor (the lowest,
-    # upstream rotor keeps 1.0).
+    # upstream rotor keeps 1.0).  The disc authority `disc_rotor_forces`
+    # carries the 2.65 bank derate, resolving the §4.0.1 open question: a
+    # banked rotor is a banked rotor, the stacked ones included.
     P_exp = 0.0
     for er in sys.expansion_rotors
         v_er = v_mag * er.wind_factor
-        # 2026-08-24 (geometry audit): er.blade_tip/hub are OFFSETS from the
-        # rotor's ring radius, not absolute radii.  Use the same annulus +
-        # mean-radius convention as the ODE (expansion_annulus_area, r_mean).
         r_nom = (sys.nodes[sys.ring_ids[er.ring_idx]]::RingNode).radius
-        area = expansion_annulus_area(er, r_nom)
-        r_rep =
-            r_nom +
-            (er.blade_hub_radius + er.blade_tip_radius) / 2 * cosd(er.bank_angle_deg)
-        lambda_er = clamp(w * r_rep / v_er, 0.0, 12.0)
-        P_exp += 0.5 * p.rho * v_er^3 * area * cp_at_tsr(lambda_er)
+        _, tau_er = disc_rotor_forces(er, p, p.rho, v_er, w, r_nom)
+        P_exp += tau_er * w
     end
     return P_hub + P_exp
 end
@@ -1135,7 +1200,7 @@ the design shaft, not from wherever the bowed rig puts the anchor.
 function back_line_design_length(
     p::SystemParams, bearing_pos::AbstractVector, sh::AbstractVector
 )
-    back_ax = p.tether_length * cos(p.elevation_angle) + p.back_anchor_fwd_x
+    back_ax = p.tether_length * cos(p.elevation_angle) + scaled_back_anchor_fwd_x(p)
     design_sky = bearing_pos .+ CYAN_L0_DESIGN .* sh
     return hypot(design_sky[1] - back_ax, design_sky[3])
 end
@@ -1160,7 +1225,7 @@ does not move when the rig bows under load (the anchor does).
 function _sky_anchor_design_pos(p::SystemParams, bearing_pos::AbstractVector)
     β = p.elevation_angle
     sh = [cos(β), 0.0, sin(β)]
-    back_ax = p.tether_length * cos(β) + p.back_anchor_fwd_x
+    back_ax = p.tether_length * cos(β) + scaled_back_anchor_fwd_x(p)
     back_L0 = back_line_design_length(p, bearing_pos, sh)
 
     hit = _back_from_circle_intersection(
@@ -1284,7 +1349,7 @@ function lift_chain_design(
     # With an explicitly supplied sky anchor, re-derive the back-line direction
     # from it so the split responds to the position the caller actually holds.
     if sky_pos !== nothing
-        back_ax = p.tether_length * cos(β) + p.back_anchor_fwd_x
+        back_ax = p.tether_length * cos(β) + scaled_back_anchor_fwd_x(p)
         back_dir = normalize([back_ax, 0.0, 0.0] .- sky_use)
     end
     cyan_dir = normalize(bearing_use .- sky_use)       # sky → bearing (down-shaft)
@@ -1390,17 +1455,28 @@ function apply_design_bridle_preload!(
         hub_pos === nothing ? u_design[(3 * (hub_gid - 1) + 1):(3 * hub_gid)] : hub_pos
     d = lift_chain_design(sys, p, lift_device, hub_use; omega_eq=omega_eq)
     d === nothing && return nothing
-    L0 = d.gap / (1.0 + d.T_bridle / BRIDLE_EA_DESIGN)
+    # Lifter-scale stiffness: the bridles and the cyan splice carry the lift
+    # load, so their EA scales with the sized lifter's tension (ratio 1 at the
+    # 5 kW anchor).  The bridle rest length reads the same scaled EA.
+    EA_use = bridle_EA(lift_device, p)
+    L0 = d.gap / (1.0 + d.T_bridle / EA_use)
     newsegs = RopeSubSegment[]
     for ss in sys.sub_segs
         na, nb = ss.end_a.node_id, ss.end_b.node_id
         is_bridle =
             (na == sys.bearing_id && nb == hub_gid) ||
             (na == hub_gid && nb == sys.bearing_id)
+        is_cyan =
+            (na == sys.bearing_id && nb == sys.sky_anchor_id) ||
+            (na == sys.sky_anchor_id && nb == sys.bearing_id)
         push!(
             newsegs,
             if is_bridle
-                RopeSubSegment(ss.end_a, ss.end_b, L0, ss.EA, ss.c_damp, ss.diameter)
+                RopeSubSegment(ss.end_a, ss.end_b, L0, EA_use, ss.c_damp, ss.diameter)
+            elseif is_cyan
+                RopeSubSegment(
+                    ss.end_a, ss.end_b, ss.length_0, EA_use, ss.c_damp, ss.diameter
+                )
             else
                 ss
             end,
@@ -1812,17 +1888,18 @@ function trpt_matched_place(
         if τ_carry > 0.0 && T_s > 0.0 && r_a * r_b > 0.0
             # Prescribe the tension → the chord, then solve the torque balance.
             #
-            # KNOWN LIMITATION (2026-09-11): this uses the law of cosines for a
-            # ring plane perpendicular to the shaft axis.  The ODE's actual
-            # attachment planes are tilted by `_tilted_ring_basis` (from the
-            # bearing offset), which shifts the chord.  Correcting it needs the
-            # settled tilt basis, i.e. a second pass after the operational settle.
+            # KNOWN LIMITATION, RESOLVED under Option A1 (2026-12-04): this
+            # uses the law of cosines for a ring plane perpendicular to the
+            # shaft axis.  The ODE once carried synthetic tilted attachment
+            # planes (`_tilted_ring_basis` from the bearing offset); that proxy
+            # is retired (DECISIONS.md [2026-12-04]) and the ODE planes are the
+            # same shaft-normal planes, so this closed form now matches the
+            # ODE geometry.
             #
             # Retracted 2026-09-13: the "~35 % high" figure once quoted here came
             # from the old second case in test_settle_preload_consistency.jl, which
             # was BOTH over-cliff and evaluated against a reference computed at a
-            # foreign ω.  Against the settle's own ω that error is 0.0, so the tilt
-            # limitation is currently UNQUANTIFIED rather than 35 % — do not quote
+            # foreign ω.  Against the settle's own ω that error is 0.0 — do not quote
             # the old number.
             chord = chord0 * (1 + T_s / EA_single)
             chord_v[s] = chord
@@ -2214,6 +2291,13 @@ function settle_to_operational_state(
 )
     # Reset mechanical brake engagement
     sys.brake_engaged[] = false
+
+    # Bug B (2026-12-04): snap the lift kite to the lift line length at entry,
+    # before settle_to_equilibrium runs.  Covers direct callers of the
+    # operational settle; the equilibrium settle carries the same snap.
+    if lift_device !== nothing
+        update_kite_pos!(sys, u0, lift_device, p, 0.0)
+    end
 
     u_start = settle_to_equilibrium(sys, u0, p; lift_device=lift_device, wind_fn=wind_fn)
 

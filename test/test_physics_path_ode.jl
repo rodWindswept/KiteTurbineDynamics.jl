@@ -67,6 +67,24 @@ lift_for(sys, p) = sized_lifter_for(sys, p; margin=1.5, v_ref=11.0, const_tensio
 const X = seed_genome(KW)
 const P = params_at_length(L18)
 
+# P2a probe genome: the pre-A1 S2-fold seed (1 rotor, 3 lines).  Its sizer
+# does not read the expansion toggles (no expansion rotors), so the ODE
+# window across the toggles pins the kernel's indifference bit-for-bit.
+# The shipped seed is 3-rotor (seed re-size 2026-12-04); its sizer DOES read
+# the toggles, and that difference is P2b's coverage, not P2a's.
+const X_P2A = [
+    4.32,
+    0.7968682519739593,
+    2.0999999999999996,
+    3.0,
+    0.22525551607801375,
+    1.26727299084247,
+    10.739909223435728,
+    7.182981922129365,
+    1.0,
+    1.0,
+]
+
 const CFG = ObjectiveConfig(;
     power_W=KW * 1000.0,
     p_floor_kw=KW,
@@ -104,6 +122,18 @@ function run_eval()
     )
 end
 
+function run_eval_x(x::Vector{Float64})
+    return KiteTurbineDynamics.evaluate_windowed(
+        x,
+        PROFILE_ELLIPTICAL,
+        P,
+        CFG;
+        start_mode=:cold,
+        lift_device=lift_for,
+        fitness_fn=KiteTurbineDynamics.appropriate_mass_fitness,
+    )
+end
+
 """Evaluate under the CURRENT physics flags.  Returns (result, threw)."""
 function evaluate_current()
     try
@@ -125,6 +155,20 @@ function evaluate_legacy()
     end
 end
 
+"""Evaluate the P2a probe genome under the given physics flags."""
+function evaluate_probe(phys)
+    prev = expansion_physics()
+    try
+        set_expansion_physics!(phys)
+        return run_eval_x(X_P2A), false
+    catch err
+        println("  probe evaluation threw: ", sprint(showerror, err)[1:min(end, 200)])
+        return nothing, true
+    finally
+        set_expansion_physics!(prev)   # never leak the test setting
+    end
+end
+
 function report(tag::String, r)
     r === nothing && return nothing
     @printf(
@@ -140,33 +184,82 @@ end
 println("=== P1: DEFAULT physics — the seed is healthy on the live ODE path ===")
 default_result, default_threw = evaluate_current()
 report("default", default_result)
+# RE-POINTED 2026-12-04 (Option A1 + seed re-size, DECISIONS 2026-12-04).  Under
+# the canonical shaft-normal plane the old S2-fold seed floor-rejected
+# (FoS 1.900 — its margin was carried by the retired synthetic tilt).  The seed
+# is re-sized to the 2026-09-14 candidate family (8 lines, 3 rotors, r_hub 2.6,
+# bank 11°), measured under A1: status :ok, P_mean 5.688 kW, FoS_min 6.185.  The
+# guard pins the new healthy baseline with recorded bounds so it still catches
+# ODE regressions.
 check(
-    "P1: seed is healthy under DEFAULT physics (status :ok, finite fitness)",
+    "P1: the re-sized seed is healthy under DEFAULT physics",
     !default_threw &&
         default_result !== nothing &&
         default_result.status === :ok &&
-        isfinite(default_result.fitness),
+        isfinite(default_result.fitness) &&
+        isfinite(default_result.P_mean) &&
+        5.3 < default_result.P_mean < 6.1 &&
+        default_result.FoS_min > 5.0,
 )
 
-println("=== P2: LEGACY physics must change the live ODE result ===")
-legacy_result, legacy_threw = evaluate_legacy()
-report("legacy ", legacy_result)
+println("=== P2: Fix 5 — the legacy toggles left the ODE; they still reach the sizer ===")
+# RE-POINTED 2026-12-03 (Stage 3 Fix 5, DECISIONS 2026-12-03): the ODE
+# expansion loop now reads the disc authority `disc_rotor_forces`, which does
+# not read `EXPANSION_PHYSICS`.  The toggles remain live on the closed-form
+# sizer's load build, where the alpha model still serves.
+# RE-POINTED 2026-12-04 (seed re-size): the shipped seed is now 3-rotor, whose
+# sizer legitimately reads the toggles — so the ODE build differs across
+# settings and the window cannot be bit-identical on the seed itself.  P2a
+# therefore probes the toggle-indifference of the ODE kernel on X_P2A, the
+# 1-rotor pre-A1 seed whose sizer does not read the toggles; P2b keeps the
+# 3-rotor sizer coverage.
+probe_default, probe_threw_default = evaluate_probe(expansion_physics())
+probe_legacy, probe_threw_legacy = evaluate_probe(LEGACY_PHYSICS_PRE_2026_07_18)
 
-differ =
-    legacy_threw || (
-        legacy_result !== nothing &&
-        default_result !== nothing &&
-        (
-            legacy_result.status !== default_result.status ||
-            legacy_result.fitness != default_result.fitness ||
-            # R7 (2026-09-10): under LEGACY physics both paths may reject, so
-            # status+fitness alone are not discriminating.  The measured window
-            # statistics are — LEGACY gives P_mean = 0 while DEFAULT sustains.
-            legacy_result.P_mean != default_result.P_mean ||
-            legacy_result.FoS_min != default_result.FoS_min
+ode_agrees =
+    !probe_threw_default &&
+    !probe_threw_legacy &&
+    probe_default !== nothing &&
+    probe_legacy !== nothing &&
+    probe_legacy.status === probe_default.status &&
+    probe_legacy.fitness == probe_default.fitness &&
+    probe_legacy.P_mean == probe_default.P_mean &&
+    probe_legacy.FoS_min == probe_default.FoS_min
+check("P2a: the ODE window is indifferent to the legacy toggles (Fix 5)", ode_agrees)
+
+# The toggles still reach the sizer: a 3-rotor genome sizes differently under
+# the two physics settings (the alpha model's induction flag feeds the load
+# build).  This keeps toggle coverage alive after the ODE switch.
+function size_under(phys)
+    prev = expansion_physics()
+    try
+        set_expansion_physics!(phys)
+        x3 = copy(X)
+        x3[6] = 3.0
+        dec = KiteTurbineDynamics.design_from_vector_v10(
+            x3,
+            PROFILE_ELLIPTICAL,
+            P;
+            power_W=KW * 1000.0,
+            v_rated=11.0,
+            cylinder_cone=true,
+            rotor_count_mode=true,
+            power_split=0.6,
+            cone_slope_deg=22.0,
+            rotor_spacing_frac=0.8,
+            blocking_factor=BLOCKING_WIND_FACTOR_5KW,
         )
-    )
-check("P2: LEGACY physics changes the ODE result (toggles reach the live path)", differ)
+        return size_beams_closed_form(dec, P, CFG)
+    finally
+        set_expansion_physics!(prev)   # never leak the test setting
+    end
+end
+s_default = size_under(expansion_physics())
+s_legacy = size_under(LEGACY_PHYSICS_PRE_2026_07_18)
+check(
+    "P2b: the legacy toggles still reach the sizer's load build",
+    s_default.Do_per_ring != s_legacy.Do_per_ring,
+)
 
 println()
 if isempty(failures)

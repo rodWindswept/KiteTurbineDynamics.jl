@@ -49,17 +49,20 @@ include("headless_verify.jl")
 include("economics.jl")
 
 export SystemParams, GeometrySpec, MaterialSpec, AeroSpec, ControlSpec, BackLineSpec
-export params_10kw, params_50kw, params_v5_10kw, params_v5_50kw, params_v5_safe_10kw, params_v6_50kw
+export params_10kw,
+    params_50kw, params_v5_10kw, params_v5_50kw, params_v5_safe_10kw, params_v6_50kw
 export params_daisy
 export mass_scale
 export cp_at_tsr, ct_at_tsr, tether_drag_force, TETHER_DRAG_CD, TUBE_DRAG_CD
 export set_tether_drag!, tether_drag_cd, tether_drag_model
 export TETHER_DRAG_CD_PHYSICAL, TETHER_DRAG_CD_DAISY_LUMPED
 export trpt_twist_limit, trpt_torque_capacity_axial, trpt_axial_force
-export ExpansionRotorParams, expansion_rotor_forces, effective_radius, expansion_rotor_inertia
+export ExpansionRotorParams,
+    expansion_rotor_forces, disc_rotor_forces, effective_radius, expansion_rotor_inertia
 export EXP_CL_DESIGN, EXP_CD0_DESIGN, EXP_K_INDUCED
 export solve_expansion_induction, expansion_cl, expansion_annulus_area
-export set_expansion_physics!, expansion_physics, LEGACY_PHYSICS_PRE_2026_07_18, ExpansionPhysics
+export set_expansion_physics!,
+    expansion_physics, LEGACY_PHYSICS_PRE_2026_07_18, ExpansionPhysics
 export GeneratorLoadMode, set_generator_load!
 export EXP_CL_SLOPE, EXP_CL_MAX, EXP_PHI_DESIGN, EXP_THETA_I, EXP_TSR_DESIGN
 export ExpansionStackConfig, build_expansion_stack
@@ -80,7 +83,17 @@ export set_orbital_velocities!, orbital_damp_rope_velocities!
 export ring_safety_frame,
     ring_element_analysis,
     analyse_ring,
-    TETHER_SWL,
+    tether_swl,
+    tether_breaking_load,
+    TETHER_UTS_BRAIDED_PA,
+    TETHER_ALLOWABLE_PA,
+    T_LIFT_REF_5KW_N,
+    LIFT_LINE_EA_DESIGN_N,
+    lifter_T_ref,
+    lifter_scale_factor,
+    back_line_T_design,
+    bridle_EA,
+    scaled_back_anchor_fwd_x,
     FOS_DESIGN,
     DO_SCALE,
     E_CFRP,
@@ -106,7 +119,8 @@ export SimFrame,
 export build_dashboard, build_dashboard_v2
 # Dashboard v2 panels (extracted, layout-agnostic) + shared helpers
 export DashboardPalette, fos_str
-export ring_health!, tension_chain!, torque_chain!, rotor_gauges!, twist_view!, config_panel!
+export ring_health!,
+    tension_chain!, torque_chain!, rotor_gauges!, twist_view!, config_panel!
 
 # Soft-ramp k_mppt controller
 export RampState, IDLE, RAMPING, HOLDING
@@ -127,9 +141,15 @@ export OPT_DESIGN_LOAD_FACTOR
 export M_BLADE_REF_KG   # unified blade-mass law reference (2026-08-22)
 # Closed-form beam sizing (R7, 2026-09-10): the load-derived replacement for the
 # four free beam genes.
-export size_beams_closed_form, BeamSizing, solve_ring_Do, HELIX_LOAD_FACTOR,
-    MIN_RING_DO_M, SIZING_FOS_MARGIN,
-    tube_wall_thickness, ring_beam_mass, knuckle_mass_at_ring
+export size_beams_closed_form,
+    BeamSizing,
+    solve_ring_Do,
+    HELIX_LOAD_FACTOR,
+    MIN_RING_DO_M,
+    SIZING_FOS_MARGIN,
+    tube_wall_thickness,
+    ring_beam_mass,
+    knuckle_mass_at_ring
 
 # TRPT v2: enriched axial-profile family + 12-DoF search space (Phase A of cartography)
 export AxialProfile,
@@ -156,9 +176,23 @@ export TRPT_V10_DIM, search_bounds_v10, design_from_vector_v10, objective_v10
 export TRPT_V11_DIM, search_bounds_v11, objective_v11
 export objective_v11_warmstart, warmstart_with_k_bracket, v11_fitness
 export evaluate_ramp, RAMP_CHUNK_S, RAMP_MAX_CHUNKS, RAMP_WINDOW_S
-export objective_v12, objective_v12_warmstart, warmstart_with_k_bracket_v12, objective_v12_ramp, v12_fitness, mass_min_fitness
+export objective_v12,
+    objective_v12_warmstart,
+    warmstart_with_k_bracket_v12,
+    objective_v12_ramp,
+    v12_fitness,
+    mass_min_fitness
 # Shared windowed evaluator (2026-08-09 consolidation)
-export ObjectiveConfig, ObjectiveResult, evaluate_windowed, structural_pass_v10, with_k_bracket, twist_collapse_check, tip_speed_sanity_ok, TIP_SPEED_CEILING_MPS, rotor_betz_ok, ROPE_BREAK_STRAIN
+export ObjectiveConfig,
+    ObjectiveResult,
+    evaluate_windowed,
+    structural_pass_v10,
+    with_k_bracket,
+    twist_collapse_check,
+    tip_speed_sanity_ok,
+    TIP_SPEED_CEILING_MPS,
+    rotor_betz_ok,
+    ROPE_BREAK_STRAIN
 # Rotor → system-ring mapping (single authority)
 export expansion_params_from_rotors
 export objective_feasibility

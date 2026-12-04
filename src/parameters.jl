@@ -522,7 +522,9 @@ function params_v6_50kw()::SystemParams
         0.4 * mass_factor,                       # m_ring (kg)
         11.0 / 8.0 * mass_factor,                # m_blade (kg)
     )
-    aero = AeroSpec(base.rho, site_wind(base.h_ref * geom_scale), base.h_ref * geom_scale, base.cp)
+    aero = AeroSpec(
+        base.rho, site_wind(base.h_ref * geom_scale), base.h_ref * geom_scale, base.cp
+    )
     ctrl = ControlSpec(
         base.i_pto * mass_factor * geom_scale^2,
         base.k_mppt * (50.0 / 10.0)^2.5,
@@ -637,11 +639,14 @@ function mass_scale(
     back = BackLineSpec(
         base.EA_back_line * geom_scale,    # stiffness scales with cross-section
         base.c_back_line * geom_scale,    # damping scales with line length
-        # The ground-anchor downwind offset is a PLACEMENT, not a dimension:
-        # it does not scale.  FIELD RULING (Rod, 2026-09-22).  Scaling it here
-        # is what pushed the 5 kW / 18.8 m campaign build to 6.901 m and locked
-        # island 1's back line on its hard stop.  See BACK_ANCHOR_FWD_X_M.
-        base.back_anchor_fwd_x,               # forward offset does NOT scale
+        # The ground-anchor downwind offset is a PLACEMENT, not a dimension.
+        # Under geom_scale it does NOT scale (field ruling, Rod, 2026-09-22:
+        # scaling it here pushed the 5 kW / 18.8 m campaign build to 6.901 m
+        # and locked island 1's back line on its hard stop).  At LIFTER scale
+        # the placement DOES scale with tether length to preserve the back-line
+        # angle geometry (founder ruling, 2026-12-03) — applied at the
+        # geometry sites via `scaled_back_anchor_fwd_x`, never here.
+        base.back_anchor_fwd_x,               # forward offset does NOT scale under geom_scale
         base.backline_payout,                  # payout does not scale
     )
     return SystemParams(geo, mat, aero, ctrl, back)
