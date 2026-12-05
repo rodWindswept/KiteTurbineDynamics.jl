@@ -152,6 +152,12 @@ balance on the pre-settle state (the placement already solved it onto balance)
 and regulates to that during settle, instead of the design constant; the
 existing end-of-settle handoff still re-anchors on the settled state. The drum
 stays live throughout, so the 2026-12-04 compliance lesson is preserved.
+Follow-up (same day, campaign v6): at the placed geometry the cyan line reads
+~zero tension, so the pre-settle measure overstates the back-line share and
+still reels the anchor down (~8° on the auto-lifter anchor rows). The
+pre-settle handoff now carries the DESIGN cyan preload
+(`design_preload_from_sky_anchor`) as a `cyan_T` kwarg; the end-of-settle
+re-anchor keeps the live read.
 
 **Status.** Active. Implemented in `src/active_winch.jl` and
 `src/initialization.jl`; unit tests updated (`test/test_active_winch_*.jl`).

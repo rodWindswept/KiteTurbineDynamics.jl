@@ -80,6 +80,10 @@ steep-angle floor, not a winch fault.
    handoff still re-anchors. The drum stays LIVE through the settle. The
    2026-12-04 freeze experiment showed a locked drum pins the anchor onto a
    slack branch. Do not re-freeze it.
+   Refinement (same day): at the placed geometry the cyan line reads ~zero, so
+   the pre-settle handoff now carries the DESIGN cyan preload
+   (`design_preload_from_sky_anchor`) through a `cyan_T` kwarg. The
+   end-of-settle re-anchor keeps the live read.
 
 Unit tests updated: `test/test_active_winch_audit.jl` (the diameter law has a
 new signature `lift_chain_diameter(d_ref, T_N, n_legs)`) and
