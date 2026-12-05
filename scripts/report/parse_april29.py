@@ -5,9 +5,11 @@
 #      tip speed -> scripts/results/april29_anchor.csv + wind-binned stats.
 #   2. Arduino log ("29April all data.csv"): the PTO tension channel on the
 #      ground station (Ten-g, grams-force from the load cell at the power
-#      take-off — Rod, 2026-12-05: NOT the lifter line; the mast arrangement
-#      held the lifter side fixed) with tip speed, TSR, TSR set, generator
-#      current, TTR and TTR set -> scripts/results/april29_pto.csv.
+#      take-off — Rod, 2026-12-05: NOT the lifter line; the lifter-side
+#      tension was fixed by the weight in the bucket hung over the pulley at
+#      the top of the mast — a rough field measurement, still useful) with
+#      tip speed, TSR, TSR set, generator current, TTR and TTR set
+#      -> scripts/results/april29_pto.csv.
 import csv, re, sys, zipfile
 
 XLSX = "/home/rod/Documents/kites/Test Data/2020 April 29 Mast Mount 6 rotor test/29 April 2020 all data and analysis.xlsx"

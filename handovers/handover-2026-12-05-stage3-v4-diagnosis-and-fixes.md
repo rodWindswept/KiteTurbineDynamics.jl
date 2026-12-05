@@ -93,8 +93,11 @@ on the fixed engine: 4628/4628 PASS (4m02s). The acceptance file
   `~/Documents/kites/Test Data/2020 April 29 Mast Mount 6 rotor test/29April
   all data.csv` (and `29April mast maount control.csv`). Its
   `Ten-g_genA_TTR_TTRset` channel is **tension measured at the PTO on the
-  ground station** (Rod, 2026-12-05). It is NOT the lifter line. The mast
-  arrangement held the lifter side fixed.
+  ground station** (Rod, 2026-12-05). It is NOT the lifter line. The weight
+  in the bucket (hung over the pulley at the top of the mast) fixed the
+  lifter-side tension. The field reading was rough but useful.
+  More detail: the test-data folder, the PhD thesis of Oliver Faull, or the
+  records that Rod keeps.
 
 - Range 2,938 to 108,118 grams-force. Median 78,508 g, mean 73,455 g. That is
   about 770 N median, 720 N mean, 28.8 N to 1,060 N. It rises with wind: 707 N

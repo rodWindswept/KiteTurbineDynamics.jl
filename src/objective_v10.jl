@@ -258,9 +258,11 @@ function _decode_v10_14(
 
     # Rotor placement (x[10] = rotor_mask proxy)
     if rotor_count_mode
-        # 1/2/3 concurrent top rotors (2026-08-25): re-interpret x10 as a count.
-        # The bitmask decode stays untouched for the legacy/static path.
-        n_rotors = clamp(round(Int, x[10]), 1, 3)
+        # 1/2/3/4 concurrent top rotors (2026-08-25; extended to 4 on
+        # 2026-12-05 — Rod's Stage 4 trend-curve request).  Re-interpret
+        # x10 as a count.  The bitmask decode stays untouched for the
+        # legacy/static path.
+        n_rotors = clamp(round(Int, x[10]), 1, 4)
         mask = UInt16(0)
         positions_raw = collect(1:n_rotors)   # positions 1..n_rotors from the hub
     else
@@ -281,7 +283,7 @@ function _decode_v10_14(
         # (target_Lr·r_top).  The min-rotor-spacing (frac·2·r_rotor) is a CHECK
         # below, not the harvest length.
         if rotor_count_mode
-            n_rotors = clamp(round(Int, x[10]), 1, 3)
+            n_rotors = clamp(round(Int, x[10]), 1, 4)
             harvest_length = (n_rotors - 1) * design.target_Lr * design.r_hub
         end
         cone_length = (design.r_hub - design.r_bottom) / tan(deg2rad(cone_slope_deg))

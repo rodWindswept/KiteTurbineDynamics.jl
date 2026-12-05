@@ -77,7 +77,7 @@ function seed_genome_x()
     # The integer genes are x[4] = n_lines and x[6] = rotor_count.  See
     # DECISIONS.md, and settle_case_builders.jl:40-41 which already had it right.
     xr[4] = Float64(round(Int, clamp(xr[4], 3, 16)))   # n_lines
-    xr[6] = Float64(round(Int, clamp(xr[6], 1, 3)))    # rotor_count_mode: {1,2,3}
+    xr[6] = Float64(round(Int, clamp(xr[6], 1, 4)))    # rotor_count_mode: {1,2,3,4}
     return xr
 end
 

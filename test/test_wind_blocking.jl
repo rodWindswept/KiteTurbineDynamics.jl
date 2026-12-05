@@ -19,26 +19,54 @@ const BF = 0.85^(1 / 3)   # ≈ 0.9473 — 0.85× power under P ∝ v³
 # Daisy 1.5 kW → 5 kW at 18.8 m (mirrors run_v13_5kw_masslift.jl).
 function params_5kw_188()
     p2 = params_daisy()
-    geo = GeometrySpec(p2.elevation_angle, p2.lifter_elevation, p2.rotor_radius,
-        18.8, p2.trpt_hub_radius, p2.trpt_rL_ratio, p2.n_lines, p2.n_rings, p2.n_blades)
+    geo = GeometrySpec(
+        p2.elevation_angle,
+        p2.lifter_elevation,
+        p2.rotor_radius,
+        18.8,
+        p2.trpt_hub_radius,
+        p2.trpt_rL_ratio,
+        p2.n_lines,
+        p2.n_rings,
+        p2.n_blades,
+    )
     mat = MaterialSpec(p2.tether_diameter, p2.e_modulus, p2.m_ring, p2.m_blade)
     aero = AeroSpec(p2.rho, p2.v_wind_ref, p2.h_ref, p2.cp)
-    ctrl = ControlSpec(p2.i_pto, p2.k_mppt, p2.p_rated_w, p2.β_min, p2.β_max, p2.β_rate_max, p2.kp_elev)
-    back = BackLineSpec(p2.EA_back_line, p2.c_back_line, p2.back_anchor_fwd_x, p2.backline_payout)
-    return override_params(mass_scale(SystemParams(geo, mat, aero, ctrl, back), 1.5, 5.0); tether_length=18.8)
+    ctrl = ControlSpec(
+        p2.i_pto, p2.k_mppt, p2.p_rated_w, p2.β_min, p2.β_max, p2.β_rate_max, p2.kp_elev
+    )
+    back = BackLineSpec(
+        p2.EA_back_line, p2.c_back_line, p2.back_anchor_fwd_x, p2.backline_payout
+    )
+    return override_params(
+        mass_scale(SystemParams(geo, mat, aero, ctrl, back), 1.5, 5.0); tether_length=18.8
+    )
 end
 
 function decode_seed(; rotor_count=3.0, blocking_factor=BF)
-    x = [0.06, 0.01, 1.0, 1.0, 2.775, 0.575, 2.0, 6.0, 0.0,
-         rotor_count, 0.0, 0.0, 0.7, 0.7]
+    x = [0.06, 0.01, 1.0, 1.0, 2.775, 0.575, 2.0, 6.0, 0.0, rotor_count, 0.0, 0.0, 0.7, 0.7]
     return KiteTurbineDynamics.design_from_vector_v10(
-        x, PROFILE_ELLIPTICAL, params_5kw_188(); power_W=5000.0,
-        cylinder_cone=true, rotor_count_mode=true,
-        power_split=0.6, cone_slope_deg=22.0,
-        rotor_spacing_frac=0.8, blocking_factor=blocking_factor)
+        x,
+        PROFILE_ELLIPTICAL,
+        params_5kw_188();
+        power_W=5000.0,
+        cylinder_cone=true,
+        rotor_count_mode=true,
+        power_split=0.6,
+        cone_slope_deg=22.0,
+        rotor_spacing_frac=0.8,
+        blocking_factor=blocking_factor,
+    )
 end
 
 @testset "wind blocking — decode direction (downstream = upper rotors)" begin
+    # 4 rotors (2026-12-05): the three upper rotors are downstream (blocked);
+    # the lowest rotor sees freestream.  The count gene must accept 4 — the
+    # 2026-08-25 clamp capped it at 3 and hid the trend curve.
+    dec4 = decode_seed(; rotor_count=4.0)
+    @test dec4.n_active == 4
+    @test [r.wind_factor for r in dec4.rotors] ≈ [BF, BF, BF, 1.0] atol=1e-12
+
     # 3 rotors: hub (top) + middle are downstream (blocked); bottom is upstream.
     dec3 = decode_seed(; rotor_count=3.0)
     @test dec3.n_active == 3
@@ -104,12 +132,19 @@ end
     dec0 = decode_seed(; rotor_count=3.0)
     x = [0.06, 0.01, 1.0, 1.0, 2.775, 0.575, 2.0, 6.0, 0.0, 3.0, 0.0, 22.0, 0.7, 0.7]
     dec22 = KiteTurbineDynamics.design_from_vector_v10(
-        x, PROFILE_ELLIPTICAL, params_5kw_188(); power_W=5000.0,
-        cylinder_cone=true, rotor_count_mode=true,
-        power_split=0.6, cone_slope_deg=22.0,
-        rotor_spacing_frac=0.8, blocking_factor=BF)
+        x,
+        PROFILE_ELLIPTICAL,
+        params_5kw_188();
+        power_W=5000.0,
+        cylinder_cone=true,
+        rotor_count_mode=true,
+        power_split=0.6,
+        cone_slope_deg=22.0,
+        rotor_spacing_frac=0.8,
+        blocking_factor=BF,
+    )
     @test KiteTurbineDynamics.lowest_rotor_clearance(dec22) <
-          KiteTurbineDynamics.lowest_rotor_clearance(dec0)
+        KiteTurbineDynamics.lowest_rotor_clearance(dec0)
 end
 
 @testset "RotorSpecV10 — 8-arg legacy constructor defaults wind_factor=1.0" begin
