@@ -7,10 +7,11 @@
 #   (1) RED-GREEN: `PassiveBungeeBackline()` and `nothing` produce BIT-FOR-BIT
 #       identical ODE windows on identical fixtures — the legacy element is
 #       preserved exactly by the dispatch.
-#   (2) The settle carries the winch FROZEN and hands it off on the settled
-#       state: the force-balance set point reproduces the settled elastic
-#       back-line tension (ratio-1 in the ODE settle, not just the static
-#       split).
+#   (2) The settle carries the winch LIVE, handed off on the pre-settle state
+#       (the measured force balance — not the design constant) and re-anchored
+#       on the settled state: the set point reproduces the settled elastic
+#       back-line tension and the drum's settle travel is a small trim
+#       (2026-12-05, DECISIONS.md).
 #   (3) The ODE window steps the two loops: T_el tracks T_set, drum state
 #       stays inside its bounds, n_slack = 0 at the operating point, and the
 #       pitch-depower driver cooperates (payout grows, never unloads).
@@ -55,7 +56,13 @@ end
     dt = KTD.stable_dt_for_system(sys_a, p)
     # The explicit passive model marker vs the legacy `nothing` path.
     run_canonical_sim!(
-        u_a, sys_a, p, wf, 10_000, dt; lift_device=lift_a,
+        u_a,
+        sys_a,
+        p,
+        wf,
+        10_000,
+        dt;
+        lift_device=lift_a,
         backline=KTD.PassiveBungeeBackline(),
     )
     run_canonical_sim!(u_b, sys_b, p, wf, 10_000, dt; lift_device=lift_b)
@@ -75,19 +82,22 @@ end
 
     # The handoff anchors the set point to the machine's own balance (the
     # force-balance law at the settled state), floors T_min at 0.2·T_set0, and
-    # holds the SETTLED elevation — the trim never drifts the operating point.
+    # holds the settled HUB elevation — the same node `beta_live` reads — so
+    # the trim never drifts the operating point (2026-12-05).
     @test dev.T_set0 > 0.5 * KTD.back_line_T_design(lift, p)
     @test dev.T_set0 < 1.5 * KTD.back_line_T_design(lift, p)
     @test dev.T_min ≈ max(0.2 * dev.T_set0, KTD.ACTIVE_WINCH_T_MIN_FLOOR_N) rtol = 1e-12
-    sky_gid = sys.sky_anchor_id
-    sa = u[(3 * (sky_gid - 1) + 1):(3 * sky_gid)]
-    @test dev.beta_target ≈ atan(sa[3], sqrt(sa[1]^2 + sa[2]^2)) rtol = 1e-9
+    hub_gid = sys.rotor.node_id
+    hub = u[(3 * (hub_gid - 1) + 1):(3 * hub_gid)]
+    @test dev.beta_target ≈ atan(hub[3], sqrt(hub[1]^2 + hub[2]^2)) rtol = 1e-9
 
-    # The drum regulated to the design tension through the settle (the back
+    # The drum regulated to the measured balance through the settle (the back
     # line keeps its compliance): the drum state is consistent with a taut
     # line, not the stiff-law slack branch.
     EA_use = p.EA_back_line * KTD.lifter_scale_factor(lift, p)
     back_ax = p.tether_length * cos(p.elevation_angle) + KTD.scaled_back_anchor_fwd_x(p)
+    sky_gid = sys.sky_anchor_id
+    sa = u[(3 * (sky_gid - 1) + 1):(3 * sky_gid)]
     b_dist = sqrt((sa[1] - back_ax)^2 + sa[2]^2 + sa[3]^2)
     T_el_settled = KTD.active_winch_tension(dev, b_dist, L0, EA_use)
     @test T_el_settled > 0.5 * KTD.back_line_T_design(lift, p)   # taut, not slack
@@ -104,10 +114,19 @@ end
     dt = KTD.stable_dt_for_system(sys, p)
     # The repo's own measurement protocol (shortened for the fast suite):
     # settle → relax → window, with rope-break armed on the window.
-    run_canonical_sim!(u, sys, p, wf, round(Int, 1.0 / dt), dt; lift_device=lift, backline=dev)
     run_canonical_sim!(
-        u, sys, p, wf, round(Int, 1.0 / dt), dt;
-        lift_device=lift, backline=dev, breaks_enabled=true,
+        u, sys, p, wf, round(Int, 1.0 / dt), dt; lift_device=lift, backline=dev
+    )
+    run_canonical_sim!(
+        u,
+        sys,
+        p,
+        wf,
+        round(Int, 1.0 / dt),
+        dt;
+        lift_device=lift,
+        backline=dev,
+        breaks_enabled=true,
     )
 
     # The tension loop holds the set point (a few per cent tracking lag on a

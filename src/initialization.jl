@@ -2519,6 +2519,16 @@ function settle_to_operational_state(
     # visible power swings in the first ~2 s of every scenario rerun.
     # With orbital damping, the settle trains positions AND velocities to be
     # mutually consistent, so the first simulation frame is already smooth.
+    # ── Active-winch settle handoff (2026-12-05, DECISIONS.md) ─────────────
+    # Hand off BEFORE the settle loop: the drum regulates to the measured
+    # force balance instead of the design constant, so the settle reel-in is
+    # a small trim, not a ~2 m pull-down.  The drum stays live throughout
+    # (a locked drum pinned the anchor onto a slack branch — 2026-12-04);
+    # the end-of-settle handoff still re-anchors on the settled state.
+    if backline isa ActiveWinchBackline && !backline.handoff_done
+        initialize_active_winch!(backline, u_start, sys, p, lift_device, wind_fn)
+    end
+
     let
         du2 = zeros(Float64, length(u_start))
         wind_use = wind_fn === nothing ? (pos, t) -> zeros(3) : wind_fn

@@ -317,9 +317,9 @@ function initialize_active_winch!(
         (0.0, 0.0)
     else
         begin
-        _, T, el_deg = lift_force_steady(lift_device, p.rho, v_hmag, p)
-        T, deg2rad(el_deg)
-    end
+            _, T, el_deg = lift_force_steady(lift_device, p.rho, v_hmag, p)
+            T, deg2rad(el_deg)
+        end
     end
 
     m_sa = sys.nodes[sky_gid].mass
@@ -333,7 +333,12 @@ function initialize_active_winch!(
     dev.T_set0 = T_set0
     dev.T_set = T_set0
     dev.T_min = max(ACTIVE_WINCH_T_MIN_FRAC * T_set0, ACTIVE_WINCH_T_MIN_FLOOR_N)
-    dev.beta_target = atan(sa_pos[3], sqrt(sa_pos[1]^2 + sa_pos[2]^2))
+    # The HUB elevation — the same node `beta_live` reads in `ring_forces.jl`
+    # (2026-12-05, DECISIONS.md).  The sky anchor sits 3–6° above the hub, so
+    # targeting it gave the trim a permanent negative error that bled T_set
+    # down and collapsed the top-ring factor of safety at the mid rungs.
+    hub_pos = @view u[(3 * (sys.rotor.node_id - 1) + 1):(3 * sys.rotor.node_id)]
+    dev.beta_target = atan(hub_pos[3], sqrt(hub_pos[1]^2 + hub_pos[2]^2))
     dev.elev_err_lp = 0.0
     dev.v_winch = 0.0
     dev.handoff_done = true
@@ -376,14 +381,20 @@ function lift_line_damping_audit(c_ref::Float64, dev, p::SystemParams)
 end
 
 """
-    lift_chain_diameter(d_ref, dev, p) → m
+    lift_chain_diameter(d_ref, T_design_N, n_legs) → m
 
-√(T/UTS) section law — the tether-diameter family (test_tether_swl.jl): the
-member's design tension scales ∝ s, so the diameter scales ∝ √s.
-Ratio-1 at the 5 kW anchor.
+Strength-sized line diameter on the tether family's law: the FoS-2 HMPE
+allowable (`TETHER_ALLOWABLE_PA`) over the leg's share of the design tension,
+floored at the handling reference `d_ref`.  Replaces the `d_ref·√s` law
+(2026-12-05, DECISIONS.md): the anchor references are handling minimums, not
+strength sizes, and scaling them made the rotating bridles 18–44 mm hawsers
+whose drag cost 11–22 % of the rotor power at lifter scale.  Ratio-1 at the
+5 kW anchor (the strength size sits below the handling floor there).
 """
-function lift_chain_diameter(d_ref::Float64, dev, p::SystemParams)
-    return d_ref * sqrt(lifter_scale_factor(dev, p))
+function lift_chain_diameter(d_ref::Float64, T_design_N::Float64, n_legs::Int)
+    T_leg = T_design_N / max(n_legs, 1)
+    d_strength = 2.0 * sqrt(max(T_leg, 0.0) / (pi * TETHER_ALLOWABLE_PA))
+    return max(d_ref, d_strength)
 end
 
 """
@@ -400,8 +411,13 @@ function apply_lift_chain_audit!(sys::KiteTurbineSystem, p::SystemParams, lift_d
     sys.nodes[sys.sky_anchor_id] = SkyAnchorNode(sys.sky_anchor_id, m_sa)
     c_b = lift_line_damping_audit(BRIDLE_C_DAMP_N_S, lift_device, p)
     c_c = lift_line_damping_audit(CYAN_C_DAMP_N_S, lift_device, p)
-    d_b = lift_chain_diameter(BRIDLE_DIAM_DESIGN_M, lift_device, p)
-    d_c = lift_chain_diameter(CYAN_DIAM_DESIGN_M, lift_device, p)
+    # Strength sizes (2026-12-05): the lifter's design tension split over the
+    # legs — bridles share `T_lift` over the cone (`p.n_lines` legs), the cyan
+    # carries it on one line.  Floored at the handling references, so the
+    # 5 kW anchor and the no-lift path stay bit-preserved.
+    T_lift = lift_device === nothing ? 0.0 : lifter_T_ref(lift_device, p)
+    d_b = lift_chain_diameter(BRIDLE_DIAM_DESIGN_M, T_lift, p.n_lines)
+    d_c = lift_chain_diameter(CYAN_DIAM_DESIGN_M, T_lift, 1)
     newsegs = RopeSubSegment[]
     for ss in sys.sub_segs
         na, nb = ss.end_a.node_id, ss.end_b.node_id

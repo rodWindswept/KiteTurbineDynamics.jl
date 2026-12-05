@@ -8,7 +8,8 @@
 # the passive path stays bit-preserved):
 #   m_node  = m_ref·s·(18.8/L_tether)        impedance-matched mass: ω_n bounded
 #   c_damp  = c_ref·s·√(18.8/L_tether)       ζ = c/(2√(k·m)) scale-invariant
-#   d       = d_ref·√s                        √(T/UTS) section law
+#   d       = strength(T_lift/n_legs) floored at d_ref (FoS-2 HMPE area law,
+#                                             the tether family's — 2026-12-05)
 #   CYAN_L0 = 5.0 m                           KEPT — a cut rope length, geometry
 #   stable_dt_for_system                      audited, LEFT AS-IS: with the
 #                                             audited masses the lift-chain
@@ -39,8 +40,8 @@ anchor_dev(T) = StackedLifterParams(T, 11.0, 70.0, 1.5, 0.0, 0.0, 0.0, 25.0, tru
 
     @test KTD.lift_node_mass(0.3, dev1, p) ≈ 0.3 rtol = 1e-12
     @test KTD.lift_line_damping_audit(500.0, dev1, p) ≈ 500.0 rtol = 1e-12
-    @test KTD.lift_chain_diameter(0.002, dev1, p) ≈ 0.002 rtol = 1e-12
-    @test KTD.lift_chain_diameter(0.003, dev1, p) ≈ 0.003 rtol = 1e-12
+    @test KTD.lift_chain_diameter(0.002, KTD.lifter_T_ref(dev1, p), 4) ≈ 0.002 rtol = 1e-12
+    @test KTD.lift_chain_diameter(0.003, KTD.lifter_T_ref(dev1, p), 1) ≈ 0.003 rtol = 1e-12
 
     # The audit itself is a strict no-op on the anchor machine.
     sys, u0, _, lift, _ = build_case(nothing, nothing)
@@ -61,12 +62,29 @@ end
     @test KTD.lift_node_mass(0.3, dev10, p_big) ≈ 0.3 * 10.0 * (18.8 / 95.0) rtol = 1e-12
     @test KTD.lift_line_damping_audit(500.0, dev10, p_big) ≈
         500.0 * 10.0 * sqrt(18.8 / 95.0) rtol = 1e-12
-    @test KTD.lift_chain_diameter(0.002, dev10, p_big) ≈ 0.002 * sqrt(10.0) rtol = 1e-12
+    # The strength law (2026-12-05): per-leg FoS-2 HMPE area sizing, floored at
+    # the handling reference.  At s = 10 the strength sizes still sit below the
+    # floors; at Falcon / 200 kN class they exceed them — without hawsers.
+    d_expect(T, n, d_ref) = max(d_ref, 2.0 * sqrt((T / n) / (pi * KTD.TETHER_ALLOWABLE_PA)))
+    @test KTD.lift_chain_diameter(0.002, 10.0 * KTD.T_LIFT_REF_5KW_N, 4) ≈
+        d_expect(10.0 * KTD.T_LIFT_REF_5KW_N, 4, 0.002) rtol = 1e-12
+    @test KTD.lift_chain_diameter(0.002, 10.0 * KTD.T_LIFT_REF_5KW_N, 4) ≈ 0.002 rtol =
+        1e-12
+    @test KTD.lift_chain_diameter(0.002, 34_335.0, 6) > 0.003      # Falcon bridle leg
+    @test KTD.lift_chain_diameter(0.002, 34_335.0, 6) < 0.006
+    @test KTD.lift_chain_diameter(0.003, 34_335.0, 1) ≈ d_expect(34_335.0, 1, 0.003) rtol =
+        1e-12                  # Falcon cyan
+    @test KTD.lift_chain_diameter(0.002, 200_000.0, 6) < 0.012     # no hawsers at 200 kN
 
     # ζ is scale-invariant under the laws: c/(2√(k·m)) with k ∝ EA ∝ s,
     # m ∝ s·18.8/L, c ∝ s·√(18.8/L) — identical at every rung.
     zeta(m, c, EA, L) = c / (2.0 * sqrt(EA * m / L))
-    z1 = zeta(KTD.lift_node_mass(0.3, dev10, p), KTD.lift_line_damping_audit(500.0, dev10, p), 500_000.0 * 10.0, 5.0)
+    z1 = zeta(
+        KTD.lift_node_mass(0.3, dev10, p),
+        KTD.lift_line_damping_audit(500.0, dev10, p),
+        500_000.0 * 10.0,
+        5.0,
+    )
     z0 = zeta(0.3, 500.0, 500_000.0, 5.0)
     @test z1 ≈ z0 rtol = 1e-12
 
@@ -98,12 +116,18 @@ end
             (na == sys.sky_anchor_id && nb == sys.bearing_id)
         if is_bridle
             n_lift += 1
-            @test ss.c_damp ≈ KTD.lift_line_damping_audit(KTD.BRIDLE_C_DAMP_N_S, lift, p) rtol = 1e-12
-            @test ss.diameter ≈ KTD.lift_chain_diameter(KTD.BRIDLE_DIAM_DESIGN_M, lift, p) rtol = 1e-12
+            @test ss.c_damp ≈ KTD.lift_line_damping_audit(KTD.BRIDLE_C_DAMP_N_S, lift, p) rtol =
+                1e-12
+            @test ss.diameter ≈ KTD.lift_chain_diameter(
+                KTD.BRIDLE_DIAM_DESIGN_M, KTD.lifter_T_ref(lift, p), p.n_lines
+            ) rtol = 1e-12
         elseif is_cyan
             n_lift += 1
-            @test ss.c_damp ≈ KTD.lift_line_damping_audit(KTD.CYAN_C_DAMP_N_S, lift, p) rtol = 1e-12
-            @test ss.diameter ≈ KTD.lift_chain_diameter(KTD.CYAN_DIAM_DESIGN_M, lift, p) rtol = 1e-12
+            @test ss.c_damp ≈ KTD.lift_line_damping_audit(KTD.CYAN_C_DAMP_N_S, lift, p) rtol =
+                1e-12
+            @test ss.diameter ≈ KTD.lift_chain_diameter(
+                KTD.CYAN_DIAM_DESIGN_M, KTD.lifter_T_ref(lift, p), 1
+            ) rtol = 1e-12
             @test ss.length_0 ≈ KTD.CYAN_L0_DESIGN rtol = 1e-12   # the cut length is KEPT
         end
     end

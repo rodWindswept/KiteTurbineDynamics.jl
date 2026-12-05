@@ -94,6 +94,70 @@ campaign-protocol before/after belongs to the v4 sweep.
 **Status.** Active. Lands on `stage3-lifter-scale`. Campaign v4 (the uniform
 winch architecture 5 kW to 200 kN) fires after the suites are green.
 
+## [2026-12-05] The v4 campaign diagnosis lands three active-winch corrections
+
+**Context.** Campaign v4 (41/41 rows pass, engine `9b18eefe`) moved the whole
+tension ladder to the active winch, and the v3→v4 comparison showed three
+shifts: (1) mechanical power 11–22 % lower on the 20–200 kN rows, (2) the
+1.5–10 kN rows settled 2.3–4.0° lower with peak tether loads 9.5–19.3 % higher
+and `ladder_1.5kN_v11` ring factor of safety down from 15.94 to 3.34, and (3)
+residual slack on the Falcon elevation rows. A three-point diagnostic
+(`diag_v4.jl`, engine `b1212907`) measured each shift by ablation. Rod's
+objection — static back-line drag cannot cost rotor power, the back line does
+not rotate — was confirmed: the power drop is all rotating bridle drag.
+
+**Finding 1 — the lift-chain diameter law manufactured hawsers.** The §6 audit
+sized the bridle and cyan diameters as `d_ref·√s` with the 2 mm/3 mm anchor
+references. Those references are handling minimums (factor of safety ≈ 42 at
+the anchor), not strength sizes; scaling them by √s carried the oversizing to
+every rung. The rotating top-hub bridles reached 18.2 mm on Falcon (shaft
+tether 5.5 mm) and 43.9 mm at 200 kN (shaft tether 12 mm) — 13× the cross
+section of the tethers that carry the same load, and the spinning-line drag
+cost 11.5 % power on Falcon and 21.7 % at 200 kN. Restoring 2 mm bridles
+returned power to +1.3 %/+1.7 % above v3 at identical elevation and payout.
+
+**Decided 1 — strength-size the lift chain, per leg, on the tether family's
+law.** `lift_chain_diameter` becomes the FoS-2 HMPE area law the tether family
+uses (`TETHER_ALLOWABLE_PA`): each line is rated for the sized lifter's design
+tension (`lifter_T_ref`) split over its legs, floored at the handling
+references. Bridles: `T_lift/n_lines` per leg; cyan: `T_lift` on one line.
+Ratio-1 at the 5 kW anchor by construction (the strength sizes sit below the
+handling floors there), so the acceptance trio is bit-preserved. Falcon
+bridles land at ≈ 3.2 mm and cyan ≈ 7.9 mm — near the tether family, and the
+residual spinning-line drag is the physically real cost of real lines.
+
+**Finding 2 — the trim loop read the hub and targeted the sky anchor.**
+`initialize_active_winch!` set `beta_target` from the sky-anchor position
+(28.1° on `ladder_1.5kN_v11`) while `compute_ring_forces!` feeds `beta_live`
+from the hub ring (25.1°). The permanent 3.0° error bled `T_set` down
+(692 → 558 N; on `anchor_5kw_th60` 114 → 52 N, and on `th70` the live
+back-line tension reached zero) and the softened line collapsed the top-ring
+factor of safety (15.94 → 3.34). With `beta_target` re-anchored to the hub
+the bleed stops (692 → 689 N) and the ring factor of safety recovers to 7.42.
+
+**Decided 2 — `beta_target` is the hub ring.** The handoff reads the same node
+`beta_live` reads (`sys.rotor.node_id`), so the trim error is zero at handoff
+and the operating point is held, not trimmed away.
+
+**Finding 3 — the settle reeled the drum in against the design constant.**
+During settle the winch regulated to `back_line_T_design` (1,154 N on
+`ladder_1.5kN_v11` against a settled balance of 692 N; 253 N against 114 N on
+`anchor_5kw_th60`) and reeled in 2.0–2.3 m before the handoff, pulling the hub
+down 5–10°. The 2026-12-04 freeze experiment showed the drum must stay live
+through the settle (a frozen drum pins the anchor onto a slack branch), so the
+drum keeps its compliance — it just must not chase the wrong set point.
+
+**Decided 3 — hand off before the settle loop.** The winch measures the force
+balance on the pre-settle state (the placement already solved it onto balance)
+and regulates to that during settle, instead of the design constant; the
+existing end-of-settle handoff still re-anchors on the settled state. The drum
+stays live throughout, so the 2026-12-04 compliance lesson is preserved.
+
+**Status.** Active. Implemented in `src/active_winch.jl` and
+`src/initialization.jl`; unit tests updated (`test/test_active_winch_*.jl`).
+Campaign v5 re-stamps the affected rows; the Falcon 34.3 kN and PN-14 60 kN
+Mode B optimisation sweep runs on the corrected engine.
+
 ## [2026-12-04] The 5 kW seed re-sizes for the A1 canonical plane (Rod ruling)
 
 **Context.** Under the A1 retirement of the synthetic tilt the S2-fold seed

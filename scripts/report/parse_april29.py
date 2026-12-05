@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
-# parse_april29.py — stdlib-only parser for the 2021 merged workbook:
-# extracts anemometer wind, SRM power, cadence, controller rpm, tip speed
-# into scripts/results/april29_anchor.csv + wind-binned stats.
+# parse_april29.py — stdlib-only parser for the 2021 merged workbook and the
+# raw Arduino log:
+#   1. merged workbook: anemometer wind, SRM power, cadence, controller rpm,
+#      tip speed -> scripts/results/april29_anchor.csv + wind-binned stats.
+#   2. Arduino log ("29April all data.csv"): the PTO tension channel on the
+#      ground station (Ten-g, grams-force from the load cell at the power
+#      take-off — Rod, 2026-12-05: NOT the lifter line; the mast arrangement
+#      held the lifter side fixed) with tip speed, TSR, TSR set, generator
+#      current, TTR and TTR set -> scripts/results/april29_pto.csv.
 import csv, re, sys, zipfile
 
 XLSX = "/home/rod/Documents/kites/Test Data/2020 April 29 Mast Mount 6 rotor test/29 April 2020 all data and analysis.xlsx"
 OUT = "/home/rod/Documents/GitHub/KiteTurbineDynamics.jl/scripts/results/april29_anchor.csv"
+ARDUINO_CSV = "/home/rod/Documents/kites/Test Data/2020 April 29 Mast Mount 6 rotor test/29April all data.csv"
+OUT_PTO = "/home/rod/Documents/GitHub/KiteTurbineDynamics.jl/scripts/results/april29_pto.csv"
+G_TO_N = 9.80665 / 1000.0
 
 z = zipfile.ZipFile(XLSX)
 # shared strings — concatenate rich-text runs within each <si> entry
@@ -98,3 +107,52 @@ for b in sorted(bins):
     ps = bins[b]
     print(f"{b:7.2f} | {len(ps):4d} | {sum(ps)/len(ps):7.1f} | "
           f"{(sum((x - sum(ps)/len(ps))**2 for x in ps)/len(ps))**0.5:6.1f}")
+
+# ── 2. The Arduino log — PTO tension channel (ground station) ──────────────
+# Fixed column positions (the serial print format is label, value, label,
+# value… — 0-based): 4 wind, 5 tip speed, 6 TSR, 7 TSR set, 9 Ten-g, 10 genA,
+# 11 TTR, 12 TTR set, 14 Amax.
+with open(ARDUINO_CSV, newline="") as f:
+    ard = list(csv.reader(f))[1:]   # drop the label header row
+
+pto = []
+for r in ard:
+    if len(r) < 15:
+        continue
+    try:
+        wind = float(r[4])
+        tip = float(r[5])
+        tsr = float(r[6])
+        tsr_set = float(r[7])
+        ten_g = float(r[9])
+        gen_a = float(r[10])
+        ttr = float(r[11])
+        ttr_set = float(r[12])
+        amax = float(r[14])
+    except (ValueError, IndexError):
+        continue
+    pto.append((wind, tip, tsr, tsr_set, ten_g, G_TO_N * ten_g, gen_a, ttr, ttr_set, amax))
+
+with open(OUT_PTO, "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow([
+        "wind_ms", "tip_ms", "tsr", "tsr_set", "pto_tension_g", "pto_tension_N",
+        "gen_a", "ttr", "ttr_set", "amax",
+    ])
+    w.writerows(pto)
+print("pto rows written:", len(pto))
+
+# PTO-tension wind-binned stats
+tbins = {}
+for wind, tip, tsr, tsr_set, tg, tn, ga, ttr, ttr_set, amax in pto:
+    b = int(wind // 0.5) * 0.5 + 0.25
+    tbins.setdefault(b, []).append(tn)
+print("pto wind_bin | n | T_N_mean | T_N_min | T_N_max")
+for b in sorted(tbins):
+    ts = tbins[b]
+    print(f"{b:11.2f} | {len(ts):4d} | {sum(ts)/len(ts):8.1f} | {min(ts):8.1f} | {max(ts):8.1f}")
+all_t = [tn for _, _, _, _, _, tn, _, _, _, _ in pto]
+all_t.sort()
+print(f"PTO tension overall: n={len(all_t)} min={all_t[0]:.1f} N "
+      f"median={all_t[len(all_t)//2]:.1f} N mean={sum(all_t)/len(all_t):.1f} N "
+      f"max={all_t[-1]:.1f} N")
