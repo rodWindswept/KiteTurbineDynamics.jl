@@ -91,6 +91,12 @@ end
     hub = u[(3 * (hub_gid - 1) + 1):(3 * hub_gid)]
     @test dev.beta_target ≈ atan(hub[3], sqrt(hub[1]^2 + hub[2]^2)) rtol = 1e-9
 
+    # The pre-settle handoff must NOT reel the anchor down: the hub settles
+    # within 2° of the design elevation (the zero-cyan read at the placed
+    # geometry reels it ~8° down — 2026-12-05, DECISIONS.md).
+    hub_elev = atan(hub[3], sqrt(hub[1]^2 + hub[2]^2))
+    @test hub_elev >= deg2rad(p.elevation_angle) - deg2rad(2.0)
+
     # The drum regulated to the measured balance through the settle (the back
     # line keeps its compliance): the drum state is consistent with a taut
     # line, not the stiff-law slack branch.

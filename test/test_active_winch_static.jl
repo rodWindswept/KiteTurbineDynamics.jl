@@ -80,7 +80,7 @@ end
     # Pinned to the re-sized seed's measured split at the placed hub (probe
     # scratch/stage3_nslack_diag/probe_wp3_tset_split.jl, 2026-12-04):
     # 387.994 N.  The law reproduces the machine's design tension.
-    @test isapprox(T_set, 387.994; rtol = 0.02)
+    @test isapprox(T_set, 387.994; rtol=0.02)
 
     # Independent cross-check: the vertical balance closes with the law's
     # T_set used as the back-line tension.
@@ -131,7 +131,8 @@ end
     @test 0.2 * dev1.T_set0 > KTD.ACTIVE_WINCH_T_MIN_FLOOR_N  # the anchor is above the floor
 
     # v_max anchors at the 5 kW machine and scales with the tether length.
-    @test dev1.v_max ≈ KTD.ACTIVE_WINCH_V_MAX_REF_MPS * (18.8 / KTD.BACK_ANCHOR_REF_L_M) rtol = 1e-12
+    @test dev1.v_max ≈ KTD.ACTIVE_WINCH_V_MAX_REF_MPS * (18.8 / KTD.BACK_ANCHOR_REF_L_M) rtol =
+        1e-12
     @test dev1.v_max == KTD.ACTIVE_WINCH_V_MAX_REF_MPS   # ratio-1 at the anchor
     p2 = override_params(p; tether_length=37.6)          # doubled length
     dev2 = KTD.ActiveWinchBackline(p2, lift; L0=2 * L0, T_set0=dev1.T_set0)
@@ -153,7 +154,9 @@ end
     s1 = KTD.lifter_scale_factor(lift, p)
     EA1 = p.EA_back_line * s1
     tau1 = dev1.c_drum * L0 / EA1
-    lift10 = StackedLifterParams(10.0 * lift.T_ref, 11.0, 70.0, 1.5, 0.0, 0.0, 0.0, 25.0, true)
+    lift10 = StackedLifterParams(
+        10.0 * lift.T_ref, 11.0, 70.0, 1.5, 0.0, 0.0, 0.0, 25.0, true
+    )
     dev_same = KTD.ActiveWinchBackline(p, lift10; L0=L0)
     EA_same = p.EA_back_line * KTD.lifter_scale_factor(lift10, p)
     tau_same = dev_same.c_drum * L0 / EA_same
@@ -169,6 +172,34 @@ end
     @test dev1.L_winch_max ≈ KTD.active_winch_max_payout(p) rtol = 1e-12
     @test dev1.L_winch_min ≈ -KTD.ACTIVE_WINCH_L_MAX_FRAC * L0 rtol = 1e-12
     @test dev1.L_winch_min < 0.0 < dev1.L_winch_max
+end
+
+@testset "active winch — the handoff accepts a design cyan preload (pre-settle)" begin
+    sys, u0, p, lift, _ = anchor_machine()
+    wf = (pos, t) -> [p.v_wind_ref, 0.0, 0.0]
+
+    # The LIVE read at the built state: the cyan sits at its cut length, so
+    # it reads ~zero and the balance overstates the back-line share — the
+    # 2026-12-05 settle reel-in bug.
+    dev_live = KTD.ActiveWinchBackline(p, lift; L0=14.2127)
+    KTD.initialize_active_winch!(dev_live, u0, sys, p, lift, wf)
+    @test dev_live.T_set0 > 0.0
+    @test dev_live.handoff_done
+
+    # The DESIGN cyan preload (the taut 2x2 at the placed hub) is much larger.
+    F_ax_rigid = KTD.design_axial_preload(sys, p, lift, u0; omega_eq=0.0, wind_fn=nothing)
+    placement = KTD.trpt_matched_place(sys, p, F_ax_rigid, 0.0, 0.0, nothing)
+    _, _, T_cyan_design = design_split(p, sys, lift, placement.ctrs[sys.n_ring])
+    @test T_cyan_design > 10.0
+
+    # The kwarg replaces the live read: the set point must come DOWN (the
+    # design preload lowers the back-line share, so the settle drum stops
+    # reeling the anchor down).
+    dev_design = KTD.ActiveWinchBackline(p, lift; L0=14.2127)
+    KTD.initialize_active_winch!(dev_design, u0, sys, p, lift, wf; cyan_T=T_cyan_design)
+    @test dev_design.T_set0 < dev_live.T_set0
+    @test dev_design.T_set0 > 0.0
+    @test dev_design.handoff_done
 end
 
 @testset "active winch — elastic member law and loud failure" begin
@@ -201,7 +232,9 @@ end
     dev.L_winch = 0.0
 
     # The T_set law itself is loud on a degenerate geometry (flat back line).
-    @test_throws ErrorException KTD.active_winch_t_set(415.0, deg2rad(70.0), 245.0, 0.5, 0.0, 0.3)
+    @test_throws ErrorException KTD.active_winch_t_set(
+        415.0, deg2rad(70.0), 245.0, 0.5, 0.0, 0.3
+    )
     # Zero-elevation sanity: with no lift and no cyan load the set point is the
     # anchor's own weight share (negative → the anchor cannot be held taut at
     # this geometry; the caller floors it — never the law's job to clamp).

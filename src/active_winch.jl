@@ -288,7 +288,8 @@ function initialize_active_winch!(
     sys::KiteTurbineSystem,
     p::SystemParams,
     lift_device::Union{Nothing, LiftDevice},
-    wind_fn::Union{Nothing, Function},
+    wind_fn::Union{Nothing, Function};
+    cyan_T::Union{Nothing, Float64}=nothing,
 )
     sky_gid = sys.sky_anchor_id
     sa_pos = @view u[(3 * (sky_gid - 1) + 1):(3 * sky_gid)]
@@ -304,11 +305,20 @@ function initialize_active_winch!(
     cyan_dir = normalize(bearing_pos .- sa_pos)
     s_cyan = -cyan_dir[3]
 
-    # Cyan-line tension at the settled state (the same read the depower uses).
-    ss_cyan = sys.sub_segs[end]
-    pa = @view u[(3 * (ss_cyan.end_a.node_id - 1) + 1):(3 * ss_cyan.end_a.node_id)]
-    pb = @view u[(3 * (ss_cyan.end_b.node_id - 1) + 1):(3 * ss_cyan.end_b.node_id)]
-    T_cyan = max(0.0, ss_cyan.EA * (norm(pb .- pa) - ss_cyan.length_0) / ss_cyan.length_0)
+    # Cyan-line tension: the live settled-state read (the same read the
+    # depower uses), or a caller-supplied DESIGN preload for the pre-settle
+    # handoff.  At the placed geometry the cyan sits at its cut length and
+    # reads ~zero, which overstates the back-line share and reels the anchor
+    # down during settle — the design preload fixes the direction
+    # (2026-12-05, DECISIONS.md).
+    T_cyan = if cyan_T === nothing
+        ss_cyan = sys.sub_segs[end]
+        pa = @view u[(3 * (ss_cyan.end_a.node_id - 1) + 1):(3 * ss_cyan.end_a.node_id)]
+        pb = @view u[(3 * (ss_cyan.end_b.node_id - 1) + 1):(3 * ss_cyan.end_b.node_id)]
+        max(0.0, ss_cyan.EA * (norm(pb .- pa) - ss_cyan.length_0) / ss_cyan.length_0)
+    else
+        max(0.0, cyan_T)
+    end
 
     wf = wind_fn === nothing ? (pos, t) -> [p.v_wind_ref, 0.0, 0.0] : wind_fn
     v_lift = wf(sa_pos, 0.0)

@@ -2525,8 +2525,26 @@ function settle_to_operational_state(
     # a small trim, not a ~2 m pull-down.  The drum stays live throughout
     # (a locked drum pinned the anchor onto a slack branch — 2026-12-04);
     # the end-of-settle handoff still re-anchors on the settled state.
+    # The pre-settle state sits at the PLACED geometry, where the cyan line
+    # reads ~zero; hand off with the DESIGN cyan preload so the balance is
+    # the true one (2026-12-05 refinement).
     if backline isa ActiveWinchBackline && !backline.handoff_done
-        initialize_active_winch!(backline, u_start, sys, p, lift_device, wind_fn)
+        T_cyan_design = if lift_device === nothing
+            0.0
+        else
+            hub_ri_ps = (sys.nodes[sys.rotor.node_id]::RingNode).ring_idx
+            r_top_ps = if isempty(sys.expansion_rotors)
+                (sys.nodes[sys.rotor.node_id]::RingNode).radius
+            else
+                sys.effective_radii[hub_ri_ps]
+            end
+            design_preload_from_sky_anchor(
+                p, lift_device; bearing_offset=bridle_bearing_offset(r_top_ps)
+            )
+        end
+        initialize_active_winch!(
+            backline, u_start, sys, p, lift_device, wind_fn; cyan_T=T_cyan_design
+        )
     end
 
     let
