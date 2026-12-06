@@ -282,12 +282,59 @@ function annulus_span_for_power(
     return max(s, 0.05)  # 5 cm minimum manufacturability span floor
 end
 
+"""
+    annulus_span_for_thrust(thrust_N, v_wind, r_ring, n_lines; tsr=4.1, bank_deg=0.0, eta_out=0.7, eta_in=0.3, f=1.0) -> Float64
+
+Blade span (m) for a ring-anchored annulus of radius `r_ring` to deliver
+`thrust_N` at wind speed `v_wind`.  Thrust twin of `annulus_span_for_power`
+for the Stage 6 thrust-budget contract (2026-12-06): at fixed line tension
+each rotor takes an equal thrust share and the span inverts
+
+    A_req = thrust_N / (f · Ct(tsr) · ½ρ · v_wind²)
+
+through the same 70/30 annulus quadratic.  `f` is the bank × elevation
+projection factor (`projection_factor`) the ODE charges, so the sized span
+delivers its share through the operating geometry.
+"""
+function annulus_span_for_thrust(
+    thrust_N::Float64,
+    v_wind::Float64,
+    r_ring::Float64,
+    n_lines::Int;
+    tsr::Float64=4.1,
+    bank_deg::Float64=0.0,
+    eta_out::Float64=0.7,
+    eta_in::Float64=0.3,
+    f::Float64=1.0,
+)::Float64
+    Ct = ct_at_tsr(tsr)
+    denom = max(f * Ct * 0.5 * ρ_AIR * v_wind^2, 1e-6)
+    A_req = max(thrust_N / denom, 1e-8)
+
+    a = (eta_out^2 - eta_in^2) * π
+    b = 2.0 * π * r_ring * (eta_out + eta_in)
+    c = -A_req
+
+    s_proj = if abs(a) < 1e-12
+        A_req / max(b, 1e-6)
+    else
+        discriminant = max(b^2 - 4.0 * a * c, 0.0)
+        (-b + sqrt(discriminant)) / (2.0 * a)
+    end
+
+    cos_bank = max(cosd(bank_deg), 0.1)
+    s = s_proj / cos_bank
+    return max(s, 0.05)  # 5 cm minimum manufacturability span floor
+end
+
 export cp_bem,
     cp_ode,
     ct_bem,
     rotor_radius_for_power,
+    rotor_radius_for_thrust,
     projection_factor,
     annulus_area,
-    annulus_span_for_power
+    annulus_span_for_power,
+    annulus_span_for_thrust
 
 end  # module BEM

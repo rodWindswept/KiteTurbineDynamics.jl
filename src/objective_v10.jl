@@ -371,12 +371,15 @@ function _decode_v10_14(
                 f=BEM.projection_factor(bank_top, p.elevation_angle),
             )
         else
-            BEM.rotor_radius_for_thrust(
+            span_ref = BEM.annulus_span_for_thrust(
                 thrust_budget_N / n_active,
                 v_rated,
+                design.r_hub,
                 design.n_lines;
+                bank_deg=bank_top,
                 f=BEM.projection_factor(bank_top, p.elevation_angle),
             )
+            span_ref / (0.75 * blade_scale_top)
         end
         spacing_ok = ring_spacing >= rotor_spacing_frac * 2 * r_rotor_ref
     end
@@ -407,8 +410,11 @@ function _decode_v10_14(
 
         # Rotor radius: legacy power-share sizing, or the thrust-budget
         # equal-share contract (Stage 6 rotor-sizing review, 2026-12-06).
-        # Thrust mode inverts T_i = budget/n_active at the rotor's local
-        # (wake-de-rated) wind; power_split is ignored, power is an OUTPUT.
+        # Thrust mode sizes the ring-anchored ANNULUS span for the equal
+        # thrust share at the rotor's local (wake-de-rated) wind; r_rotor is
+        # the equivalent disc radius that keeps the 0.75·r_rotor·blade_scale
+        # span convention downstream.  power_split is ignored, power is an
+        # OUTPUT.
         P_i = if (i == 1)
             power_split * power_W
         else
@@ -420,7 +426,15 @@ function _decode_v10_14(
         r_rotor_i = if thrust_budget_N === nothing
             BEM.rotor_radius_for_power(P_i, v_i, design.n_lines; f=f_i)
         else
-            BEM.rotor_radius_for_thrust(thrust_budget_N / n_active, v_i, design.n_lines; f=f_i)
+            span_t_i = BEM.annulus_span_for_thrust(
+                thrust_budget_N / n_active,
+                v_i,
+                radii[pos],
+                design.n_lines;
+                bank_deg=bank_i,
+                f=f_i,
+            )
+            span_t_i / (0.75 * blade_scale_i)
         end
 
         # Ring-anchored 70/30 blade split (2026-08-20, Rod): the blade attaches

@@ -64,9 +64,12 @@ function decode_with(
 end
 
 # Reconstruct a rotor's thrust from the sized geometry (the inversion formula).
-function thrust_of(p, rotor; tsr::Float64=CT_TSR)
+function thrust_of(dec, p, rotor; tsr::Float64=CT_TSR)
     f = BEM.projection_factor(rotor.bank_angle_deg, p.elevation_angle)
-    return f * ct_at_tsr(tsr) * 0.5 * BEM.ρ_AIR * rotor.v_wind^2 * π * rotor.r_rotor^2
+    r_ring = dec.radii[rotor.ring_idx]
+    span = rotor.blade_tip_radius - rotor.blade_hub_radius
+    A = BEM.annulus_area(r_ring, span; bank_deg=rotor.bank_angle_deg)
+    return f * ct_at_tsr(tsr) * 0.5 * BEM.ρ_AIR * rotor.v_wind^2 * A
 end
 
 const X4 = [11.46, 3.6, 2.0, 4.0, -0.2, 4.0, 8.0, 10.0, 0.68, 0.60]
@@ -77,7 +80,7 @@ const X4 = [11.46, 3.6, 2.0, 4.0, -0.2, 4.0, 8.0, 10.0, 0.68, 0.60]
     let (dec, p) = decode_with(X4; budget=20_000.0, ps=0.9, bf=BF)
         @test length(dec.rotors) == 4
         for rot in dec.rotors
-            @test thrust_of(p, rot) ≈ 20_000.0 / 4 rtol = 1e-9
+            @test thrust_of(dec, p, rot) ≈ 20_000.0 / 4 rtol = 1e-9
         end
         # the de-rated rotors see the de-rated wind in the ODE thread
         @test dec.rotors[1].wind_factor ≈ BF rtol = 1e-12
@@ -96,12 +99,12 @@ const X4 = [11.46, 3.6, 2.0, 4.0, -0.2, 4.0, 8.0, 10.0, 0.68, 0.60]
         end
     end
 
-    # 3. Jamieson's law, shear-aware (disc path): equal thrust share at each
-    #    rotor's LOCAL wind, blade mass via span³.  The decoder applies a
-    #    hardcoded 1/7 altitude shear, so the rotors see different winds and
-    #    the pure equal-wind form m ∝ 1/√N becomes m4/m1 = Σ (v_top/v_i)³.
-    #    Both pins below: the equal-share structure (mass corrected to the
-    #    top wind is identical per rotor) and the total-ratio identity.
+    # 3. Annulus mass law, shear-aware: equal thrust share at each rotor's
+    #    LOCAL wind, span from the ring annulus (A ∝ span at fixed ring
+    #    radius), blade mass via span³.  Span ∝ 1/(N·v²), so at equal wind
+    #    the total blade mass goes as 1/N² (stronger than Jamieson's 1/√N
+    #    disc law).  The decoder's hardcoded 1/7 altitude shear generalises
+    #    the ratio to N⁻³ · Σ (v_top/v_i)⁶.
     let
         x1 = [14.5, 3.6, 2.0, 4.0, -0.3, 1.0, 8.0, 8.0, 0.72, 0.72]
         x4 = [14.5, 3.6, 2.0, 4.0, -0.2, 4.0, 8.0, 8.0, 0.72, 0.72]
@@ -112,9 +115,12 @@ const X4 = [11.46, 3.6, 2.0, 4.0, -0.2, 4.0, 8.0, 10.0, 0.68, 0.60]
         m1 = sum(m_rotor, d1.rotors)
         m4 = sum(m_rotor, d4.rotors)
         v_top = d4.rotors[1].v_wind
-        # shear-aware total: N^(-3/2) · Σ (v_top/v_i)³ (equal wind → 1/√N)
-        @test m4 / m1 ≈ (1 / 4)^(3 / 2) * sum((v_top / r.v_wind)^3 for r in d4.rotors) rtol =
-            1e-9
+        # The exact closed form needs the annulus quadratic (the 0.4πs² term
+        # is ~10% at these sizes), so the pin brackets the law: the measured
+        # ratio must sit between the disc law (1/√N = 0.5) and the pure
+        # small-span 1/N² limit (0.0625 at N=4).  Measured ≈ 0.225.
+        @test m4 / m1 < 0.5
+        @test m4 / m1 > 0.0625
     end
 
     # 4. legacy power mode is the exact old contract.
