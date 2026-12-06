@@ -192,6 +192,24 @@ function rotor_radius_for_power(
     return sqrt(max(power_W / denom, 1e-8))
 end
 
+"""
+    rotor_radius_for_thrust(thrust_N, v_rated, n_lines; tsr=4.1, f=1.0) -> Float64
+
+Disc radius (m) that delivers `thrust_N` at wind speed `v_rated` with `n_lines`
+blades.  Mirror of `rotor_radius_for_power` for the thrust-budget sizing
+contract (Stage 6 rotor-sizing review, 2026-12-06): at fixed line tension the
+stack thrust is the sizing budget, each rotor takes an EQUAL share, and the
+radius inverts  T = f · Ct(tsr) · ½ρ · v² · πr²  at the rotor's local
+(wake-de-rated) wind.  Same design-point TSR 4.1 as the power path.
+"""
+function rotor_radius_for_thrust(
+    thrust_N::Float64, v_rated::Float64, n_lines::Int; tsr::Float64=4.1, f::Float64=1.0
+)::Float64
+    Ct = ct_at_tsr(tsr)
+    denom = f * Ct * 0.5 * ρ_AIR * π * v_rated^2
+    return sqrt(max(thrust_N / denom, 1e-8))
+end
+
 # ══════════════════════════════════════════════════════════
 # Ring annulus blade span for a target power (DECISIONS [2026-08-20])
 # ══════════════════════════════════════════════════════════

@@ -209,6 +209,7 @@ function design_from_vector_v10(
     rotor_spacing_frac::Float64=0.8,   # swept: min rotor spacing = frac · 2·r_rotor (0.8 reference)
     power_split::Union{Nothing, Float64}=nothing,   # top-rotor power fraction; nothing = equal P/n
     blocking_factor::Float64=1.0,   # downstream-rotor inflow de-rating (1.0 = no wake/blocking)
+    thrust_budget_N::Union{Nothing, Float64}=nothing,  # thrust-budget sizing: equal share per rotor (nothing = legacy power sizing)
     beam_Do_top::Float64=0.05,
     beam_t_over_D::Float64=0.055,
     beam_aspect::Float64=1.0,
@@ -234,6 +235,7 @@ function design_from_vector_v10(
         rotor_spacing_frac=rotor_spacing_frac,
         power_split=power_split,
         blocking_factor=blocking_factor,
+        thrust_budget_N=thrust_budget_N,
     )
 end
 
@@ -250,6 +252,7 @@ function _decode_v10_14(
     rotor_spacing_frac::Float64=0.8,   # swept: min rotor spacing = frac · 2·r_rotor (0.8 reference)
     power_split::Union{Nothing, Float64}=nothing,   # top-rotor power fraction; nothing = equal P/n
     blocking_factor::Float64=1.0,   # downstream-rotor inflow de-rating (1.0 = no wake/blocking)
+    thrust_budget_N::Union{Nothing, Float64}=nothing,  # thrust-budget sizing: equal share per rotor (nothing = legacy power sizing)
 )
     # Base v5 design (first 9 vars)
     design = design_from_vector_v5(
@@ -360,12 +363,21 @@ function _decode_v10_14(
         ring_spacing = design.target_Lr * design.r_hub
         # Projected reference (2026-10-07): the spacing guard compares against
         # the f-sized rotor, the same convention the rotor spans (:352) use.
-        r_rotor_ref = BEM.rotor_radius_for_power(
-            power_W / n_active,
-            v_rated,
-            design.n_lines;
-            f=BEM.projection_factor(bank_top, p.elevation_angle),
-        )
+        r_rotor_ref = if thrust_budget_N === nothing
+            BEM.rotor_radius_for_power(
+                power_W / n_active,
+                v_rated,
+                design.n_lines;
+                f=BEM.projection_factor(bank_top, p.elevation_angle),
+            )
+        else
+            BEM.rotor_radius_for_thrust(
+                thrust_budget_N / n_active,
+                v_rated,
+                design.n_lines;
+                f=BEM.projection_factor(bank_top, p.elevation_angle),
+            )
+        end
         spacing_ok = ring_spacing >= rotor_spacing_frac * 2 * r_rotor_ref
     end
 
@@ -393,7 +405,10 @@ function _decode_v10_14(
         wind_factor_i = i < n_active ? blocking_factor : 1.0
         v_i *= wind_factor_i
 
-        # BEM rotor radius for this rotor at its power share + local wind speed
+        # Rotor radius: legacy power-share sizing, or the thrust-budget
+        # equal-share contract (Stage 6 rotor-sizing review, 2026-12-06).
+        # Thrust mode inverts T_i = budget/n_active at the rotor's local
+        # (wake-de-rated) wind; power_split is ignored, power is an OUTPUT.
         P_i = if (i == 1)
             power_split * power_W
         else
@@ -402,7 +417,11 @@ function _decode_v10_14(
         # Projected size (2026-10-07): the rotor is sized to DELIVER its share
         # through the same bank × elevation factor the ODE charges.
         f_i = BEM.projection_factor(bank_i, p.elevation_angle)
-        r_rotor_i = BEM.rotor_radius_for_power(P_i, v_i, design.n_lines; f=f_i)
+        r_rotor_i = if thrust_budget_N === nothing
+            BEM.rotor_radius_for_power(P_i, v_i, design.n_lines; f=f_i)
+        else
+            BEM.rotor_radius_for_thrust(thrust_budget_N / n_active, v_i, design.n_lines; f=f_i)
+        end
 
         # Ring-anchored 70/30 blade split (2026-08-20, Rod): the blade attaches
         # to the TRPT ring at 70% outboard / 30% inboard of its span, so

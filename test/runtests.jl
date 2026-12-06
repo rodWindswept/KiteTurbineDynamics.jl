@@ -47,6 +47,7 @@ using KiteTurbineDynamics
     include("test_fos_guard.jl")
     include("test_airborne_fos.jl")
     include("test_wind_blocking.jl")
+    include("test_thrust_budget_sizing.jl")
     include("test_objective_v11.jl")
     include("test_objective_v12.jl")
     include("test_lift_kite_rotary.jl")

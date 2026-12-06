@@ -5075,3 +5075,33 @@ notifications generate noise during focused preparation.
 
 **Status:** All crons paused. AWS Paper Ingest, K1 Paper Ingest, Industry Doc Ingest
 all in 'paused' state as of 2026-06-23 15:17.
+
+### [2026-12-06] Multi-rotor sizing contract: thrust budget with equal share
+
+**Context:** Stage 6 rotor sizing review (Rod ruling, 2026-12-06). The
+multi-rotor cells swept less area and carried more mass than a single rotor
+at the same line tension. A mass decomposition probe (awes-tension-performance
+`probe_stage6_mass_decomposition.jl`) showed the ring beams dominate: each
+rotor ring costs a near constant mass, so the aloft mass rises with rotor
+count. The wake audit showed the wake de-rate itself moves realised power by
+at most 3.2 per cent. The deficit came from the sizing contract, not the wake.
+
+**Decision:** The multi-rotor decoder sizes each rotor to carry an EQUAL share
+of a THRUST budget, not a share of a fixed design power. The budget comes
+from the line tension equilibrium of the study point. The rotor radius
+inverts T = f · Ct · ½ρ v² πr² at the rotor's local wake de-rated wind. The
+design power becomes an OUTPUT of the ODE. The legacy fixed power path stays
+the default (bit identical) behind the `thrust_budget_N` keyword on
+`design_from_vector_v10`. `BEM.rotor_radius_for_thrust` is the new inversion
+helper in `src/bem.jl`.
+
+**Rationale:** The study asks what power a mass constrained machine produces
+at a fixed line tension, not what equipment reaches a set power level. Equal
+share follows the 2026-09-24 equal load sharing ruling. The blade span cubed
+mass law then produces the Jamieson scaling at equal wind (1/√N on the disc
+path; 1/N² on the annulus path at fixed ring radius).
+
+**Status:** Implemented on branch `stage6-rotor-sizing-review`. Tests:
+`test/test_thrust_budget_sizing.jl` (22 checks: equal share contract, power
+split independence, shear aware mass law, legacy path pin). Fast suite
+4659/4659. Acceptance suite pending before merge.
