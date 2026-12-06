@@ -130,4 +130,23 @@ const X4 = [11.46, 3.6, 2.0, 4.0, -0.2, 4.0, 8.0, 10.0, 0.68, 0.60]
         r_ref = BEM.rotor_radius_for_power(0.6 * 130_000.0, r1.v_wind, 4; f=f1)
         @test r1.r_rotor ≈ r_ref rtol = 1e-12
     end
+
+    # 5. N=1 inversion identity: the thrust budget built from a power-mode
+    #    machine's own annulus (its decode wind, ρ_AIR, f, ct 4.1) re-sizes
+    #    the SAME machine bit-for-bit under the annulus contract.
+    let
+        x1 = [14.5, 3.6, 2.0, 4.0, -0.3, 1.0, 8.0, 8.0, 0.72, 0.72]
+        (d_pre, p) = decode_with(x1; ps=0.6, bf=BF)
+        rot = d_pre.rotors[1]
+        f_i = BEM.projection_factor(rot.bank_angle_deg, p.elevation_angle)
+        r_ring = d_pre.radii[rot.ring_idx]
+        span_pre = rot.blade_tip_radius - rot.blade_hub_radius
+        A_pre = BEM.annulus_area(r_ring, span_pre; bank_deg=rot.bank_angle_deg)
+        T_budget = f_i * 0.5 * BEM.ρ_AIR * rot.v_wind^2 * A_pre * ct_at_tsr(CT_TSR)
+        (d_t, p_t) = decode_with(x1; budget=T_budget, ps=0.6, bf=BF)
+        rot_t = d_t.rotors[1]
+        @test rot_t.blade_tip_radius ≈ rot.blade_tip_radius rtol = 1e-12
+        @test rot_t.blade_hub_radius ≈ rot.blade_hub_radius rtol = 1e-12
+        @test rot_t.r_rotor ≈ rot.r_rotor rtol = 1e-12
+    end
 end
