@@ -1132,13 +1132,13 @@ function settle_aero_power(
         cosd(sys.rotor.bank_angle_deg)^2.65
     # Expansion rotors — each de-rated by its own wind factor (the lowest,
     # upstream rotor keeps 1.0).  The disc authority `disc_rotor_forces`
-    # carries the 2.65 bank derate, resolving the §4.0.1 open question: a
-    # banked rotor is a banked rotor, the stacked ones included.
+    # carries both the cos(elev)^2.65 and cos(bank)^2.65 power derates,
+    # matching the main rotor and the ODE loop in ring_forces.jl.
     P_exp = 0.0
     for er in sys.expansion_rotors
         v_er = v_mag * er.wind_factor
         r_nom = (sys.nodes[sys.ring_ids[er.ring_idx]]::RingNode).radius
-        _, tau_er = disc_rotor_forces(er, p, p.rho, v_er, w, r_nom)
+        _, tau_er = disc_rotor_forces(er, p, p.rho, v_er, w, r_nom, p.elevation_angle)
         P_exp += tau_er * w
     end
     return P_hub + P_exp

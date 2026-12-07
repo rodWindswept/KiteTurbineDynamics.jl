@@ -122,15 +122,13 @@ const X_WINNER = seed_genome(5.0)
 
 @testset "Settle drag alignment — acceptance" begin
     @testset "B. bit-identity with zero drag" begin
-        # RE-ANCHORED 2026-12-04 (seed re-size, DECISIONS 2026-12-04): the pin
-        # moves with the seed.  The re-sized seed (8 lines, 3 rotors, r_hub 2.6,
+        # RE-ANCHORED 2026-12-07 (seed re-size after stacked-rotor elevation
+        # derate, DECISIONS 2026-12-06): the pin moves with the seed.  The
+        # re-sized seed (8 lines, 3 rotors, r_hub 2.62, blade_scale 1.0,
         # bank 11°) settles the zero-drag path with NO torsional cliff and lands
-        # at ω = 15.0788 rad/s (probe_seed_resize_v3.jl; the n = 6 member of the
-        # family CLIFFED this path — the same blocker that ruled out the a82cafd
-        # machine in 2026-10 — which is why the seed search included this
-        # condition and why the seed carries 8 lines).
-        # Pre-fold pin 15.6 dates from fda2fae.  Fold pin 10.6729 (2026-10-07)
-        # was measured on the pre-A1 S2-fold seed.
+        # at ω = 13.9094 rad/s (2026-12-04 pin 15.0788 was on r_hub 2.60,
+        # blade_scale 0.8 before the cos(elev)^2.65 stacked-rotor power derate;
+        # pre-fold pin 15.6 dates from fda2fae; fold pin 10.6729 was pre-A1).
         p = params_at_length(18.8)
         sys, u0, pc, dec = build_from_genome(SEED5, p)
         lift = lift_for(sys, pc)
@@ -145,7 +143,7 @@ const X_WINNER = seed_genome(5.0)
             drag_fn=(_...) -> 0.0,
         )
         ω_zero_drag = hub_omega(u, sys)
-        @test abs(ω_zero_drag - 15.0788) < 0.5   # re-measured on the re-sized seed (2026-12-04)
+        @test abs(ω_zero_drag - 13.9094) < 0.5   # re-measured on the re-sized seed (2026-12-07)
     end
 
     @testset "E. drag model sanity" begin

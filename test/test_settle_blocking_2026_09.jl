@@ -90,8 +90,24 @@ function ref_power(sys, pc, w, v_mag; hub_factor, exp_factors)
     for (er, f) in zip(sys.expansion_rotors, exp_factors)
         v_er = v_mag * f
         r_nom = (sys.nodes[sys.ring_ids[er.ring_idx]]::KiteTurbineDynamics.RingNode).radius
-        _, tau_er = disc_rotor_forces(er, pc, pc.rho, v_er, w, r_nom)
-        P += tau_er * w
+        _, tau_er = disc_rotor_forces(er, pc, pc.rho, v_er, w, r_nom, pc.elevation_angle)
+        # Cross-check against the explicit disc power formula (raw annulus,
+        # un-banked mean radius, cos(elev)^2.65 * cosd(bank)^2.65).
+        r_out = r_nom + er.blade_tip_radius
+        r_in = max(r_nom + er.blade_hub_radius, 0.0)
+        area_er = π * max(r_out^2 - r_in^2, 0.0)
+        r_rep = r_nom + (er.blade_hub_radius + er.blade_tip_radius) / 2
+        lam_er = clamp(abs(w) * r_rep / max(v_er, 0.1), 0.0, 12.0)
+        P_er_explicit =
+            0.5 *
+            pc.rho *
+            v_er^3 *
+            area_er *
+            BEM.cp_ode(pc.n_lines, lam_er) *
+            cos(pc.elevation_angle)^2.65 *
+            cosd(er.bank_angle_deg)^2.65
+        @test tau_er * w ≈ P_er_explicit rtol = 1e-12
+        P += P_er_explicit
     end
     return P
 end

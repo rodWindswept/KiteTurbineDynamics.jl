@@ -436,14 +436,18 @@ function expansion_rotor_forces(
 end
 
 """
-    disc_rotor_forces(er, p, rho, v_wind, omega, r_nom) → (F_axial, tau)
+    disc_rotor_forces(er, p, rho, v_wind, omega, r_nom, elev_angle=p.elevation_angle) → (F_axial, tau)
 
 Disc cp/ct model for a banked rotor on a TRPT ring (AGENTS.md law,
-physics-topology.md §4.0.1): power carries the cos(bank)^2.65 derate and
-thrust carries no bank derate.  `omega` is the ring's shaft angular
-velocity.  This is the ODE and settle authority for the stacked
-(expansion) rotors.  The banked alpha/induction model stays available to
-the closed-form sizer's load build only.
+physics-topology.md §4.0.1): power carries both the shaft elevation derate
+`cos(elev_angle)^2.65` and the bank derate `cos(bank)^2.65`, while thrust
+carries the shaft elevation factor `cos(elev_angle)^2.0` and no bank derate
+(matching the main rotor disc branch in `ring_forces.jl`).  `omega` is the
+ring's shaft angular velocity and `elev_angle` (rad) is the shaft elevation
+angle (live in the ODE, `p.elevation_angle` in the settle scan).  This is
+the ODE and settle authority for the stacked (expansion) rotors.  The banked
+alpha/induction model stays available to the closed-form sizer's load build
+only.
 """
 function disc_rotor_forces(
     er::ExpansionRotorParams,
@@ -452,6 +456,7 @@ function disc_rotor_forces(
     v_wind::Float64,
     omega::Float64,
     r_nom::Float64,
+    elev_angle::Float64=p.elevation_angle,
 )
     # The swept area is the RAW annulus: the bank derate enters as the
     # cos(bank)^2.65 factor alone (the measured law, §4.0.1), exactly as the
@@ -467,13 +472,15 @@ function disc_rotor_forces(
     # double-count the derate.
     r_rep = r_nom + (er.blade_hub_radius + er.blade_tip_radius) / 2
     lambda = clamp(abs(omega) * r_rep / max(v_wind, 0.1), 0.0, 12.0)
-    F_axial = 0.5 * rho * v_wind^2 * area * ct_at_tsr(lambda)
+    c_elev = max(cos(elev_angle), 0.0)
+    F_axial = 0.5 * rho * v_wind^2 * area * ct_at_tsr(lambda) * c_elev^2.0
     P =
         0.5 *
         rho *
         v_wind^3 *
         area *
         BEM.cp_ode(p.n_lines, lambda) *
+        c_elev^2.65 *
         cosd(er.bank_angle_deg)^2.65
     tau = omega >= 0.0 ? P / max(omega, 0.5) : 0.0
     return (F_axial, tau)

@@ -292,11 +292,12 @@ function compute_ring_forces!(
                 v_wind_mag_ring = norm(v_wind_ring) * er.wind_factor
 
                 # Disc model for the stacked rotors (AGENTS.md law, §4.0.1):
-                # power with the cos(bank)^2.65 derate, thrust without one.
-                # The banked alpha/induction model brakes at high solidity
-                # and stays available to the sizer's load build only.
+                # power carries cos(elev)^2.65 * cos(bank)^2.65, thrust carries
+                # cos(elev)^2.0 with no bank derate (matching the main rotor
+                # above).  The banked alpha/induction model brakes at high
+                # solidity and stays available to the sizer's load build only.
                 F_axial, tau_net = disc_rotor_forces(
-                    er, p, p.rho, v_wind_mag_ring, omega[ring_ri], r_nom
+                    er, p, p.rho, v_wind_mag_ring, omega[ring_ri], r_nom, elev_angle
                 )
 
                 # Axial thrust along tether direction

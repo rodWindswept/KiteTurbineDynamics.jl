@@ -377,7 +377,7 @@ function _decode_v10_14(
                 design.r_hub,
                 design.n_lines;
                 bank_deg=bank_top,
-                f=BEM.projection_factor(bank_top, p.elevation_angle),
+                f=cos(p.elevation_angle)^2.0,
             )
             span_ref / (0.75 * blade_scale_top)
         end
@@ -420,8 +420,10 @@ function _decode_v10_14(
         else
             (1.0 - power_split) * power_W / max(n_active - 1, 1)
         end
-        # Projected size (2026-10-07): the rotor is sized to DELIVER its share
-        # through the same bank × elevation factor the ODE charges.
+        # Projected size (2026-10-07, thrust alignment 2026-12-06): legacy
+        # power mode sizes through the bank × elevation power factor; thrust
+        # mode sizes through the ODE disc thrust elevation factor
+        # cos(elev)^2.0 alone (thrust carries no bank derate).
         f_i = BEM.projection_factor(bank_i, p.elevation_angle)
         r_rotor_i = if thrust_budget_N === nothing
             BEM.rotor_radius_for_power(P_i, v_i, design.n_lines; f=f_i)
@@ -432,7 +434,7 @@ function _decode_v10_14(
                 radii[pos],
                 design.n_lines;
                 bank_deg=bank_i,
-                f=f_i,
+                f=cos(p.elevation_angle)^2.0,
             )
             span_t_i / (0.75 * blade_scale_i)
         end

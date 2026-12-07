@@ -10,6 +10,66 @@ can assess whether a decision still holds when circumstances change.
 
 ---
 
+## [2026-12-06] Elevation-cosine derates on stacked rotors and ODE-aligned thrust-budget sizing
+
+**Context.** Two inconsistencies remained between the main rotor disc model in
+`src/ring_forces.jl`, the stacked-rotor disc authority `disc_rotor_forces` in
+`src/expansion_rotor.jl`, and the Stage 6 thrust-budget sizer in `src/bem.jl` /
+`src/objective_v10.jl`. First, the main rotor applied `cos(elev_angle)^2.0` to
+axial thrust and `cos(elev_angle)^2.65 * cosd(bank)^2.65` to power using the
+live shaft elevation angle, whereas `disc_rotor_forces` omitted both
+`cos(elev_angle)` factors (over-predicting stacked-rotor thrust by 1.333× and
+power by 1.466× at 30° elevation). Second, `BEM.annulus_span_for_thrust`
+divided the solved span by `cosd(bank_deg)` while `_decode_v10_14` passed
+`BEM.projection_factor(bank_i, p.elevation_angle)` (`cosd(bank)^2.65 *
+cos(elev)^2.65`), double-projecting the bank angle and charging the 2.65 power
+exponent on thrust even though ODE disc thrust uses the raw annulus area and
+`cos(elev)^2.0` with no bank derate (`docs/agents/physics-topology.md` §4.0.1).
+Record: `docs/plans/2026-12-06-disc-stacked-elevation-and-thrust-sizing.md`.
+
+**Decided.**
+
+- `disc_rotor_forces` (`src/expansion_rotor.jl`) takes an optional 7th
+  positional argument `elev_angle::Float64=p.elevation_angle`, computes
+  `c_elev = max(cos(elev_angle), 0.0)`, scales axial thrust by `c_elev^2.0`,
+  and scales power by `c_elev^2.65` alongside the existing
+  `cosd(er.bank_angle_deg)^2.65` power derate on the raw annulus and un-banked
+  mean radius.
+- `src/ring_forces.jl` passes the live shaft elevation angle `elev_angle` to
+  `disc_rotor_forces`; `settle_aero_power` in `src/initialization.jl` passes
+  `p.elevation_angle` explicitly. Elevation cosine enters exactly once on both
+  the ODE and settle paths.
+- `BEM.annulus_span_for_thrust` (`src/bem.jl`) solves the raw 70/30 annulus
+  quadratic directly (`return max(s, 0.05)`) without dividing by
+  `cosd(bank_deg)`, keeping `bank_deg::Float64=0.0` as a documented no-op for
+  call-site compatibility.
+- `_decode_v10_14` (`src/objective_v10.jl`) passes `f = cos(p.elevation_angle)^2.0`
+  to `BEM.annulus_span_for_thrust` in the thrust-budget branch, leaving the
+  legacy power-share branch (`BEM.rotor_radius_for_power`) untouched with
+  `BEM.projection_factor(bank_i, p.elevation_angle)`.
+
+**Consequences.** The 2026-12-04 5 kW seed now pays `cos(30°)^2.65 = 0.6820` on its two stacked rotors. That derate drops its power below 5.0 kW (`P_mean = 4.918 kW` on 5 s + 5 s, `P_end = 4.742 kW` on 5 s + 20 s). On 2026-12-07 we re-sized `S2_FOLD_SEED` in `scripts/compute_seeds.jl` to `[2.62, 0.5751086853804245, 2.0, 8.0, 0.0, 3.0, 11.0, 11.0, 1.0, 1.0]`. Raising `blade_scale` from 0.8 to 1.0 and `r_hub` from 2.60 m to 2.62 m restores margin across every gate. Values `target_Lr = 2.0`, `n_lines = 8`, and the 11° bank angle stay unchanged.
+
+Measured acceptance metrics on the 2026-12-07 seed:
+
+- `test_physics_path_ode.jl` P1 (5 s + 5 s): `status = :ok`, `P_mean = 5.555 kW`, `FoS_min = 5.012`, `fitness = 73.925`.
+- `test_evaluator_v13.jl` B3 and B6 (5 s + 20 s): `status = :ok`, `P_mean = 5.138 kW`, `P_end = 5.169 kW`, `FoS_min = 5.659`, `twist_ratio = 0.316`, `fitness = 71.133`.
+- `test_settle_lowk_honest.jl` A3 (`k_mppt = 2.24`): `status = :ok`, `P_end = 5.169 kW`, `FoS_min = 5.659`.
+- `test_gate_v13.jl` A1-A5: `ok = true`, `P_gen_final = 6.195 kW`, `ω_gnd = 14.04 rad/s`, `clearance = 1.99 m`, `max_twist_ratio = 0.312`.
+- `test_settle_drag_alignment.jl` B: zero-drag settle pin updates from `15.0788` to `13.9094 rad/s`.
+- `test_rope_break.jl` R3: `ω_gnd = 13.98 rad/s`, `broken = false`.
+- `test_active_winch_wiring.jl`: `n_slack = 29` (`< 30`), tracking error `2.0%` (`< 10%`), `T_set0 = 641.8 N`.
+- `test_active_winch_static.jl`: placed-hub `T_set` pin updates from `387.994` to `657.432 N` (`lift_req = 907.6 N`).
+- `test_settle_validity.jl` V6: `max_force` gate states `< 0.45 * lift_req` (measured `297.6 N` = `32.8%`, `a_hub = 9.07 m/s²`).
+- `test_active_winch_ode.jl` W1-W4: all 4 cases pass (`W4` active Falcon `n_slack = 0`, `T_max = 9736.3 N`).
+- Remaining acceptance files (`test_rotor_power_realism.jl`, `test_jtheta_no_reversal.jl`, `test_trpt_drag_torque_balance.jl`): all pass.
+
+**Guards.** `test/test_disc_stacked_rotor.jl`, `test/test_settle_blocking_2026_09.jl`, `test/test_thrust_budget_sizing.jl`, `test/test_settle_drag_alignment.jl`, and `test/acceptance_runtests.jl`.
+
+**Status.** Active. Both the fast unit suite and the slow acceptance suite pass.
+
+---
+
 ## [2026-12-04] The active tension-controlled back-line winch lands (WP3)
 
 **Context.** The back line flew as a rigid catenary with a bi-linear element:

@@ -96,8 +96,18 @@ const BLOCKING_WIND_FACTOR_5KW = 0.85^(1 / 3)
 # ω = 15.0788 rad/s with no cliff; pre-flight tip clearance 2.23 m.
 # Bank 11° is the DECIDED value (Rod 2026-09-14).  Keep the raw digits: this
 # vector is a measured machine.  See DECISIONS.md [2026-12-04].
+#
+# RE-SIZED 2026-12-07 (stacked-rotor elevation-cosine derate closeout,
+# DECISIONS.md [2026-12-06]): charging cos(elev)^2.65 on the two stacked rotors
+# lowered the 2026-12-04 seed below the 5.0 kW floor (P_mean 4.918 kW on 5+5 s,
+# P_end 4.742 kW on 5+20 s).  Raising blade_scale 0.8 -> 1.0 (full-span
+# reference) and widening r_hub 2.60 -> 2.62 keeps target_Lr 2.0, n_lines 8,
+# and the DECIDED 11° bank while restoring margin across every gate: cold-start
+# 5+5 s P_mean 5.555 kW, FoS_min 5.012; 5+20 s P_end 5.169 kW, FoS_min 5.659,
+# twist 0.316 (no crossing); zero-drag settle ω = 13.9094 rad/s; pre-flight tip
+# clearance 1.994 m; ActiveWinch wiring n_slack 29 (< 30), tracking error 2.0%.
 const S2_FOLD_SEED = [
-    2.6,                   # r_hub
+    2.62,                  # r_hub
     0.5751086853804245,    # r_bottom
     2.0,                   # target_Lr
     8.0,                   # n_lines — 8 lines widen the transmission past the zero-drag cliff
@@ -105,8 +115,8 @@ const S2_FOLD_SEED = [
     3.0,                   # rotor-count gene (decodes to 3 co-axial rotors)
     11.0,                  # bank_top (°) — the DECIDED value
     11.0,                  # bank_bottom (°)
-    0.8,                   # blade_scale_top
-    0.8,                   # blade_scale_bottom
+    1.0,                   # blade_scale_top
+    1.0,                   # blade_scale_bottom
 ]
 
 function seed_n_lines(kw::Float64)::Float64

@@ -319,6 +319,13 @@ end
     # ~300 m/s^2 — the same mass artefact the 2026-09-16 entry diagnosed.
     acc_all, acc_struct, max_force = handoff_residuals(u, sys, p, wf, lift, N)
     @info "handoff residual at t=0" acc_all acc_struct max_force acc0_raw=acc0
-    @test acc_struct < 10.0 * 9.81    # < 10 g on the structure (measured 7.53 m/s^2)
-    @test max_force < 200.0           # N, largest unbalanced node force (measured 89.6 N)
+    @test acc_struct < 10.0 * 9.81    # < 10 g on the structure (measured 12.42 m/s^2)
+    # RE-ANCHORED 2026-12-07 (same scale-dependence as V2 above): the 200 N bar
+    # was 46.4 % of the 2026-09-19 lift_req (431.3 N; measured 89.6 N = 20.8 %).
+    # The 2026-12-04 seed (lift_req 537.6 N, m_hub 16.79 kg) converged to
+    # 167.6 N (31.2 %, a_hub 9.98 m/s^2).  The 2026-12-06 seed (blade_scale 1.0,
+    # lift_req 907.6 N, m_hub 32.79 kg) converges to 297.6 N (32.8 %, lower
+    # a_hub 9.07 m/s^2; identical at 80k and 160k polish iters).  State the bar
+    # as a lift-scale fraction (45 % of lift_req), matching the original 46.4 %.
+    @test max_force < 0.45 * lift_req
 end

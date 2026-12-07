@@ -147,6 +147,18 @@ derate. The raw annulus feeds both. This resolves the §4.0.1 open question.
 | 2 | The thrust is the disc form on the raw annulus. The torque is the disc power over the shaft speed. | `test_disc_stacked_rotor.jl` | GREEN 2026-12-03 | same run |
 | 3 | The ODE and the settle read the one authority. The alpha model is off the ODE expansion loop. The settle's linear-cosd term is gone. | `test_disc_stacked_rotor.jl` | GREEN 2026-12-03 | same run |
 
+## Current item (2026-12-06): stacked-rotor elevation-cosine derates and ODE-aligned thrust-budget sizing
+
+Align `disc_rotor_forces` with main-rotor shaft elevation derates (`cos(elev)^2.0` thrust, `cos(elev)^2.65` power) on both ODE and settle paths. Align `BEM.annulus_span_for_thrust` and `_decode_v10_14` with raw-annulus disc thrust (`f = cos(elev)^2.0`, no bank derate). Record: `docs/plans/2026-12-06-disc-stacked-elevation-and-thrust-sizing.md`.
+
+| # | Behaviour under test | Test file | Colour | Evidence |
+|---|---|---|---|---|
+| 1 | `disc_rotor_forces` scales thrust by `cos(elev)^2.0` and power by `cos(elev)^2.65` (0° vs 30°, past-zenith zero clamp). Both callers pass elevation explicitly. | `test_disc_stacked_rotor.jl` | GREEN 2026-12-06 | RED first on unpatched `src/`. GREEN: `xvfb-run -a scripts/ktd-test-one test_disc_stacked_rotor` PASS (18/18) |
+| 2 | `settle_aero_power` passes `pc.elevation_angle` into `disc_rotor_forces`. It matches the raw-annulus `cos(elev)^2.65 * cosd(bank)^2.65` formula. | `test_settle_blocking_2026_09.jl` | GREEN 2026-12-06 | RED first on unpatched `src/`. GREEN: `xvfb-run -a scripts/ktd-test-one test_settle_blocking_2026_09` PASS |
+| 3 | `annulus_span_for_thrust` and `_decode_v10_14` use raw annulus area and `cos(elev)^2.0`. Output stays bank-invariant and matches `disc_rotor_forces` axial thrust. | `test_thrust_budget_sizing.jl` | GREEN 2026-12-06 | RED first on unpatched `src/`. GREEN: `xvfb-run -a scripts/ktd-test-one test_thrust_budget_sizing` PASS (36/36) |
+| 4 | Re-sized `S2_FOLD_SEED` (`r_hub = 2.62`, `blade_scale = 1.0`) passes the fast unit suite and `test_active_winch_wiring` (`n_slack = 29 < 30`, error `2.0%`). | `test/runtests.jl` | GREEN 2026-12-07 | `xvfb-run -a scripts/ktd-julia test/runtests.jl` PASS |
+| 5 | All 10 slow acceptance files pass on the re-sized seed. Zero-drag settle pin updates to `13.9094 rad/s` in `test_settle_drag_alignment.jl`. | `test/acceptance_runtests.jl` | GREEN 2026-12-07 | `xvfb-run -a scripts/ktd-julia test/acceptance_runtests.jl` PASS (10/10) |
+
 ## Closed item: one word, one sense for FoS (2026-10-21)
 
 The tether panel printed `TETHER_SWL / T_max` under the word FoS. The frame

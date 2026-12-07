@@ -292,9 +292,11 @@ each rotor takes an equal thrust share and the span inverts
 
     A_req = thrust_N / (f · Ct(tsr) · ½ρ · v_wind²)
 
-through the same 70/30 annulus quadratic.  `f` is the bank × elevation
-projection factor (`projection_factor`) the ODE charges, so the sized span
-delivers its share through the operating geometry.
+through the raw 70/30 annulus quadratic (matching the ODE disc thrust
+convention in `ring_forces.jl` and `disc_rotor_forces`, which uses the raw
+annulus area and `f = cos(elevation_angle)^2.0` with no bank derate on
+thrust).  `bank_deg` is accepted for call-site compatibility as a documented
+no-op because thrust carries no bank derate.
 """
 function annulus_span_for_thrust(
     thrust_N::Float64,
@@ -307,6 +309,9 @@ function annulus_span_for_thrust(
     eta_in::Float64=0.3,
     f::Float64=1.0,
 )::Float64
+    # `bank_deg` is intentionally unused: ODE disc thrust uses the raw
+    # annulus area with no bank derate (AGENTS.md, physics-topology.md §4.0.1).
+    _ = bank_deg
     Ct = ct_at_tsr(tsr)
     denom = max(f * Ct * 0.5 * ρ_AIR * v_wind^2, 1e-6)
     A_req = max(thrust_N / denom, 1e-8)
@@ -315,15 +320,13 @@ function annulus_span_for_thrust(
     b = 2.0 * π * r_ring * (eta_out + eta_in)
     c = -A_req
 
-    s_proj = if abs(a) < 1e-12
+    s = if abs(a) < 1e-12
         A_req / max(b, 1e-6)
     else
         discriminant = max(b^2 - 4.0 * a * c, 0.0)
         (-b + sqrt(discriminant)) / (2.0 * a)
     end
 
-    cos_bank = max(cosd(bank_deg), 0.1)
-    s = s_proj / cos_bank
     return max(s, 0.05)  # 5 cm minimum manufacturability span floor
 end
 
