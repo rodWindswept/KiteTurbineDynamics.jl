@@ -19,14 +19,16 @@
 #       c_drum = 0.8·T_set0/v_max; a_max = v_max/τ_accel; and the fast-loop
 #       time constant τ_fast = c_drum·L0/EA absorbs the LOAD scale exactly.
 #
-# ANCHOR PROVENANCE (DECISIONS.md [2026-12-04] WP3): the proposal's "320.0 N"
-# figure is the 2026-09-20 calibration of the PRE-resize S2-fold seed.  The
-# A1-re-sized seed (8 lines, 3 rotors, r_hub 2.6 m, bank 11°) is a different
-# machine: its taut split reads ~388 N back / ~306 N cyan at the operating
-# (placed) hub.  The law's requirement is ratio-1 against the BALANCE — which
-# it meets to machine precision — and the anchor reading below is pinned to
-# the re-sized seed with that provenance.  BACK_LINE_T_DESIGN_N = 320.0 N
-# stays the passive element's calibration (bit-preserved red-green).
+# ANCHOR PROVENANCE (DECISIONS.md [2026-12-04] WP3; re-anchored [2026-12-06]):
+# the proposal's "320.0 N" figure is the 2026-09-20 calibration of the PRE-resize
+# S2-fold seed.  The 2026-12-04 A1 seed (r_hub 2.60 m, blade_scale 0.8) read
+# 387.994 N back / 305.753 N cyan.  The 2026-12-06 elevation-derate seed
+# (8 lines, 3 rotors, r_hub 2.62 m, blade_scale 1.0, bank 11°, lift_req 907.57 N)
+# reads 657.432 N back / 514.859 N cyan at the operating (placed) hub.  The law's
+# requirement is ratio-1 against the BALANCE — which it meets to machine
+# precision — and the anchor reading below is pinned to the current seed with
+# that provenance.  BACK_LINE_T_DESIGN_N = 320.0 N stays the passive element's
+# calibration (bit-preserved red-green).
 
 using Test, KiteTurbineDynamics, LinearAlgebra
 const KTD = KiteTurbineDynamics
@@ -77,10 +79,11 @@ end
     @test T_back_2x2 > 0.0          # the back line is taut at the design point
     @test T_cyan > 0.0
     @test T_set ≈ T_back_2x2 rtol = 1e-9
-    # Pinned to the re-sized seed's measured split at the placed hub (probe
-    # scratch/stage3_nslack_diag/probe_wp3_tset_split.jl, 2026-12-04):
-    # 387.994 N.  The law reproduces the machine's design tension.
-    @test isapprox(T_set, 387.994; rtol=0.02)
+    # Pinned to the re-sized seed's measured split at the placed hub:
+    # 2026-12-04 seed (blade_scale 0.8, lift_req 537.6 N) read 387.994 N;
+    # 2026-12-06 seed (r_hub 2.62 m, blade_scale 1.0, lift_req 907.6 N) reads
+    # 657.432 N.  The law reproduces the machine's design tension.
+    @test isapprox(T_set, 657.432; rtol=0.02)
 
     # Independent cross-check: the vertical balance closes with the law's
     # T_set used as the back-line tension.
