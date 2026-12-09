@@ -215,6 +215,15 @@ Allows overnight runs to be analysed and re-reported without re-running the simu
 
 ---
 
+## Companion studies and datasets
+
+- **[`awes-tension-performance`](https://github.com/rodWindswept/awes-tension-performance)** (pinned to commit `8bedc955`): compares yo-yo class devices and coaxial kite turbines on a single lifting line.
+  The study spans 100 N to 200 kN and 4 to 15 m/s.
+  It includes the verified 138-run ODE dataset, electrical AEP tables, and crossover tables.
+  It also holds 14 vector figures, the typeset paper (`paper/manuscript.pdf`), and the IEA Wind Task 48 WP1 deck (`slides/iea_task48_wp1_deck.pdf`).
+
+---
+
 ## Licence
 
 MIT © 2025–2026 Rod Read / Windswept & Interesting Ltd
