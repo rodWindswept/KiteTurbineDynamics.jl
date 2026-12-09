@@ -172,8 +172,8 @@ function gate_design(x::Vector{Float64}; L::Float64, KW::Float64=5.0,
         return (ok=false, trace=trace, clearance=clearance, P_gen_final=0.0,
             w_gnd_final=0.0, w_hub_final=0.0, crossed=false, max_twist_ratio=0.0,
             line_broken=false, n_lines=dec.design.n_lines, rings=dec.n_rings,
-            n_active=dec.n_active, r_hub=dec.design.r_hub, x=xv, sys=sys, u=u0,
-            N=N, Nr=Nr)
+            n_active=dec.n_active, r_hub=dec.design.r_hub, x=xv, sys=sys, pc=pc, u=u0,
+            N=N, Nr=Nr, T_window_min=zeros(0, 0))
     end
     sys.k_mppt_ref[] = k_mp
 
@@ -190,6 +190,9 @@ function gate_design(x::Vector{Float64}; L::Float64, KW::Float64=5.0,
         run_canonical_sim!(u, sys, pc, wind_fn, round(Int, 5.0 / dt), dt; lift_device=lift, lin_damp=0.05)
     end
 
+    n_sections = dec.n_rings - 1
+    n_lines_gate = dec.design.n_lines
+    T_window_min = fill(Inf, n_sections, n_lines_gate)
     nchunks = round(Int, window_s / 5.0)
     for chunk in 1:nchunks
         # breaks_enabled=true ONLY on the measurement window (Rod, 2026-09-16).
@@ -212,6 +215,15 @@ function gate_design(x::Vector{Float64}; L::Float64, KW::Float64=5.0,
         tau_gen, _ = get_generator_torque(u, sys, p, t, wind_fn; brake_engaged=sys.brake_engaged[])
         P_gen = tau_gen * w_gnd / 1000.0   # signed (2026-08-20): reversed ring reads negative
         tr = twist_report(u, sys, N, Nr)
+        for s in 1:n_sections, j in 1:n_lines_gate
+            t_line = maximum(
+                KiteTurbineDynamics.get_segment_tension(u, sys, pc, s, j; sub_idx=k)
+                for k in 1:KiteTurbineDynamics.ROPE_SUBSEGS
+            )
+            if t_line < T_window_min[s, j]
+                T_window_min[s, j] = t_line
+            end
+        end
         push!(trace, (t=t, w_hub=w_hub, w_gnd=w_gnd, P_gen=P_gen, tau_gen=tau_gen,
             crossed=tr.crossed, max_ratio=tr.max_ratio))
     end
@@ -227,7 +239,8 @@ function gate_design(x::Vector{Float64}; L::Float64, KW::Float64=5.0,
         w_gnd_final=fin.w_gnd, w_hub_final=fin.w_hub, crossed=fin.crossed,
         max_twist_ratio=fin.max_ratio, line_broken=sys.any_broken[],
         n_lines=dec.design.n_lines, rings=dec.n_rings,
-        n_active=dec.n_active, r_hub=dec.design.r_hub, x=xv, sys=sys, u=u, N=N, Nr=Nr)
+        n_active=dec.n_active, r_hub=dec.design.r_hub, x=xv, sys=sys, pc=pc, u=u, N=N, Nr=Nr,
+        T_window_min=T_window_min)
 end
 
 # ── CLI ─────────────────────────────────────────────────────────────────

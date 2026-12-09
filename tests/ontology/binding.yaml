@@ -2,22 +2,37 @@
 #
 # Source of truth: the Windswept Ontology Core (desktop: ~/Documents/kites/ontology/).
 # The JSON-LD next to this file (tests/ontology/ontology-core.jsonld) is a
-# VENDORED copy, refreshed from the ontology repo; update it whenever the
-# ontology axioms change (R60, max(T_section) > 0, is the current tension form).
+# VENDORED copy, refreshed from the ontology repo whenever the ontology changes.
+# Current vendored version: v0.5.0 (R61-R65: peak fatal, torque-margin
+# collapse_margin, n = 3 tension min-form, Glauert tilted-disc Betz levels,
+# rotor-axis tilt angle gamma, FAIR JSON-LD 1.1 under CC BY 4.0).
 #
 # Telemetry is produced by scripts/export_ontology_telemetry.jl on the
 # S2-class fold seed (5 kW reference machine, L = 18.8 m).
 
+metadata:
+  expected_ontology_version: "0.5.0"
+  expected_sources_sha256: "370e7c6ed8af9daac61aed9973059af815bf0213f4e4a7c890ff48b50692f295"
+
 bindings:
-  # betz_goldstein_limit: Cp <= 16/27
-  Cp: "telemetry.power_coefficient"
-  # torsional_stability_warning: collapse_margin < delta_peak / delta_crit
-  collapse_margin: "telemetry.max_twist_ratio"
-  delta_crit: 1.0            # KTD's twist ratio basis: ratio to the geometric crossing limit
-  delta_peak: null           # restoring-torque peak not yet exported by KTD — axiom SKIPPED until supplied
-  # torsional_collapse_fatal: delta_operating < delta_crit
-  delta_operating: "telemetry.max_twist_ratio"
-  # positive_tension_constraint: max(T_section) > 0 (R56 full-section slack, R60 max form)
+  # betz_ceiling_wind_normal (warning): P <= 16/27 * 0.5 * rho * A_swept * cos(gamma) * V^3
+  P: "telemetry.P_gen_w"
+  rho: "telemetry.rho"
+  A_swept: "telemetry.A_swept_raw_m2"          # total rotor-plane swept area; cos(gamma) projects it
+  gamma: "telemetry.gamma_rad"                 # live rotor-axis-to-wind skew angle (rad, R63)
+  V: "telemetry.v_wind_mps"
+  # betz_ceiling_tilted_disc (fatal): Cp_disc <= Cp_glauert_max(gamma)
+  Cp_disc: "telemetry.cp_disc"                 # power coefficient on raw rotor-plane swept area
+  Cp_glauert_max: "telemetry.cp_glauert_max"   # Glauert tilted-disc cubic optimum at gamma
+  # torsional_stability_warning (warning): collapse_margin > 1.5
+  collapse_margin: "telemetry.torque_margin_min"   # worst-section torque margin (R61, geometry-free)
+  # torsional_collapse_fatal (fatal): delta_operating < delta_peak
+  delta_operating: "telemetry.twist_op_rad"        # worst-section operating twist (rad)
+  delta_peak: "telemetry.delta_peak_rad"           # that section's restoring-torque peak (rad)
+  # positive_tension_constraint (fatal): expression_n3 min(T_section) > 0
+  # R61: at n = 3 one slack line already kills coaxial equilibrium, so the
+  # n = 3 reference machine evaluates expression_n3 (min(T_section) > 0) over
+  # the per-line window-minimum tension matrix (6 x 5 s chunks).
   T_section: "telemetry.tension_matrix"
 
 parameters:
