@@ -238,15 +238,28 @@ def main():
 
     bindings, parameters, metadata = load_binding(binding_path)
     ver, sha, prov_errors = check_provenance(ontology, metadata)
-    print(f"ontology=v{ver}  sources_sha256={sha[:12]}")
+    raw_scope = str(metadata.get("scope", "all")).strip()
+    allowed_scopes = {s.strip() for s in raw_scope.split(",") if s.strip()}
+    print(f"ontology=v{ver}  sources_sha256={sha[:12]}  scope={raw_scope}")
     if prov_errors:
         for e in prov_errors:
             print(f"[FAIL-PROVENANCE] {e}")
         return 1
 
-    axioms = [n for n in ontology["@graph"] if "rule_type" in n]
-    if not axioms:
+    all_axioms = [n for n in ontology["@graph"] if "rule_type" in n]
+    if not all_axioms:
         print("NO AXIOMS FOUND in the vendored JSON-LD")
+        return 1
+
+    if "all" in allowed_scopes:
+        axioms = all_axioms
+    else:
+        axioms = [
+            ax for ax in all_axioms
+            if ax.get("applies_to", "all") in ("all", "") or ax.get("applies_to") in allowed_scopes
+        ]
+    if not axioms:
+        print(f"NO AXIOMS MATCHED scope={raw_scope!r}")
         return 1
 
     n_lines = int(telemetry.get("n_lines", 3))

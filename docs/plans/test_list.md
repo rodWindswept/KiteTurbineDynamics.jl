@@ -159,14 +159,14 @@ Align `disc_rotor_forces` with main-rotor shaft elevation derates (`cos(elev)^2.
 | 4 | Re-sized `S2_FOLD_SEED` (`r_hub = 2.62`, `blade_scale = 1.0`) passes the fast unit suite and `test_active_winch_wiring` (`n_slack = 29 < 30`, error `2.0%`). | `test/runtests.jl` | GREEN 2026-12-07 | `xvfb-run -a scripts/ktd-julia test/runtests.jl` PASS |
 | 5 | All 10 slow acceptance files pass on the re-sized seed. Zero-drag settle pin updates to `13.9094 rad/s` in `test_settle_drag_alignment.jl`. | `test/acceptance_runtests.jl` | GREEN 2026-12-07 | `xvfb-run -a scripts/ktd-julia test/acceptance_runtests.jl` PASS (10/10) |
 
-## Current item (2026-12-09): ontology CI bridge synced to Windswept Ontology Core v0.6.0 (R61-R66)
+## Current item (2026-12-09): ontology CI bridge synced to Windswept Ontology Core v0.7.0 (R61-R67)
 
-Refresh the vendored JSON-LD to v0.6.0 (CC BY 4.0, `sources_sha256` `8870197c23c2`). Enforce provenance drift and all eleven axioms. Added axioms cover ring buckling (`FoS_ring`), tether strength (`T_swl`, `T_break`), and tip speed (`V_tip`).
+Refresh the vendored JSON-LD to v0.7.0 (CC BY 4.0, `sources_sha256` `4eb3267582d3`). Enforce provenance drift, `scope: trpt` filtering, and all eleven TRPT axioms. Added axioms cover ring buckling (`FoS_ring`), tether strength (`T_swl`, `T_break`), and tip speed (`V_tip`).
 
 | # | Behaviour under test | Test file | Colour | Evidence |
 |---|---|---|---|---|
-| 1 | Cases B1 to B16 test all eleven axioms, `n = 3` and `n = 8` tension rules, skips, and provenance drift. | `test/test_ontology_bridge.jl` | GREEN 2026-12-09 | `julia --project=. test/test_ontology_bridge.jl` PASS (33/33) |
-| 2 | Live ODE gate export (`S2_FOLD_SEED`) passes all eleven axioms with zero skips. | `scripts/export_ontology_telemetry.jl` + `scripts/test_ontology_invariants.py` | GREEN 2026-12-09 | `export_ontology_telemetry.jl` + `test_ontology_invariants.py` PASS (11/11, `FoS_ring=6.65`, `T_peak=754.2 N`, `V_tip=57.77 m/s`) |
+| 1 | Cases B1 to B17 test all eleven TRPT axioms, multi-scope backline checks, skips, and provenance drift. | `test/test_ontology_bridge.jl` | GREEN 2026-12-09 | `julia --project=. test/test_ontology_bridge.jl` PASS (37/37) |
+| 2 | Live ODE gate export (`S2_FOLD_SEED`) passes all eleven scoped axioms with zero skips. | `scripts/export_ontology_telemetry.jl` + `scripts/test_ontology_invariants.py` | GREEN 2026-12-09 | `export_ontology_telemetry.jl` + `test_ontology_invariants.py` PASS (11/11, `FoS_ring=6.65`, `T_peak=754.2 N`, `V_tip=57.77 m/s`) |
 | 3 | `trpt_torque_margin` matches exact R61/R63 peak ratios. `min_twist_margin_deg` keeps alias parity with `min_collapse_margin`. | `test/test_trpt_twist_limit.jl` | GREEN 2026-12-09 | `xvfb-run -a julia --project=. test/test_trpt_twist_limit.jl` PASS |
 | 4 | `rotor_axis_tilt_angle` matches `cos(elev) * cos(yaw)` and drives state-aware `betz_wind_normal_area(u, sys, p)`. | `test/test_betz_ceiling_projection.jl` | GREEN 2026-12-09 | `xvfb-run -a julia --project=. test/test_betz_ceiling_projection.jl` PASS |
 

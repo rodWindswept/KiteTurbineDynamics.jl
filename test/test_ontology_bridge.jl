@@ -93,7 +93,7 @@ function synthetic_telemetry(;
     )
 end
 
-@testset "ontology CI bridge (v0.6.0 / R61-R66)" begin
+@testset "ontology CI bridge (v0.7.0 / R61-R67)" begin
     py = find_python()
     if py === nothing
         @info "SKIP: no python3 with numpy available; the ontology-bridge test cannot run"
@@ -211,5 +211,27 @@ end
         r16 = run_eval(py, vtip_bad, BIND_PATH)
         @test !r16.ok
         @test occursin("[FAIL-FATAL] tip_speed_ceiling_fatal", r16.output)
+
+        # B17: multi-scope (trpt,backline) activates backline_equilibrium_tension_fatal
+        bind_bl = joinpath(dir, "binding_backline.yaml")
+        bl_txt = replace(bind_txt, "scope: \"trpt\"" => "scope: \"trpt,backline\"")
+        bl_txt = replace(
+            bl_txt,
+            "V_tip: \"telemetry.tip_speed_max_mps\"" =>
+                "V_tip: \"telemetry.tip_speed_max_mps\"\n  T_back: \"telemetry.backline_tension_N\"\n  T_back_min: \"telemetry.backline_tension_min_N\"",
+        )
+        write(bind_bl, bl_txt)
+        tel_bl_ok = synthetic_telemetry()
+        tel_bl_ok["backline_tension_N"] = 315.0
+        tel_bl_ok["backline_tension_min_N"] = 64.0
+        r17_ok = run_eval(py, write_tel("bl_ok.json", tel_bl_ok), bind_bl)
+        @test r17_ok.ok
+        @test count("[PASS]", r17_ok.output) == 12
+
+        tel_bl_bad = copy(tel_bl_ok)
+        tel_bl_bad["backline_tension_N"] = 0.0
+        r17_bad = run_eval(py, write_tel("bl_bad.json", tel_bl_bad), bind_bl)
+        @test !r17_bad.ok
+        @test occursin("[FAIL-FATAL] backline_equilibrium_tension_fatal", r17_bad.output)
     end
 end

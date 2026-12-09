@@ -14,6 +14,8 @@
     "id": "@id",
     "type": "@type",
     "class": "@type",
+    "module": "ws:module",
+    "applies_to": "ws:applies_to",
     "canonical_name": "skos:prefLabel",
     "definition": "skos:definition",
     "description": "rdfs:comment",
@@ -64,7 +66,7 @@
   "schema:name": "Windswept Ontology Core",
   "dcterms:title": "Windswept Ontology Core",
   "dcterms:identifier": "https://windswept.energy/ontology/core",
-  "schema:version": "0.6.0",
+  "schema:version": "0.7.0",
   "ws:status": "active",
   "schema:dateCreated": "2026-11-02",
   "dcterms:modified": "2026-12-09",
@@ -77,7 +79,7 @@
     "QUDT 2.1",
     "schema.org"
   ],
-  "ws:sources_sha256": "8870197c23c2ab63aade9d23df8a85cf68c686363feead468ced1b9f86fd1cc3",
+  "ws:sources_sha256": "4eb3267582d362188b364a49682844eb8f45f82e4b58fa1e35cf83e66a680c2b",
   "ws:trusted_sources": [
     "IEA Task 48",
     "Airborne Wind Europe",
@@ -89,6 +91,7 @@
     {
       "@id": "https://windswept.energy/ontology/bank_angle_limit",
       "class": "DesignPrinciple",
+      "module": "trpt_core",
       "canonical_name": "Bank angle limit",
       "definition": "The design rule that the blade bank angle stays inside a stated bound about the rotor swept plane. Beyond the bound, one side of the rotor unloads and the structure takes a lopsided load. The bound value is an instance property.",
       "symbol": "",
@@ -122,6 +125,7 @@
     {
       "@id": "https://windswept.energy/ontology/collapse_margin_constraint",
       "class": "DesignPrinciple",
+      "module": "trpt_core",
       "canonical_name": "Collapse margin constraint",
       "definition": "The design rule that the operating torque must stay below the section peak torque capacity by a stated torque margin, M = tau_peak / tau > 1.5 (the founder torsional floor). Geometry-free per R61; supersedes the retired twist-ratio form delta / delta_crit < 1.",
       "symbol": "tau_peak/tau",
@@ -171,6 +175,7 @@
     {
       "@id": "https://windswept.energy/ontology/mppt_law_principle",
       "class": "DesignPrinciple",
+      "module": "trpt_core",
       "canonical_name": "MPPT law (principle)",
       "definition": "The design rule that the controller tracks the operating point that maximises power. The kite-turbine form: the controller sets the generator torque demand so the rotor settles where the power coefficient against tip speed ratio peaks, without demanding more than the wind can deliver.",
       "symbol": "",
@@ -192,6 +197,7 @@
     {
       "@id": "https://windswept.energy/ontology/n_lines_tradeoff",
       "class": "DesignPrinciple",
+      "module": "trpt_core",
       "canonical_name": "Line count tradeoff",
       "definition": "The design rule that the number of blade lines or polygon sides carries a trade: more lines smooth the torque ripple and share the load but add drag, mass and tether cost; fewer cost less but load each line harder and roughen the torque. The minimum of three reads a geometric reason: two lines cannot close a ring, and three is the first stable polygon that holds a ring shape under load.",
       "symbol": "",
@@ -220,6 +226,7 @@
     {
       "@id": "https://windswept.energy/ontology/radius_scaling_principle",
       "class": "DesignPrinciple",
+      "module": "trpt_core",
       "canonical_name": "Radius scaling (principle)",
       "definition": "The design rule that machine performance and mass scale with rotor radius as power laws, and that the exponent is a claim to be stated and sourced, not a universal constant. The recognised texts read the common usage: power scaling follows the square of radius through the swept area, mass scaling follows the cube of radius through geometric similarity.",
       "symbol": "",
@@ -286,6 +293,7 @@
     {
       "@id": "https://windswept.energy/ontology/taper_direction",
       "class": "DesignPrinciple",
+      "module": "trpt_core",
       "canonical_name": "Taper direction",
       "definition": "The direction the diameter steps run along the shaft. In Pyramid and Daisy the direction reads large at the rotor, smaller toward the ground. The tension profile that justifies the direction is unmeasured directly; the trusted authority reads Tallak Tveide (tallakt).",
       "symbol": "",
@@ -310,6 +318,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_taper_benefit",
       "class": "DesignPrinciple",
+      "module": "trpt_core",
       "canonical_name": "Tether taper benefit",
       "definition": "The design rule that section diameters may be reduced where the local load allows, saving mass and drag. In Pyramid and Daisy the rotor ring is the largest diameter and the lowest ring the smallest, so the step-down direction reads rotor to ground.",
       "symbol": "",
@@ -337,6 +346,7 @@
     {
       "@id": "https://windswept.energy/ontology/tsr_tradeoff",
       "class": "DesignPrinciple",
+      "module": "trpt_core",
       "canonical_name": "TSR tradeoff",
       "definition": "The design rule that the tip speed ratio carries a working optimum between two losses: too low starves the power coefficient, too high spends the gain on profile and tether drag and pushes the tips toward the noise and structural limits. The optimum is a design point, not a constant.",
       "symbol": "",
@@ -376,6 +386,7 @@
     {
       "@id": "https://windswept.energy/ontology/component_test",
       "class": "ExperimentOrMeasurement",
+      "module": "trpt_core",
       "canonical_name": "Component test",
       "definition": "Evidence gathered from a single component tested in isolation, under controlled load. It answers what the piece does, not what the system does.",
       "symbol": "",
@@ -420,6 +431,7 @@
     {
       "@id": "https://windswept.energy/ontology/cp_lambda_curve",
       "class": "ExperimentOrMeasurement",
+      "module": "trpt_core",
       "canonical_name": "Cp-lambda curve",
       "definition": "The measured or computed relation between power coefficient and tip speed ratio for a given rotor.",
       "symbol": "",
@@ -442,6 +454,7 @@
     {
       "@id": "https://windswept.energy/ontology/field_trial",
       "class": "ExperimentOrMeasurement",
+      "module": "trpt_core",
       "canonical_name": "Field trial",
       "definition": "Evidence gathered from the machine flying outdoors at a real site, the highest-grade evidence in the corpus. The Daisy campaign's 120 plus hours at the W&I test site read the anchor instance.",
       "symbol": "",
@@ -513,6 +526,7 @@
     {
       "@id": "https://windswept.energy/ontology/power_curve",
       "class": "ExperimentOrMeasurement",
+      "module": "trpt_core",
       "canonical_name": "Power curve",
       "definition": "The measured relation between wind speed and generated power for a given configuration, gathered in the field or computed from a validated model.",
       "symbol": "",
@@ -539,6 +553,7 @@
     {
       "@id": "https://windswept.energy/ontology/settling_time_measurement",
       "class": "ExperimentOrMeasurement",
+      "module": "trpt_core",
       "canonical_name": "Settling time measurement",
       "definition": "A measured record of the time the system takes to settle at an operating point after a step or disturbance.",
       "symbol": "",
@@ -561,6 +576,7 @@
     {
       "@id": "https://windswept.energy/ontology/tension_measurement",
       "class": "ExperimentOrMeasurement",
+      "module": "trpt_core",
       "canonical_name": "Tension measurement",
       "definition": "A measured record of tether tension, usually logged against wind speed, rotor speed, or time.",
       "symbol": "",
@@ -583,6 +599,7 @@
     {
       "@id": "https://windswept.energy/ontology/wind_tunnel_test",
       "class": "ExperimentOrMeasurement",
+      "module": "trpt_core",
       "canonical_name": "Wind tunnel test",
       "definition": "Evidence gathered in a controlled airstream: a blade section, a small rotor, or a scale model measured under set flow conditions. It answers what the aerodynamics say in isolation.",
       "symbol": "",
@@ -613,6 +630,7 @@
     {
       "@id": "https://windswept.energy/ontology/back_wind",
       "class": "FailureMode",
+      "module": "trpt_core",
       "canonical_name": "Back wind",
       "definition": "The inflow arrives on the normally low-pressure side of the blade. A misalignment of the flight components and the normal apparent wind has occurred.",
       "symbol": "",
@@ -635,6 +653,7 @@
     {
       "@id": "https://windswept.energy/ontology/blade_stall",
       "class": "FailureMode",
+      "module": "trpt_core",
       "canonical_name": "Blade stall",
       "definition": "Boundary-layer separation at the blade section, marked by the lift coefficient ceasing to rise with angle of attack and falling. The failure form for the kite turbine: the rotor loses torque and gains drag beyond the stall angle.",
       "symbol": "",
@@ -672,6 +691,7 @@
     {
       "@id": "https://windswept.energy/ontology/overspeed",
       "class": "FailureMode",
+      "module": "trpt_core",
       "canonical_name": "Overspeed",
       "definition": "The condition where the rotor speed exceeds the design limit, where centrifugal loading, bearing limits, or the speed ceiling of the transmission stops being safe. The transmission is incapable of safely governing tip speed ratio, and without sufficient resistance from torque transmission the rotor accelerates freely within the aerodynamic limits of system drag.",
       "symbol": "",
@@ -694,6 +714,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_buckling",
       "class": "FailureMode",
+      "module": "trpt_core",
       "canonical_name": "Ring buckling",
       "definition": "The compressive buckling of a ring or torus segment under the axial compression carried through the tension lattice. A structural compression failure local to the ring. The whole-lattice fold belongs to torsional_collapse.",
       "symbol": "",
@@ -720,6 +741,7 @@
     {
       "@id": "https://windswept.energy/ontology/slack_line",
       "class": "FailureMode",
+      "module": "trpt_core",
       "canonical_name": "Slack line",
       "definition": "The condition where the tether tension falls below the level needed for the line to carry load, while the line stays intact. A reel-in slower than the kite travels downwind causes it. Power transfer stops and control authority falls, but the system stays attached.",
       "symbol": "",
@@ -746,6 +768,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_breakage",
       "class": "FailureMode",
+      "module": "trpt_core",
       "canonical_name": "Tether breakage",
       "definition": "The separation of the tether, releasing the flying system from the ground station. The mechanical cause reads tensile overload beyond the breaking strength. Abrasion, cutting and lightning read related terms.",
       "symbol": "",
@@ -777,6 +800,7 @@
     {
       "@id": "https://windswept.energy/ontology/torsional_collapse",
       "class": "FailureMode",
+      "module": "trpt_core",
       "canonical_name": "Torsional collapse",
       "definition": "Loss of rotary power transmission when the relative twist reaches the restoring-torque peak (delta_peak), past which torsional stiffness turns negative and the twist runs away toward a lattice fold. The zero crossing (delta_crit) sits downstream of instability.",
       "symbol": "",
@@ -818,6 +842,7 @@
     {
       "@id": "https://windswept.energy/ontology/axial_force_formula",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Axial force (formula)",
       "definition": "The formula that gives the axial force on the rotor from the flow and the rotor state, the thrust component of the element loads.",
       "symbol": "F_a",
@@ -842,6 +867,7 @@
     {
       "@id": "https://windswept.energy/ontology/force_ratio",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Force ratio",
       "definition": "The ratio of axial to tangential force on the rotor or blade section, used to read the thrust against the torque.",
       "symbol": "F_a/F_t",
@@ -879,6 +905,7 @@
     {
       "@id": "https://windswept.energy/ontology/jamieson_scaling_law",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Jamieson scaling law",
       "definition": "The scaling law concerned primarily with the effects of multi-rotor scaling efficiency: how multiple rotors on one system scale together. Per the founder's direct knowledge of Peter Jamieson's advice. The papers' square-cube reading stays a related note.",
       "symbol": "",
@@ -906,6 +933,7 @@
     {
       "@id": "https://windswept.energy/ontology/mppt_law_formula",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "MPPT law (formula)",
       "definition": "The formula form of the maximum-power-point law: the torque demand as a function of speed, the k times speed squared form. The formula populates mppt_law_model.",
       "symbol": "Q_gen(Omega)",
@@ -929,6 +957,7 @@
     {
       "@id": "https://windswept.energy/ontology/power_coefficient_formula",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Power coefficient (formula)",
       "definition": "The formula that gives the power coefficient from the delivered power, the air density, the swept area, and the wind speed.",
       "symbol": "C_p",
@@ -981,6 +1010,7 @@
     {
       "@id": "https://windswept.energy/ontology/radius_scaling_formula",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Radius scaling (formula)",
       "definition": "The formula form of the radius scaling: power reads the square of radius through the swept area, mass reads the cube of radius through geometric similarity.",
       "symbol": "",
@@ -1002,6 +1032,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_buckling_eq",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Ring buckling equation",
       "definition": "The formula that gives the critical axial compressive load at which a ring or torus segment buckles. Geometry and material in, the buckling load out.",
       "symbol": "P_cr",
@@ -1025,6 +1056,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_spacing_formula",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Ring spacing (formula)",
       "definition": "The formula that gives the spacing between ring discs along the shaft from the total length and the ring count.",
       "symbol": "l_s",
@@ -1047,6 +1079,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_drag_formula",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Tether drag (formula)",
       "definition": "The formula giving tether aerodynamic drag per unit length as a function of local flow, diameter, and orientation, and its line-integrated total drag along the tether. The drag coefficient choice is an instance with its source; Tallak Tveide's tether drag ODE solver is the standing authority.",
       "symbol": "D_t",
@@ -1097,6 +1130,7 @@
     {
       "@id": "https://windswept.energy/ontology/torque_capacity_formula",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Torque capacity (formula)",
       "definition": "The formula that gives the torque capacity of a shaft section from its geometry and material, the load it can transmit before the governing failure.",
       "symbol": "Q_max",
@@ -1119,6 +1153,7 @@
     {
       "@id": "https://windswept.energy/ontology/torque_twist_relation",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Torque twist relation",
       "definition": "The mapping from the relative twist between shaft sections to the restoring torque the shaft carries: rising to a peak at delta_peak, then falling through zero at the critical twist angle delta_crit.",
       "symbol": "Q(delta)",
@@ -1178,6 +1213,7 @@
     {
       "@id": "https://windswept.energy/ontology/torsional_stiffness_eq",
       "class": "Formula",
+      "module": "trpt_core",
       "canonical_name": "Torsional stiffness equation",
       "definition": "The equation that gives the torsional stiffness of a tensile rotary shaft section as the twist derivative of restoring torque, K_phi = d(tau)/d(delta). Tension-controlled, not a solid-shaft shear-modulus law: fixed line tension gives T * r0 * r1 * cos(delta) / l, and fixed axial tension gives T_N * r1 * d(Lambda)/d(delta); the tension-model choice stays an instance property.",
       "symbol": "K_phi",
@@ -1211,6 +1247,7 @@
     {
       "@id": "https://windswept.energy/ontology/bank_angle",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Blade bank angle",
       "definition": "The angle in the blade chord axis by which a blade on the rotor deviates at the rotor ring, measured from the rotor swept plane.",
       "symbol": "phi_b",
@@ -1241,6 +1278,7 @@
     {
       "@id": "https://windswept.energy/ontology/blade_chord",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Blade chord",
       "definition": "The local chord length of a blade section.",
       "symbol": "c",
@@ -1292,6 +1330,7 @@
     {
       "@id": "https://windswept.energy/ontology/blade_pitch",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Blade pitch",
       "definition": "The pitch angle of a blade section about its feathering axis.",
       "symbol": "theta_p",
@@ -1341,6 +1380,7 @@
     {
       "@id": "https://windswept.energy/ontology/elevation_angle_parameter",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Elevation angle (parameter)",
       "definition": "The angle of the tether above the horizontal at the ground station.",
       "symbol": "beta",
@@ -1401,6 +1441,7 @@
     {
       "@id": "https://windswept.energy/ontology/polygon_sides",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Polygon sides",
       "definition": "The number of sides or blade lines in the tensile ring polygon.",
       "symbol": "n",
@@ -1456,6 +1497,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_radius",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Ring radius",
       "definition": "The radius of the tensile ring carrying the blades.",
       "symbol": "R_r",
@@ -1517,6 +1559,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_spacing_parameter",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Ring spacing (parameter)",
       "definition": "The axial spacing between rotor rings or between shaft sections.",
       "symbol": "l_s",
@@ -1562,6 +1605,7 @@
     {
       "@id": "https://windswept.energy/ontology/rotor_radius",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Rotor radius",
       "definition": "The radius of the rotor swept annulus or blade ring.",
       "symbol": "R",
@@ -1628,6 +1672,7 @@
     {
       "@id": "https://windswept.energy/ontology/section_count",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Section count",
       "definition": "The number of discrete segments or stations along a beam, shaft or tether model.",
       "symbol": "n_s",
@@ -1679,6 +1724,7 @@
     {
       "@id": "https://windswept.energy/ontology/shaft_length",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Shaft length",
       "definition": "The length of the tensile rotary shaft from the rotor to the ground station.",
       "symbol": "l_sh",
@@ -1706,6 +1752,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_diameter",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Tether diameter",
       "definition": "The outer diameter of the tether.",
       "symbol": "d",
@@ -1750,6 +1797,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_length",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Tether length",
       "definition": "The deployed length of the tether from ground anchor to the flying system.",
       "symbol": "L",
@@ -1823,6 +1871,7 @@
     {
       "@id": "https://windswept.energy/ontology/bem_rotor_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "BEM rotor model",
       "definition": "The blade-element-momentum representation of the rotor: each blade section reads an element with its own chord, pitch and airfoil, and the momentum balance links the induced flow to the element loads. The kite-turbine qualification: the rotor is a ring, not a solid disc, so the annular streamtube assumption bends and the induction varies across the swept band.",
       "symbol": "",
@@ -1883,6 +1932,7 @@
     {
       "@id": "https://windswept.energy/ontology/catenary_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Catenary model",
       "definition": "The representation of the tether's static shape under its own weight and the applied tension, the sag curve as distinct from the straight-line assumption. It answers what shape the line takes; tether_drag_model answers what drag that shape suffers.",
       "symbol": "",
@@ -1905,6 +1955,7 @@
     {
       "@id": "https://windswept.energy/ontology/expansion_rotor_model_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Expansion rotor (model)",
       "definition": "The representation of the rotor ring's radial expansion under centrifugal and aerodynamic load: the ring expands in tension, the blades ride outward, and the expansion feeds the effective radius and the thrust/torque split. The expansion rotors read distinct because their blades carried blade bank angles, which further encouraged the expansion.",
       "symbol": "",
@@ -1929,6 +1980,7 @@
     {
       "@id": "https://windswept.energy/ontology/induction_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Induction model",
       "definition": "The representation of how the rotor slows the wind: the induced velocity field the rotor creates, feeding back into the element loads through the momentum balance. In BEM it reads the axial induction factor a. It answers how much the rotor slows the wind; bem_rotor_model answers what loads that produces.",
       "symbol": "",
@@ -1981,6 +2033,7 @@
     {
       "@id": "https://windswept.energy/ontology/mppt_law_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "MPPT law (model)",
       "definition": "The representation of the maximum-power-point law as a model: the torque demand as a function of speed, usually the k times speed squared form that settles the rotor at its best tip speed ratio. The principle says track the maximum; the model says how.",
       "symbol": "",
@@ -2002,6 +2055,7 @@
     {
       "@id": "https://windswept.energy/ontology/multi_spring_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Multi spring model",
       "definition": "The representation of the TRPT with springs distributed along the shaft rather than lumped between rigid discs, each segment carrying its own torsional stiffness. The smoother cousin of spring_disc_model: the same torque-twist law underneath, a different discretisation.",
       "symbol": "",
@@ -2045,6 +2099,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_buckling_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Ring buckling model",
       "definition": "The representation of the ring or torus segment under axial compression: the model that predicts the critical compressive load from the ring geometry and material, feeding ring_buckling_eq.",
       "symbol": "",
@@ -2070,6 +2125,7 @@
     {
       "@id": "https://windswept.energy/ontology/spring_disc_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Spring disc model",
       "definition": "The representation of the TRPT as a stack of rigid discs joined by torsional springs: each ring disc carries the local geometry and mass, each spring carries the local torsional stiffness, and the torque-twist relation emerges from the spring stack.",
       "symbol": "",
@@ -2113,6 +2169,7 @@
     {
       "@id": "https://windswept.energy/ontology/steady_state_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Steady state model",
       "definition": "The representation of the machine at equilibrium: torques balanced, states settled, no transient dynamics. It answers where the machine settles; it says nothing about whether it can get there or stay there.",
       "symbol": "",
@@ -2195,6 +2252,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_drag_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Tether drag model",
       "definition": "The representation of the aerodynamic drag the tether experiences along its length: drag per unit length as a function of the local flow, diameter and orientation, integrated along the tether. The coefficient choice is an instance with its source; Tveide's tether drag ODE solver reads the standing authority.",
       "symbol": "",
@@ -2245,6 +2303,7 @@
     {
       "@id": "https://windswept.energy/ontology/torsional_collapse_model",
       "class": "Model",
+      "module": "trpt_core",
       "canonical_name": "Torsional collapse model",
       "definition": "The representation of the collapse mechanism itself: the model that predicts where on the torque-twist curve stability ends at the restoring-torque peak (delta_peak) and where restoring torque crosses zero (delta_crit), given the shaft geometry and tension model. It consumes torque_twist_relation and produces delta_peak and critical_twist_angle.",
       "symbol": "",
@@ -2270,6 +2329,7 @@
     {
       "@id": "https://windswept.energy/ontology/air_density",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Air density",
       "definition": "The air mass density at the operating altitude and temperature.",
       "symbol": "rho",
@@ -2309,6 +2369,7 @@
     {
       "@id": "https://windswept.energy/ontology/elevation_angle_state",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Elevation angle (state)",
       "definition": "The elevation angle of the tether at the ground station during operation.",
       "symbol": "beta",
@@ -2334,6 +2395,7 @@
     {
       "@id": "https://windswept.energy/ontology/generator_torque_state",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Generator torque (state)",
       "definition": "The resisting torque at the generator.",
       "symbol": "Q_gen",
@@ -2372,6 +2434,7 @@
     {
       "@id": "https://windswept.energy/ontology/gust_profile",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Gust profile",
       "definition": "A time series of wind speed containing transient gust events.",
       "symbol": "",
@@ -2403,6 +2466,7 @@
     {
       "@id": "https://windswept.energy/ontology/rated_power",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Rated power",
       "definition": "The nominal continuous power the machine is designed to deliver.",
       "symbol": "P_rated",
@@ -2428,6 +2492,7 @@
     {
       "@id": "https://windswept.energy/ontology/rotational_speed_state",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Rotational speed (state)",
       "definition": "The angular velocity at which the rotor or shaft runs.",
       "symbol": "Omega",
@@ -2472,6 +2537,7 @@
     {
       "@id": "https://windswept.energy/ontology/tip_speed_ratio_state",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Tip speed ratio (state)",
       "definition": "The ratio of blade tip speed to the incoming wind speed.",
       "symbol": "lambda",
@@ -2503,6 +2569,7 @@
     {
       "@id": "https://windswept.energy/ontology/turbulence_intensity",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Turbulence intensity",
       "definition": "The ratio of the wind speed standard deviation to the mean wind speed.",
       "symbol": "I",
@@ -2539,6 +2606,7 @@
     {
       "@id": "https://windswept.energy/ontology/wind_speed",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Wind speed",
       "definition": "The freestream wind speed at the reference height.",
       "symbol": "V_w",
@@ -2622,6 +2690,7 @@
     {
       "@id": "https://windswept.energy/ontology/axial_force_quantity",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Axial force (quantity)",
       "definition": "The force acting along the axis of the tether or shaft, positive in tension.",
       "symbol": "F_a",
@@ -2696,6 +2765,7 @@
     {
       "@id": "https://windswept.energy/ontology/collapse_margin",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Collapse margin",
       "definition": "The torque margin: the ratio of the peak torque a section can carry to the operating torque. Geometry-free (R61, Tallak Tveide review): M = sqrt(1 + c^2 - 2 c cos(theta_op)) / sin(theta_op) with c = cos(delta_peak). Reproduces the report margins 2.03 (S1) and 2.69 (S5).",
       "symbol": "tau_peak/tau",
@@ -2724,6 +2794,7 @@
     {
       "@id": "https://windswept.energy/ontology/critical_twist_angle",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Critical twist angle (zero crossing)",
       "definition": "The zero crossing of the restoring torque, a derived constant, not the fatal line (R61). For coaxial straight-line sections: delta_crit = pi if l >= r0 + r1, else arccos((r0^2 + r1^2 - l^2)/(2 r0 r1)) when the rings meet first. The fatal stability boundary is delta_peak.",
       "symbol": "delta_crit",
@@ -2765,6 +2836,7 @@
     {
       "@id": "https://windswept.energy/ontology/elevation_angle_quantity",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Elevation angle (quantity)",
       "definition": "The angle between a line and the horizontal plane.",
       "symbol": "beta",
@@ -2787,6 +2859,7 @@
     {
       "@id": "https://windswept.energy/ontology/generator_torque_quantity",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Generator torque (quantity)",
       "definition": "The resisting torque at the generator, the electrical load seen as torque.",
       "symbol": "Q_gen",
@@ -2811,6 +2884,7 @@
     {
       "@id": "https://windswept.energy/ontology/natural_frequency",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Natural frequency",
       "definition": "The undamped frequency of free oscillation of a mode.",
       "symbol": "omega_n",
@@ -2845,6 +2919,7 @@
     {
       "@id": "https://windswept.energy/ontology/power_coefficient_quantity",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Power coefficient (quantity)",
       "definition": "The ratio of extracted power to the power in the wind through the swept area.",
       "symbol": "C_p",
@@ -2881,6 +2956,7 @@
     {
       "@id": "https://windswept.energy/ontology/power_output",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Power output",
       "definition": "The time-averaged electrical power delivered at the ground interface.",
       "symbol": "P",
@@ -2968,6 +3044,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_buckling_load",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Ring buckling load",
       "definition": "The compressive load at which a ring or torus buckles.",
       "symbol": "P_cr",
@@ -2994,6 +3071,7 @@
     {
       "@id": "https://windswept.energy/ontology/rotational_speed_quantity",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Rotational speed (quantity)",
       "definition": "The angular velocity of the rotor or shaft.",
       "symbol": "Omega",
@@ -3035,6 +3113,7 @@
     {
       "@id": "https://windswept.energy/ontology/rotor_thrust",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Rotor thrust",
       "definition": "The axial aerodynamic force on the rotor, along the wind axis.",
       "symbol": "F_T",
@@ -3091,6 +3170,7 @@
     {
       "@id": "https://windswept.energy/ontology/settling_time",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Settling time",
       "definition": "The time a dynamic response takes to settle within a band around its final value.",
       "symbol": "t_s",
@@ -3142,6 +3222,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_drag_quantity",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Tether drag (quantity)",
       "definition": "The aerodynamic drag force on the tether, resolved along the local flow.",
       "symbol": "D_t",
@@ -3214,6 +3295,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_tension",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Tether tension",
       "definition": "The tensile force carried along the tether at a given station.",
       "symbol": "T",
@@ -3287,6 +3369,7 @@
     {
       "@id": "https://windswept.energy/ontology/tip_speed_ratio_quantity",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Tip speed ratio (quantity)",
       "definition": "The ratio of blade tip speed to the incoming wind speed.",
       "symbol": "lambda",
@@ -3329,6 +3412,7 @@
     {
       "@id": "https://windswept.energy/ontology/torque_capacity_quantity",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Torque capacity (quantity)",
       "definition": "The maximum torque a shaft or joint can transmit before a failure mode engages.",
       "symbol": "Q_max",
@@ -3396,6 +3480,7 @@
     {
       "@id": "https://windswept.energy/ontology/torsional_stiffness",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Torsional stiffness",
       "definition": "The torsional spring rate of a shaft section under axial tension, torque per unit twist.",
       "symbol": "K_phi",
@@ -3455,6 +3540,7 @@
     {
       "@id": "https://windswept.energy/ontology/canonical_10kw",
       "class": "PrototypeOrSystem",
+      "module": "trpt_core",
       "canonical_name": "Canonical 10 kW configuration",
       "definition": "The reference 10 kW kite turbine configuration the field uses as its worked example: the common denominator the papers adopt when they need a concrete machine. The physics models which derived the design have since been improved upon.",
       "symbol": "",
@@ -3502,6 +3588,7 @@
     {
       "@id": "https://windswept.energy/ontology/daisy_kite",
       "class": "PrototypeOrSystem",
+      "module": "trpt_core",
       "canonical_name": "Daisy kite",
       "definition": "The earlier name for the kite turbine class: multiple kite rotors flying on a shared ring, driving torque to the ground through a tensile rotary transmission. Both Daisy and the kite turbine can stack their kite rotors axially, tied, to extend the length of the TRPT capture.",
       "symbol": "",
@@ -3579,6 +3666,7 @@
     {
       "@id": "https://windswept.energy/ontology/expansion_rotor_model_system",
       "class": "PrototypeOrSystem",
+      "module": "trpt_core",
       "canonical_name": "Expansion rotor (system)",
       "definition": "The built expansion rotor as a system, as distinct from the model that represents it. All of the kite turbine rotors built to date at Windswept have been expansion-biased, with rotor banking and internal radial ties.",
       "symbol": "",
@@ -3602,6 +3690,7 @@
     {
       "@id": "https://windswept.energy/ontology/optimised_rotor",
       "class": "PrototypeOrSystem",
+      "module": "trpt_core",
       "canonical_name": "Optimised rotor",
       "definition": "The rotor configuration produced by an optimisation pass: the design output of a structural or aerodynamic optimisation routine, as distinct from a hand-built or reference configuration. The campaigns that produce them read the instances with their own provenance records.",
       "symbol": "",
@@ -3637,6 +3726,7 @@
     {
       "@id": "https://windswept.energy/ontology/trpt_v3",
       "class": "PrototypeOrSystem",
+      "module": "trpt_core",
       "canonical_name": "TRPT v3",
       "definition": "The third tensile rotary power transmission build trialled in the Daisy campaign. Circular carbon fibre rings, a 0.42 m ground station wheel, and the generation before the lengthening. Source: Tulloch PhD thesis, Chapter 3.",
       "symbol": "",
@@ -3695,6 +3785,7 @@
     {
       "@id": "https://windswept.energy/ontology/trpt_v4",
       "class": "PrototypeOrSystem",
+      "module": "trpt_core",
       "canonical_name": "TRPT v4",
       "definition": "The fourth tensile rotary power transmission build. Longer than the earlier versions for higher altitude within the test-site height limit, with a 0.63 m ground station wheel. Source: Tulloch PhD thesis, Chapter 3.",
       "symbol": "",
@@ -3720,6 +3811,7 @@
     {
       "@id": "https://windswept.energy/ontology/trpt_v5",
       "class": "PrototypeOrSystem",
+      "module": "trpt_core",
       "canonical_name": "TRPT v5",
       "definition": "The fifth tensile rotary power transmission build. Longer than the earlier versions, a 0.63 m ground station wheel, and several rings hexagonal in shape instead of circular. Source: Tulloch PhD thesis, Chapter 3.",
       "symbol": "",
@@ -3744,6 +3836,7 @@
     {
       "@id": "https://windswept.energy/ontology/v10_tight",
       "class": "PrototypeOrSystem",
+      "module": "trpt_core",
       "canonical_name": "V10 tight (V10-Spoke)",
       "definition": "The tight-bounded V10 design variant from the KTD design evolution campaign: four rotors, reduced design-space bounds; winner 49.2 kg at lambda 0.52, k_mppt 166, 59 rpm. Later renamed V10-Spoke; diagnosed with dynamic instability at low k and structural failure at 50 kW.",
       "symbol": "",
@@ -3767,6 +3860,7 @@
     {
       "@id": "https://windswept.energy/ontology/delta_peak",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Restoring-torque peak twist angle",
       "definition": "The twist angle at which the restoring torque peaks, past which torsional stiffness turns negative. The fatal torsional stability boundary per R61.",
       "symbol": "delta_peak",
@@ -3789,6 +3883,7 @@
     {
       "@id": "https://windswept.energy/ontology/power_density_ground",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Power density (ground area)",
       "definition": "Cycle-averaged power per unit ground area of the plant footprint.",
       "symbol": "p_PD",
@@ -3809,6 +3904,7 @@
     {
       "@id": "https://windswept.energy/ontology/power_density_wing",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Power density (wing area)",
       "definition": "Power per unit wing or swept area.",
       "symbol": "p_A",
@@ -3829,6 +3925,7 @@
     {
       "@id": "https://windswept.energy/ontology/rotor_bank_angle",
       "class": "GeometricParameter",
+      "module": "trpt_core",
       "canonical_name": "Rotor bank angle",
       "definition": "The angle by which the turbine rotor plane misaligns from the turbine axis.",
       "symbol": "phi_r",
@@ -3849,6 +3946,7 @@
     {
       "@id": "https://windswept.energy/ontology/operating_twist_angle",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Operating twist angle",
       "definition": "The operating twist angle of a shaft section: the angular offset between adjacent rings at the operating point. The quantity the collapse fatal compares against delta_peak.",
       "symbol": "delta_operating",
@@ -3869,6 +3967,7 @@
     {
       "@id": "https://windswept.energy/ontology/swept_area",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Swept area",
       "definition": "The area the blades sweep in the rotor plane, from tip radius to root radius. The area basis the Betz axioms charge.",
       "symbol": "A_swept",
@@ -3889,6 +3988,7 @@
     {
       "@id": "https://windswept.energy/ontology/glide_ceiling_parameter",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Glauert tilted-disc power-coefficient ceiling",
       "definition": "The Glauert tilted-disc maximum power coefficient, Cp_glauert_max(gamma), the bound parameter in the tilted-disc Betz axiom. 0.5192 at 30 degrees tilt; the optimum induction solves the cubic -3a^3 + 7a^2 c - 3a c^2 - 2a + c = 0 with c = cos(gamma).",
       "symbol": "Cp_glauert_max",
@@ -3909,6 +4009,7 @@
     {
       "@id": "https://windswept.energy/ontology/rotor_axis_tilt_angle",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Rotor-axis tilt angle",
       "definition": "The angle between the rotor rotational axis and the freestream wind vector, satisfying cos(gamma) = cos(elevation) * cos(yaw). The inflow skew angle that governs both the wind-normal Betz projection and the Glauert tilted-disc ceiling.",
       "symbol": "gamma",
@@ -3929,6 +4030,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_buckling_fos",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Ring buckling factor of safety",
       "definition": "Minimum Euler column buckling factor of safety across all airborne polygon-ring segments, defined as P_cr / N_comp where P_cr = pi^2 E I / L_poly^2 is the pin-pin segment buckling load and N_comp is the axial compressive force.",
       "symbol": "FoS_ring",
@@ -3952,6 +4054,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_breaking_load",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Tether breaking load",
       "definition": "Ultimate tensile breaking load of a tether line, T_break = sigma_UTS * (pi / 4) * d^2. Anchored to braided HMPE SK78 UTS (1.4 GPa, within 3 percent of Marlow 12-strand SK78 breaking load tables).",
       "symbol": "T_break",
@@ -3972,6 +4075,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_safe_working_load",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Tether safe working load",
       "definition": "Design safe working load of a tether line, T_swl = T_break / FoS_tether. Uses FoS 2.0 on braided HMPE SK78 breaking load (0.7 GPa allowable) per KTD Stage 3 convention.",
       "symbol": "T_swl",
@@ -3992,6 +4096,7 @@
     {
       "@id": "https://windswept.energy/ontology/tip_speed",
       "class": "PhysicalQuantity",
+      "module": "trpt_core",
       "canonical_name": "Tip speed",
       "definition": "Maximum tangential speed across all rotating blade tips and TRPT ring rims, V_tip = max(|Omega_i| * R_i). Bounded by KTD's 100 m/s design/sanity warning and the 120 m/s R62 hard overspeed ceiling.",
       "symbol": "V_tip",
@@ -4015,6 +4120,7 @@
     {
       "@id": "https://windswept.energy/ontology/low_torque_high_speed_regime",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "Low-torque, high-speed operating regime",
       "definition": "The region of the operating map at low load factor and high rotational speed: high thrust, low torque. Blades are sized so the minimum power in this regime stays at or below rated power, and tip speed stays at or below 120 m/s. The design targets this regime because the tensile rotary power transmission is fundamentally a low-torque, high-speed transmission. The limiting factor in this regime is the torsional collapse margin.",
       "symbol": "",
@@ -4034,6 +4140,7 @@
     {
       "@id": "https://windswept.energy/ontology/high_torque_low_speed_regime",
       "class": "OperatingCondition",
+      "module": "trpt_core",
       "canonical_name": "High-torque, low-speed operating regime",
       "definition": "The region of the operating map at high load factor and low rotational speed: high torque, high torsion. The factor of safety on ring buckling limits this side, and the regime is dynamically unreachable under the tested configurations.",
       "symbol": "",
@@ -4049,6 +4156,425 @@
       "constraints": [],
       "status": "ruled",
       "source": "R62"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/static_lift_kite",
+      "class": "PrototypeOrSystem",
+      "module": "lift_system",
+      "canonical_name": "Static lift kite",
+      "definition": "Passive parafoil or single-skin lifting kite supporting a kite-turbine hub on a lift line. Aerodynamic lift scales with wind speed squared; Windswept R&D places the safe scaling limit for unmodified static lift kites below 10 kW.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: KTD.jl src/lift_kite.jl (SingleKiteParams); Windswept 10 kW MVP R&D findings"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/stacked_lift_kites",
+      "class": "PrototypeOrSystem",
+      "module": "lift_system",
+      "canonical_name": "Stacked lift kites",
+      "definition": "Cascade of N passive lifting kites mounted along one lift line to reduce unit kite size for a given total area. Tension accumulates downward toward the hub; at zero or low wind the topmost kite bears the static dead weight of all lower kites.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: KTD.jl src/lift_kite.jl (StackedKitesParams); Haas et al. 2018"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/coaxial_autogyro_stack",
+      "class": "PrototypeOrSystem",
+      "module": "lift_system",
+      "canonical_name": "Coaxial autogyro stack",
+      "definition": "Multiple independently tilted autorotating rotors mounted coaxially on a single kite line, each spinning freely on thrust bearings around the line bore and accumulating lift downward to deliver continuous anchor tension.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/stack.jl (AutogyroStack)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/active_backline_winch",
+      "class": "PrototypeOrSystem",
+      "module": "lift_system",
+      "canonical_name": "Active back-line winch",
+      "definition": "Drum-regulated downwind back-line tension and altitude controller replacing a passive bungee tether at scale. Combines a fast inner tension-regulation loop with a slow outer elevation-trim loop so the back line stays taut at equilibrium.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: KTD.jl src/active_winch.jl (ActiveWinchBackline, WP3 2026-12-04)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/anchor_tension",
+      "class": "PhysicalQuantity",
+      "module": "lift_system",
+      "canonical_name": "Anchor tension",
+      "definition": "Cumulative line tension delivered at the bottom anchor (or hub attachment) of a coaxial autogyro stack or lift chain, representing the maximum tensile load along the stack.",
+      "symbol": "T_anchor",
+      "dimension": "M L T^-2",
+      "unit_si": "N",
+      "unit_qudt": "http://qudt.org/vocab/unit/N",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/stack.jl (stack_tension_profile)"
+      ],
+      "constraints": [
+        "stack_anchor_tension_positive",
+        "stack_tension_monotonic"
+      ],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/disk_loading",
+      "class": "PhysicalQuantity",
+      "module": "lift_system",
+      "canonical_name": "Disk loading",
+      "definition": "Rotor lift or aerodynamic thrust force per unit swept disk annulus area, T_thrust / A_disk.",
+      "symbol": "DL",
+      "dimension": "M L^-1 T^-2",
+      "unit_si": "N/m^2",
+      "unit_qudt": "http://qudt.org/vocab/unit/N-PER-M2",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/rotor.jl (rotor_disk_area)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/rotor_solidity",
+      "class": "PhysicalQuantity",
+      "module": "lift_system",
+      "canonical_name": "Rotor solidity",
+      "definition": "Ratio of total blade planform area to swept disk area, sigma = n_blades * c / (pi * R). Governs blade loading and PCA-2 empirical polar validity (PCA-2 reference sigma approx 0.098).",
+      "symbol": "sigma",
+      "dimension": "1",
+      "unit_si": "1",
+      "unit_qudt": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/rotor.jl (rotor_solidity); Duquette & Visser 2003"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/tip_reynolds_number",
+      "class": "PhysicalQuantity",
+      "module": "lift_system",
+      "canonical_name": "Tip Reynolds number",
+      "definition": "Blade-tip chord Reynolds number governing airfoil polar fidelity across a rotor stack. Evaluated under the weakest-link rule: the minimum tip Reynolds number across the stack determines PCA-2 data trust (floor 5e5).",
+      "symbol": "Re_tip",
+      "dimension": "1",
+      "unit_si": "1",
+      "unit_qudt": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/viability.jl (viability_report, reynolds_min = 5e5)"
+      ],
+      "constraints": [
+        "pca2_reynolds_validity_warning"
+      ],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/line_weight_fraction",
+      "class": "PhysicalQuantity",
+      "module": "lift_system",
+      "canonical_name": "Line weight fraction",
+      "definition": "Total along-line tether self-weight divided by total along-line rotor lift across a coaxial stack, measuring the share of rotor lift consumed carrying the tether itself.",
+      "symbol": "f_line_wt",
+      "dimension": "1",
+      "unit_si": "1",
+      "unit_qudt": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/viability.jl (viability_report)"
+      ],
+      "constraints": [
+        "line_weight_budget_warning"
+      ],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/backline_tension",
+      "class": "PhysicalQuantity",
+      "module": "lift_system",
+      "canonical_name": "Back-line tension",
+      "definition": "Tensile force carried by the downwind altitude-limiting back line linking the sky anchor to the ground anchor or active winch drum.",
+      "symbol": "T_back",
+      "dimension": "M L T^-2",
+      "unit_si": "N",
+      "unit_qudt": "http://qudt.org/vocab/unit/N",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: KTD.jl src/active_winch.jl; docs/agents/physics-topology.md section 3"
+      ],
+      "constraints": [
+        "backline_equilibrium_tension_fatal"
+      ],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/effective_disk_aoa",
+      "class": "PhysicalQuantity",
+      "module": "lift_system",
+      "canonical_name": "Effective disk angle of attack",
+      "definition": "Aerodynamic angle of attack of a tilted autogyro rotor disk relative to the incoming wind vector, alpha_eff = pi/2 - theta_line + delta_tilt.",
+      "symbol": "alpha_eff",
+      "dimension": "1",
+      "unit_si": "rad",
+      "unit_qudt": "http://qudt.org/vocab/unit/RAD",
+      "unit_paper": "deg",
+      "unit_conversion": "1 deg = (pi/180) rad",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/polygon_line.jl (effective_alpha)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/disk_tilt_angle",
+      "class": "GeometricParameter",
+      "module": "lift_system",
+      "canonical_name": "Disk tilt angle",
+      "definition": "Angle by which an autogyro rotor disk pitches away from perpendicular to the kite line (leading edge forward-down into the wind); primary aerodynamic control variable for the PCA-2 disk model and graded stacking.",
+      "symbol": "delta_tilt",
+      "dimension": "1",
+      "unit_si": "rad",
+      "unit_qudt": "http://qudt.org/vocab/unit/RAD",
+      "unit_paper": "deg",
+      "unit_conversion": "1 deg = (pi/180) rad",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/rotor.jl (AutogyroRotor.tilt_deg)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/rotor_stack_spacing",
+      "class": "GeometricParameter",
+      "module": "lift_system",
+      "canonical_name": "Rotor stack spacing",
+      "definition": "Kite-line segment length separating adjacent stacked autogyro rotors, or separating the bottom rotor from the anchor.",
+      "symbol": "l_stack",
+      "dimension": "L",
+      "unit_si": "m",
+      "unit_qudt": "http://qudt.org/vocab/unit/M",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/stack.jl (AutogyroStack.section_lengths)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/winch_payout",
+      "class": "GeometricParameter",
+      "module": "lift_system",
+      "canonical_name": "Winch payout",
+      "definition": "Back-line drum payout beyond design trim. Sign convention ruled in active_winch.jl: L_winch > 0 denotes line paid out beyond L0 (rest length L0 + L_winch), and v_winch > 0 denotes paying out.",
+      "symbol": "L_winch",
+      "dimension": "L",
+      "unit_si": "m",
+      "unit_qudt": "http://qudt.org/vocab/unit/M",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: KTD.jl src/active_winch.jl (ActiveWinchBackline sign convention, 2026-12-04)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/pca2_disk_model",
+      "class": "Model",
+      "module": "lift_system",
+      "canonical_name": "PCA-2 rotor-disk model",
+      "definition": "Empirical 1-D rotor-disk lift and drag coefficient lookup derived from NACA/Pitcairn PCA-2 wind-tunnel measurements as a function of effective disk angle of attack; valid near solidity 0.098 and tip Reynolds number at or above 5e5.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/pca2_data.jl (pca2_interp)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/polygon_line_equilibrium_model",
+      "class": "Model",
+      "module": "lift_system",
+      "canonical_name": "Polygon-line equilibrium model",
+      "definition": "Iterative force-equilibrium chain solver coupling each stacked autogyro rotor's tilted thrust and gravity load to the kite-line segment elevation angles down to the anchor: T_x = T_above cos(theta) + T cos(alpha_eff), T_y = T_above sin(theta) + T sin(alpha_eff) - W.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/polygon_line.jl (solve_polygon_angles)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/autogyro_wake_model",
+      "class": "Model",
+      "module": "lift_system",
+      "canonical_name": "Autogyro wake model",
+      "definition": "Downstream velocity-deficit model estimating the effective inflow wind speed seen by lower rotors in a coaxial stack, incorporating Bastankhah Gaussian wake expansion, Prandtl tip-loss, and Snel 3-D stall delay.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/wake.jl; DECISIONS.md D8-D12"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/stack_ordering_convention",
+      "class": "DesignPrinciple",
+      "module": "lift_system",
+      "canonical_name": "Stack ordering convention",
+      "definition": "Explicit cross-repository indexing rule: CoaxialAutogyroStacking.jl orders stacked rotors top to bottom (index 1 terminates the free top end at T = 0; index N sits above the anchor at maximum tension), whereas KiteTurbineDynamics.jl orders TRPT rings and StackedKitesParams bottom to top (index 1 at ground/lowest; index N at topmost). Adapters between the two packages must reverse indices explicitly.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/stack.jl vs KTD.jl src/lift_kite.jl"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/graded_stacking_principle",
+      "class": "DesignPrinciple",
+      "module": "lift_system",
+      "canonical_name": "Graded stacking principle",
+      "definition": "Setting independent disk tilt angles along a coaxial autogyro stack couples through polygon-line bending to adjust effective angles of attack for downstream rotors and tune total anchor tension.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: CoaxialAutogyroStacking.jl src/polygon_line.jl; DECISIONS.md D2"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/backline_unloading",
+      "class": "FailureMode",
+      "module": "lift_system",
+      "canonical_name": "Back-line unloading",
+      "definition": "Equilibrium loss of tension on the altitude-limiting back line (T_back <= 0 or below T_min), causing uncontrolled altitude rise and impulsive snap-load spikes upon re-engagement. Treated as a framing or control defect, never intended operating behaviour.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R67: KTD.jl src/active_winch.jl; founder ruling 2026-12-04"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R67"
     },
     {
       "@id": "https://windswept.energy/ontology/depends_on",
@@ -4258,8 +4784,8 @@
         "NumericalValue",
         "PhysicalQuantity",
         "GeometricParameter",
-        "PrototypeOrSystem",
         "Model",
+        "PrototypeOrSystem",
         "OperatingCondition",
         "ExperimentOrMeasurement",
         "DesignPrinciple"
@@ -4327,8 +4853,8 @@
         "NumericalValue",
         "PhysicalQuantity",
         "GeometricParameter",
-        "PrototypeOrSystem",
         "OperatingCondition",
+        "PrototypeOrSystem",
         "Model",
         "DesignPrinciple"
       ],
@@ -4348,8 +4874,8 @@
         "OperatingCondition",
         "Model",
         "GeometricParameter",
-        "PrototypeOrSystem",
-        "DesignPrinciple"
+        "DesignPrinciple",
+        "PrototypeOrSystem"
       ],
       "range": [
         "PhysicalQuantity",
@@ -4383,8 +4909,8 @@
         "PhysicalQuantity",
         "Model",
         "GeometricParameter",
-        "PrototypeOrSystem",
         "OperatingCondition",
+        "PrototypeOrSystem",
         "ExperimentOrMeasurement"
       ],
       "range": [
@@ -4410,16 +4936,16 @@
         "NumericalValue",
         "Model",
         "GeometricParameter",
-        "PrototypeOrSystem",
-        "OperatingCondition",
         "DesignPrinciple",
+        "OperatingCondition",
+        "PrototypeOrSystem",
         "Formula"
       ],
       "range": [
         "PhysicalQuantity",
         "NumericalValue",
-        "OperatingCondition",
         "DesignPrinciple",
+        "OperatingCondition",
         "Model",
         "GeometricParameter",
         "FailureMode",
@@ -4443,12 +4969,12 @@
       ],
       "range": [
         "PhysicalQuantity",
-        "NumericalValue",
         "Model",
+        "NumericalValue",
         "FailureMode",
-        "PrototypeOrSystem",
+        "Formula",
         "OperatingCondition",
-        "Formula"
+        "PrototypeOrSystem"
       ],
       "domain_strict": [
         "PrototypeOrSystem",
@@ -4536,6 +5062,7 @@
     {
       "@id": "https://windswept.energy/ontology/betz_ceiling_wind_normal",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "power_coefficient_quantity",
       "rule_type": "physical_ceiling",
       "expression": "P <= 16/27 * 0.5 * rho * A_swept * cos(gamma) * V^3",
@@ -4561,6 +5088,7 @@
     {
       "@id": "https://windswept.energy/ontology/betz_ceiling_tilted_disc",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "power_coefficient_quantity",
       "rule_type": "physical_ceiling",
       "expression": "Cp_disc <= Cp_glauert_max(gamma)",
@@ -4582,6 +5110,7 @@
     {
       "@id": "https://windswept.energy/ontology/torsional_stability_warning",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "collapse_margin",
       "rule_type": "stability_criterion",
       "expression": "collapse_margin > 1.5",
@@ -4599,6 +5128,7 @@
     {
       "@id": "https://windswept.energy/ontology/torsional_collapse_fatal",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "delta_peak",
       "rule_type": "stability_criterion",
       "expression": "delta_operating < delta_peak",
@@ -4618,6 +5148,7 @@
     {
       "@id": "https://windswept.energy/ontology/positive_tension_constraint",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "tether_tension",
       "rule_type": "boundary",
       "expression": "max_gap(phi[T_section > 0]) <= pi",
@@ -4636,6 +5167,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_buckling_fatal",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "ring_buckling_fos",
       "rule_type": "structural_limit",
       "expression": "FoS_ring > 1.0",
@@ -4653,6 +5185,7 @@
     {
       "@id": "https://windswept.energy/ontology/ring_buckling_margin_warning",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "ring_buckling_fos",
       "rule_type": "structural_margin",
       "expression": "FoS_ring >= 1.5",
@@ -4670,6 +5203,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_breakage_fatal",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "tether_tension",
       "rule_type": "structural_limit",
       "expression": "max(T_peak) < T_break",
@@ -4689,6 +5223,7 @@
     {
       "@id": "https://windswept.energy/ontology/tether_swl_warning",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "tether_tension",
       "rule_type": "structural_margin",
       "expression": "max(T_peak) <= T_swl",
@@ -4708,13 +5243,14 @@
     {
       "@id": "https://windswept.energy/ontology/tip_speed_ceiling_fatal",
       "@type": "ws:Axiom",
+      "applies_to": "all",
       "target": "tip_speed",
       "rule_type": "operational_envelope",
       "expression": "V_tip <= 120",
       "severity": "fatal",
       "message": "Blade tip or ring rim speed exceeded the 120 m/s hard overspeed ceiling.",
       "status": "checked",
-      "source": "R66: founder ruling — 120 m/s hard overspeed ceiling (R62 aeroacoustic/structural limit)",
+      "source": "R66/R67: founder ruling — 120 m/s hard overspeed ceiling shared by KTD (R62) and CoaxialAutogyroStacking.jl (viability.jl Mach 0.35 noise limit)",
       "symbols": {
         "V_tip": "tip_speed"
       },
@@ -4725,6 +5261,7 @@
     {
       "@id": "https://windswept.energy/ontology/tip_speed_design_warning",
       "@type": "ws:Axiom",
+      "applies_to": "trpt",
       "target": "tip_speed",
       "rule_type": "operational_envelope",
       "expression": "V_tip <= 100",
@@ -4737,6 +5274,97 @@
       },
       "symbol_targets": [
         "tip_speed"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/stack_anchor_tension_positive",
+      "@type": "ws:Axiom",
+      "applies_to": "lift_system",
+      "target": "anchor_tension",
+      "rule_type": "boundary",
+      "expression": "T_anchor > 0",
+      "severity": "fatal",
+      "message": "Coaxial lift stack delivers zero or negative anchor tension and cannot support the turbine hub.",
+      "status": "checked",
+      "source": "R67: CoaxialAutogyroStacking.jl src/stack.jl (stack_tension_profile)",
+      "symbols": {
+        "T_anchor": "anchor_tension"
+      },
+      "symbol_targets": [
+        "anchor_tension"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/stack_tension_monotonic",
+      "@type": "ws:Axiom",
+      "applies_to": "lift_system",
+      "target": "anchor_tension",
+      "rule_type": "stability_criterion",
+      "expression": "min(dT_stack) >= 0",
+      "severity": "warning",
+      "message": "Stack tension decreased going downward along the line; at least one rotor is under-lifting or sagging.",
+      "status": "checked",
+      "source": "R67: CoaxialAutogyroStacking.jl src/stack.jl (monotonically non-decreasing top-to-bottom tension profile)",
+      "symbols": {
+        "dT_stack": "anchor_tension"
+      },
+      "symbol_targets": [
+        "anchor_tension"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/pca2_reynolds_validity_warning",
+      "@type": "ws:Axiom",
+      "applies_to": "lift_system",
+      "target": "tip_reynolds_number",
+      "rule_type": "model_validity",
+      "expression": "Re_tip >= 500000",
+      "severity": "warning",
+      "message": "Minimum blade-tip Reynolds number fell below the 5e5 PCA-2 aerodynamic trust floor.",
+      "status": "checked",
+      "source": "R67: CoaxialAutogyroStacking.jl src/viability.jl (weakest-link tip Reynolds rule, reynolds_min = 5e5)",
+      "symbols": {
+        "Re_tip": "tip_reynolds_number"
+      },
+      "symbol_targets": [
+        "tip_reynolds_number"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/line_weight_budget_warning",
+      "@type": "ws:Axiom",
+      "applies_to": "lift_system",
+      "target": "line_weight_fraction",
+      "rule_type": "design_envelope",
+      "expression": "f_line_wt < 0.5",
+      "severity": "warning",
+      "message": "Line self-weight consumes 50 percent or more of total rotor lift across the stack.",
+      "status": "checked",
+      "source": "R67: CoaxialAutogyroStacking.jl src/viability.jl (line_weight_fraction budget)",
+      "symbols": {
+        "f_line_wt": "line_weight_fraction"
+      },
+      "symbol_targets": [
+        "line_weight_fraction"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/backline_equilibrium_tension_fatal",
+      "@type": "ws:Axiom",
+      "applies_to": "backline",
+      "target": "backline_tension",
+      "rule_type": "boundary",
+      "expression": "T_back >= T_back_min",
+      "severity": "fatal",
+      "message": "Equilibrium back-line tension fell below its minimum positive floor; back line unloaded.",
+      "status": "checked",
+      "source": "R67: KTD.jl src/active_winch.jl (T_min = max(0.2 * T_set0, 10 N)); founder ruling 2026-12-04",
+      "symbols": {
+        "T_back": "backline_tension",
+        "T_back_min": "backline_tension"
+      },
+      "symbol_targets": [
+        "backline_tension"
       ]
     }
   ]
