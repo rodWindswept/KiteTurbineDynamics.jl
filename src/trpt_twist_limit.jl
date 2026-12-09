@@ -159,3 +159,79 @@ before `trpt_torque_capacity_axial` when the tension is a state variable. Never 
 a capacity by a tension from a different twist: that is how the ϕ = 2 corner broke.
 """
 trpt_axial_force(T_lines::Real, l_t::Real, l_ax::Real) = T_lines * l_ax / max(l_t, 1e-9)
+
+"""
+    trpt_torque_margin_scalar(theta_op_rad, delta_peak_rad) -> Float64
+
+Geometry-free R61/R63 torsional torque margin `M = tau_peak / tau` for a coaxial
+straight-line TRPT section with restoring-torque peak `delta_peak_rad` and
+operating twist `theta_op_rad` (both in radians):
+
+    M = sqrt(1 + c^2 - 2c cos(theta_op)) / sin(theta_op),   c = cos(delta_peak)
+
+Equals `1.0` at the restoring-torque peak (`theta_op == delta_peak`); valid on
+the stable branch `0 < theta_op < delta_peak` (past the peak, `torsional_collapse_fatal`
+applies). Returns `Inf` when `theta_op_rad <= 0` or `delta_peak_rad` is `NaN`
+(Tulloch Case B, no over-twist peak).
+"""
+function trpt_torque_margin_scalar(theta_op_rad::Real, delta_peak_rad::Real)
+    (isnan(delta_peak_rad) || theta_op_rad <= 0.0) && return Inf
+    s = sin(theta_op_rad)
+    abs(s) <= 1e-12 && return Inf
+    c = cos(delta_peak_rad)
+    num = sqrt(max(1.0 + c^2 - 2.0 * c * cos(theta_op_rad), 0.0))
+    return num / abs(s)
+end
+
+"""
+    trpt_torque_margin(u, sys) -> NamedTuple
+
+Single-authority R61/R63 torsional torque margin across all shaft sections with
+an over-twist peak (`trpt_twist_limit(r_a, r_b, l_t).has_limit == true`).
+
+Returns `(margin_min, twist_op_rad, delta_peak_rad, worst_seg)` for the section
+with the smallest `tau_peak / tau` margin. Distinct from `min_twist_margin_deg`
+(which reports degrees to the discrete geometric crossing bound `δα*`).
+"""
+function trpt_torque_margin(u::AbstractVector, sys::KiteTurbineSystem)
+    N = sys.n_total
+    Nr = sys.n_ring
+    n_seg = Nr - 1
+    alpha = @view u[(6N + 1):(6N + Nr)]
+
+    n_lines = 0
+    for ss in sys.sub_segs
+        if ss.end_a.line_idx > n_lines
+            n_lines = ss.end_a.line_idx
+        end
+    end
+    line_restlen = zeros(n_seg, max(n_lines, 1))
+    for (si, ss) in enumerate(sys.sub_segs)
+        seg = sys.sub_seg_trpt_seg[si]
+        lj = ss.end_a.line_idx
+        if 1 <= seg <= n_seg && 1 <= lj <= n_lines
+            line_restlen[seg, lj] += ss.length_0
+        end
+    end
+
+    worst = (margin_min=Inf, twist_op_rad=0.0, delta_peak_rad=π / 2, worst_seg=0)
+    for s in 1:n_seg
+        r_a = (sys.nodes[sys.ring_ids[s]]::RingNode).radius
+        r_b = (sys.nodes[sys.ring_ids[s + 1]]::RingNode).radius
+        l_t = sum(view(line_restlen, s, :)) / max(n_lines, 1)
+        l_t > abs(r_a - r_b) || continue
+        lim = trpt_twist_limit(r_a, r_b, l_t)
+        lim.has_limit || continue
+        da = abs(alpha[s + 1] - alpha[s])
+        m = trpt_torque_margin_scalar(da, lim.dcrit)
+        if m < worst.margin_min
+            worst = (
+                margin_min=m,
+                twist_op_rad=da,
+                delta_peak_rad=lim.dcrit,
+                worst_seg=s,
+            )
+        end
+    end
+    return worst
+end

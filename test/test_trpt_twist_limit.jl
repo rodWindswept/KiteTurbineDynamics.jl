@@ -140,4 +140,49 @@ using KiteTurbineDynamics
     @test_throws ArgumentError trpt_twist_limit(0.575, 0.575, 0.0)
     # a tether shorter than the radius difference cannot span its own attachment points
     @test_throws ArgumentError trpt_twist_limit(2.000, 0.575, 0.500)
+
+    # ── G. R61/R63 trpt_torque_margin & min_twist_margin_deg separation ───────
+    # Peak identity: M(delta_peak, delta_peak) == 1.0 identically for any peak.
+    for dp_deg in (95.0, 110.0, 145.0, 175.0)
+        dp = deg2rad(dp_deg)
+        @test trpt_torque_margin_scalar(dp, dp) ≈ 1.0 rtol = 1e-12
+    end
+    # 90 deg asymptote (c = 0): M(theta) = 1 / sin(theta) -> 2.0 at 30 deg.
+    @test trpt_torque_margin_scalar(deg2rad(30.0), π / 2) ≈ 2.0 rtol = 1e-12
+    # 180 deg boundary (c = -1): M(theta) = 1 / sin(theta/2).
+    @test trpt_torque_margin_scalar(deg2rad(60.0), π) ≈ 2.0 rtol = 1e-12
+    # Exact match against tau_peak / tau(theta) for Tulloch Fig 5.25 (r=0.4, l_t=1.0).
+    let lim = trpt_twist_limit(0.400, 0.400, 1.000)
+        tau_peak = trpt_torque_capacity_axial(lim, 500.0)
+        for th_deg in (15.0, 30.0, 60.0, 80.0)
+            th = deg2rad(th_deg)
+            l_ax = sqrt(1.0^2 - 2 * 0.4^2 * (1 - cos(th)))
+            tau_op = 500.0 * 0.4 * 0.4 * sin(th) / l_ax
+            @test trpt_torque_margin_scalar(th, lim.dcrit) ≈ tau_peak / tau_op rtol = 1e-12
+        end
+    end
+    # Case B (NaN delta_peak) or zero twist returns Inf.
+    @test trpt_torque_margin_scalar(0.0, deg2rad(110.0)) == Inf
+    @test trpt_torque_margin_scalar(deg2rad(20.0), NaN) == Inf
+
+    # System-level trpt_torque_margin & min_twist_margin_deg / alias parity.
+    let p = params_v5_10kw()
+        sys, u0 = build_kite_turbine_system(p)
+        u_tw = copy(u0)
+        N = sys.n_total
+        # Wind segment 1 by 20 deg
+        u_tw[6N + 2] = u_tw[6N + 1] + deg2rad(20.0)
+        tm = trpt_torque_margin(u_tw, sys)
+        @test tm.worst_seg >= 1
+        @test isfinite(tm.margin_min) && tm.margin_min > 1.0
+        @test tm.twist_op_rad ≈ deg2rad(20.0) atol = 1e-9
+
+        ctrl = RampController(P_target = p.p_rated_w, twist_margin_deg = 6.0)
+        @test ctrl.twist_margin_deg == 6.0
+        ctrl_legacy = RampController(P_target = p.p_rated_w, collapse_margin_deg = 7.5)
+        @test ctrl_legacy.twist_margin_deg == 7.5
+        init_geometry!(ctrl, sys, p)
+        @test min_twist_margin_deg(u_tw, sys, ctrl) == min_collapse_margin(u_tw, sys, ctrl)
+        @test isfinite(min_twist_margin_deg(u_tw, sys, ctrl))
+    end
 end

@@ -142,10 +142,10 @@ function evaluate_ramp(
 
         sf = capture_frame(u, sys, pc, t_cum, wf, lift_dev)
         min_fos_val = min_ring_fos(u, sys, pc)
-        collapse_margin = min_collapse_margin(u, sys, ctrl)
+        tm_deg = min_twist_margin_deg(u, sys, ctrl)
 
         update_ramp!(ctrl, sys, sf, dt;
-            min_fos=min_fos_val, collapse_margin_deg=collapse_margin)
+            min_fos=min_fos_val, twist_margin_deg=tm_deg)
 
         if ctrl.state === HOLDING
             holding_reached = true
@@ -197,9 +197,9 @@ function evaluate_ramp(
                     # Continue ramping during the scoring window
                     sf2 = capture_frame(uc, sys, pc, tc, wf, lift_dev)
                     min_fos2 = min_ring_fos(uc, sys, pc)
-                    cm2 = min_collapse_margin(uc, sys, ctrl)
+                    tm2 = min_twist_margin_deg(uc, sys, ctrl)
                     update_ramp!(ctrl, sys, sf2, dt;
-                        min_fos=min_fos2, collapse_margin_deg=cm2)
+                        min_fos=min_fos2, twist_margin_deg=tm2)
                 end
             end
         )

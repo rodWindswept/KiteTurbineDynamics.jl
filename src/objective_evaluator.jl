@@ -375,6 +375,48 @@ function betz_wind_normal_area(sys::KiteTurbineSystem, p::SystemParams)
 end
 
 """
+    rotor_axis_tilt_angle(u, sys; wind_dir=[1.0, 0.0, 0.0]) -> Float64
+
+Live rotor-axis-to-wind skew angle `gamma` (radians, ontology R63
+`rotor_axis_tilt_angle`), satisfying `cos(gamma) = cos(elevation) * cos(yaw)`
+when `wind_dir` points along `+x`. Computed from the settled shaft vector
+`hub_pos - ground_pos` against `wind_dir`.
+"""
+function rotor_axis_tilt_angle(
+    u::AbstractVector,
+    sys::KiteTurbineSystem;
+    wind_dir::AbstractVector{<:Real}=[1.0, 0.0, 0.0],
+)
+    hub_gid = sys.rotor.node_id
+    hub_pos = @view u[(3 * (hub_gid - 1) + 1):(3 * hub_gid)]
+    gnd_pos = @view u[1:3]
+    shaft_vec = hub_pos .- gnd_pos
+    sl = norm(shaft_vec)
+    wl = norm(wind_dir)
+    (sl > 1e-12 && wl > 1e-12) || return 0.0
+    cos_g = clamp(dot(shaft_vec, wind_dir) / (sl * wl), -1.0, 1.0)
+    return acos(cos_g)
+end
+
+"""
+    betz_wind_normal_area(u, sys, p; wind_dir=[1.0, 0.0, 0.0]) -> Float64
+
+State-aware wind-normal swept area using live `rotor_axis_tilt_angle(u, sys; wind_dir)`
+instead of static `p.elevation_angle`, capturing both live elevation drift and yaw.
+The 2-argument form `betz_wind_normal_area(sys, p)` remains the pre-ODE static check.
+"""
+function betz_wind_normal_area(
+    u::AbstractVector,
+    sys::KiteTurbineSystem,
+    p::SystemParams;
+    wind_dir::AbstractVector{<:Real}=[1.0, 0.0, 0.0],
+)
+    gamma = rotor_axis_tilt_angle(u, sys; wind_dir=wind_dir)
+    A_plane = betz_wind_normal_area(sys, p) / max(cos(p.elevation_angle), 1e-12)
+    return A_plane * max(cos(gamma), 0.0)
+end
+
+"""
     FLOOR_WIND_CALIBRATION
 
 The one calibration constant on the re-based P_available floor (2026-11-27,
@@ -502,13 +544,16 @@ end
 """
     twist_collapse_check(u, sys) -> (crossed, max_ratio, worst_seg)
 
-Torsional collapse detector (2026-08-13). Reads the RAW free-integrated α
-states (`u[6N+1:6N+Nr]` — no wrap; `capture_extended`'s `segment_twist`
-wraps mod 2π and cannot see multi-revolution wind-up). Per segment i:
-Δα_i = |α[i+1]−α[i]| vs the geometric crossing limit
-δα*_i = 2·asin(L_seg/√(2(L_seg²+2r_seg²))) with r = max(r_i, r_{i+1})
-(conservative: δα* decreases in r, so max r gives the tightest limit).
-Any segment past its limit = the lines have crossed = collapse.
+Discrete geometric-crossing detector (2026-08-13). Reads the RAW free-integrated
+α states (`u[6N+1:6N+Nr]` — no wrap; `capture_extended`'s `segment_twist` wraps
+mod 2π and cannot see multi-revolution wind-up). Per segment i:
+Δα_i = |α[i+1]−α[i]| vs the conservative discrete crossing bound
+δα*_i = 2·asin(L_seg/√(2(L_seg²+2r_seg²))) with r = max(r_i, r_{i+1}).
+
+Note: `δα*` is the conservative discrete crossing bound (sub-90° asymptote),
+distinct from the Tulloch Eq (4.34) restoring-torque peak `delta_peak`
+(`trpt_twist_limit`) and the R61/R63 dimensionless torque margin
+`collapse_margin = tau_peak / tau` (`trpt_torque_margin`).
 """
 function twist_collapse_check(u::AbstractVector, sys::KiteTurbineSystem)
     N = sys.n_total

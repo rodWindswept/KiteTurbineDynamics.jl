@@ -283,6 +283,18 @@ the rotor via sky hook → cyan → bearing → bridle cone.
 Do not treat a slack backline as evidence that the chain is broken, and
 do not treat a taut backline as evidence that it carries the rotor.
 
+### 3.3 Un-hooped intermediate bridles: the trousers caution (Tallak, Nov 2026)
+
+A two-bay shaft with an un-hooped rope bridle at the join can buckle into one bay.
+Tveide checked this in his revised Pyramid (Zenodo `10.5281/zenodo.24056542`, Correction 13).
+When tethers pull the join inward, the bridle goes slack.
+The two bays then collapse into one span from `r_0` to `r_2`.
+In his example (`l_0 + l_1 = 20`, `r_0 = r_1 = 1`, `r_2 = 4`), every split below `l_0 = 8 m` fails.
+KTD uses rigid hooped intermediate rings, so this case does not occur on the current structure.
+Record this trap for any future rope-only transition.
+An intermediate bridle needs a net outward radial force at all dynamic twist angles.
+The tension-only rule above governs the bridle itself.
+
 ---
 
 ## 4. Rotor models: every rotor may be a banked-blade expansion rotor

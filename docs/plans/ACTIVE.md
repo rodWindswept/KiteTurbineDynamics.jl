@@ -503,7 +503,7 @@ later.
 ## On hold
 
 - 10–50 kW systems — until the 5 kW space is reported.
-- Landing the Tveide drag factor (≈ 1.09, measured but not landed) — refines drag
-  power; does **not** unblock the wobble, so it is not on the critical path.
+- Landing the Tveide drag factor: `src/rope_forces.jl` now carries F11 ring-end velocity.
+  The remaining per-bay closed-form factor stays on hold behind the current campaign.
 - A physically-justified lateral damping mechanism (review option (a)) — a
   research project; not required for the gate.

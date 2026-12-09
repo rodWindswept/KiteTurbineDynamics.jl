@@ -167,6 +167,8 @@ Refresh the vendored JSON-LD to v0.6.0 (CC BY 4.0, `sources_sha256` `8870197c23c
 |---|---|---|---|---|
 | 1 | Cases B1 to B16 test all eleven axioms, `n = 3` and `n = 8` tension rules, skips, and provenance drift. | `test/test_ontology_bridge.jl` | GREEN 2026-12-09 | `julia --project=. test/test_ontology_bridge.jl` PASS (33/33) |
 | 2 | Live ODE gate export (`S2_FOLD_SEED`) passes all eleven axioms with zero skips. | `scripts/export_ontology_telemetry.jl` + `scripts/test_ontology_invariants.py` | GREEN 2026-12-09 | `export_ontology_telemetry.jl` + `test_ontology_invariants.py` PASS (11/11, `FoS_ring=6.65`, `T_peak=754.2 N`, `V_tip=57.77 m/s`) |
+| 3 | `trpt_torque_margin` matches exact R61/R63 peak ratios. `min_twist_margin_deg` keeps alias parity with `min_collapse_margin`. | `test/test_trpt_twist_limit.jl` | GREEN 2026-12-09 | `xvfb-run -a julia --project=. test/test_trpt_twist_limit.jl` PASS |
+| 4 | `rotor_axis_tilt_angle` matches `cos(elev) * cos(yaw)` and drives state-aware `betz_wind_normal_area(u, sys, p)`. | `test/test_betz_ceiling_projection.jl` | GREEN 2026-12-09 | `xvfb-run -a julia --project=. test/test_betz_ceiling_projection.jl` PASS |
 
 ## Closed item: one word, one sense for FoS (2026-10-21)
 

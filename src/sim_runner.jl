@@ -291,9 +291,9 @@ function build_rerun!(
                         ctrl = ramp_ctrl_obs[]
                         sf = new_sim_frames[fi]
                         min_fos_val = sf.fos_ring
-                        collapse_margin = min_collapse_margin(u, sys, ctrl)
+                        tm_deg = min_twist_margin_deg(u, sys, ctrl)
                         new_state = update_ramp!(ctrl, sys, sf, ctrl_dt;
-                            min_fos=min_fos_val, collapse_margin_deg=collapse_margin)
+                            min_fos=min_fos_val, twist_margin_deg=tm_deg)
                         ramp_state_obs[] = state_label(ctrl)
                     end
                     fi += 1

@@ -58,7 +58,11 @@ export mass_scale
 export cp_at_tsr, ct_at_tsr, tether_drag_force, TETHER_DRAG_CD, TUBE_DRAG_CD
 export set_tether_drag!, tether_drag_cd, tether_drag_model
 export TETHER_DRAG_CD_PHYSICAL, TETHER_DRAG_CD_DAISY_LUMPED
-export trpt_twist_limit, trpt_torque_capacity_axial, trpt_axial_force
+export trpt_twist_limit,
+    trpt_torque_capacity_axial,
+    trpt_axial_force,
+    trpt_torque_margin,
+    trpt_torque_margin_scalar
 export ExpansionRotorParams,
     expansion_rotor_forces, disc_rotor_forces, effective_radius, expansion_rotor_inertia
 export EXP_CL_DESIGN, EXP_CD0_DESIGN, EXP_K_INDUCED
@@ -144,7 +148,7 @@ export ring_health!,
 # Soft-ramp k_mppt controller
 export RampState, IDLE, RAMPING, HOLDING
 export RampController, update_ramp!, reset!, state_label
-export init_geometry!, min_collapse_margin
+export init_geometry!, min_twist_margin_deg, min_collapse_margin
 
 # Catenary model
 export catenary_forces, solve_catenary_a, dyneema_weight_Npm
@@ -211,6 +215,8 @@ export ObjectiveConfig,
     tip_speed_sanity_ok,
     TIP_SPEED_CEILING_MPS,
     rotor_betz_ok,
+    rotor_axis_tilt_angle,
+    betz_wind_normal_area,
     ROPE_BREAK_STRAIN
 # Rotor → system-ring mapping (single authority)
 export expansion_params_from_rotors

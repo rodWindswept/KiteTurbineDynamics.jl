@@ -286,6 +286,35 @@ end
     @test isempty(MISSING)
 end
 
+@testset "8. live rotor_axis_tilt_angle (gamma) & state-aware betz_wind_normal_area" begin
+    c = CASES[first(WINNERS)[1]]
+    sys, p = c.sys, c.p
+    u = zeros(KiteTurbineDynamics.state_size(sys))
+    hub_gid = sys.rotor.node_id
+    # Place ground at origin and hub at elevation 30 deg, yaw 0 deg -> gamma == 30 deg.
+    elev = deg2rad(30.0)
+    L = 20.0
+    u[1:3] .= [0.0, 0.0, 0.0]
+    u[(3 * (hub_gid - 1) + 1):(3 * hub_gid)] .= [L * cos(elev), 0.0, L * sin(elev)]
+    g0 = KiteTurbineDynamics.rotor_axis_tilt_angle(u, sys)
+    @test g0 ≈ elev atol = 1e-12
+    @test KiteTurbineDynamics.betz_wind_normal_area(u, sys, p) ≈
+          KiteTurbineDynamics.betz_wind_normal_area(sys, p) rtol = 1e-12
+
+    # Non-zero yaw 15 deg at elevation 25 deg: cos(gamma) == cos(elev) * cos(yaw).
+    elev2 = deg2rad(25.0)
+    yaw2 = deg2rad(15.0)
+    u[(3 * (hub_gid - 1) + 1):(3 * hub_gid)] .= [
+        L * cos(elev2) * cos(yaw2),
+        L * cos(elev2) * sin(yaw2),
+        L * sin(elev2),
+    ]
+    g1 = KiteTurbineDynamics.rotor_axis_tilt_angle(u, sys)
+    @test cos(g1) ≈ cos(elev2) * cos(yaw2) atol = 1e-12
+    A_plane = KiteTurbineDynamics.betz_wind_normal_area(sys, p) / cos(p.elevation_angle)
+    @test KiteTurbineDynamics.betz_wind_normal_area(u, sys, p) ≈ A_plane * cos(g1) rtol = 1e-12
+end
+
 end  # outer: "Betz ceiling projection — wind-normal (ZY) basis"
 
 end # module BetzCeilingProjectionTests

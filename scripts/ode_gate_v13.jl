@@ -53,10 +53,11 @@ function params_at_length(p2, L::Float64, KW::Float64)
     return override_params(scaled; tether_length=L)
 end
 
-"""Per-segment twist vs geometric crossing limit. Returns (crossed, max_ratio,
-worst_seg, per-segment rows). α states are free-integrated (no wrap) per
-src/dynamics.jl twist layout u[6N+1:6N+Nr]. Conservative r = max(r_i, r_{i+1})
-gives the smallest δα* (tightest limit)."""
+"""Per-segment twist vs the conservative discrete geometric crossing bound δα*.
+Returns (crossed, max_ratio, worst_seg, per-segment rows). α states are
+free-integrated (no wrap) per src/dynamics.jl twist layout u[6N+1:6N+Nr].
+Distinct from Tulloch Eq (4.34) restoring-torque peak `delta_peak`
+(`trpt_twist_limit`) and R61/R63 torque margin (`trpt_torque_margin`)."""
 function twist_report(u, sys, N, Nr)
     alpha = u[(6N + 1):(6N + Nr)]
     crossed = false

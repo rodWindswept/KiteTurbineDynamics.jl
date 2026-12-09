@@ -114,7 +114,7 @@ function run_capture(
                 ω_hub = ef.base.omega_hub
                 ring_fos = copy(ef.ring_fos)
                 seg_twist = copy(ef.segment_twist_deg)
-                collapse_margin = min_collapse_margin(u_curr, sys, ctrl)
+                collapse_margin = min_twist_margin_deg(u_curr, sys, ctrl)
                 T_max = ef.base.T_max
             end
         end)
@@ -172,7 +172,7 @@ function run_verify_timeseries(
                         brake_engaged=sys.brake_engaged[])
                     P_kw  = ef.base.P_kw
                     ω_rpm = ef.base.omega_hub * 60 / (2π)
-                    cm = min_collapse_margin(u_curr, sys, ctrl)
+                    cm = min_twist_margin_deg(u_curr, sys, ctrl)
                     T_max = ef.base.T_max
                     ring_fos = Float64[]
                     for i in 1:length(ef.ring_fos)

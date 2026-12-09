@@ -81,13 +81,12 @@ function main()
     cp_wind_normal = P_gen_W / (0.5 * rho * A_wind_normal * v^3)
     cp_disc = P_gen_W / (0.5 * rho * A_raw * v^3)
 
-    # Live rotor-axis-to-wind skew angle gamma (R63): wind_fn points along +x.
+    # Live rotor-axis-to-wind skew angle gamma (R63): single-authority helper.
     hub_gid = r.sys.rotor.node_id
     hub_pos = r.u[(3 * (hub_gid - 1) + 1):(3 * hub_gid)]
     gnd_pos = r.u[1:3]
     shaft_vec = hub_pos .- gnd_pos
-    shaft_dir = shaft_vec ./ max(norm(shaft_vec), 1e-12)
-    gamma_live = acos(clamp(shaft_dir[1], -1.0, 1.0))
+    gamma_live = KiteTurbineDynamics.rotor_axis_tilt_angle(r.u, r.sys)
     elev_live = atan(shaft_vec[3], hypot(shaft_vec[1], shaft_vec[2]))
     yaw_live = atan(shaft_vec[2], shaft_vec[1])
     cp_gmax = glauert_tilted_disc_max(gamma_live)
@@ -115,34 +114,14 @@ function main()
     T_break_N = KiteTurbineDynamics.tether_breaking_load(r.pc.tether_diameter)
     T_swl_N = KiteTurbineDynamics.tether_swl(r.pc.tether_diameter)
 
-    # R61 torsional quantities: worst-section torque margin, operating twist,
-    # and restoring-torque peak (Tulloch Eq 4.34 via trpt_twist_limit).
-    tr = twist_report(r.u, r.sys, r.N, r.Nr)
-    line_restlen = zeros(r.Nr, n_lines)
-    for (si, ss) in enumerate(r.sys.sub_segs)
-        seg = r.sys.sub_seg_trpt_seg[si]
-        lj = ss.end_a.line_idx
-        if 1 <= seg <= (r.Nr - 1) && 1 <= lj <= n_lines
-            line_restlen[seg, lj] += ss.length_0
-        end
-    end
-    worst = (da_rad = 0.0, dpk_rad = pi / 2, margin = Inf, seg = 0)
-    for row in tr.rows
-        s = row.seg
-        r_a = (r.sys.nodes[r.sys.ring_ids[s]]::KiteTurbineDynamics.RingNode).radius
-        r_b = (r.sys.nodes[r.sys.ring_ids[s + 1]]::KiteTurbineDynamics.RingNode).radius
-        l_t = sum(view(line_restlen, s, :)) / max(n_lines, 1)
-        lim = KiteTurbineDynamics.trpt_twist_limit(r_a, r_b, l_t)
-        dpk = lim.dcrit   # restoring-torque peak in rad (NaN when l_t < r_a + r_b)
-        da = deg2rad(row.da_deg)
-        if !isnan(dpk) && da > 0.0 && sin(da) > 1e-9
-            c = cos(dpk)
-            m = sqrt(1.0 + c^2 - 2.0 * c * cos(da)) / sin(da)
-            if m < worst.margin
-                worst = (da_rad = da, dpk_rad = dpk, margin = m, seg = s)
-            end
-        end
-    end
+    # R61/R63 torsional quantities via single-authority trpt_torque_margin.
+    tm = KiteTurbineDynamics.trpt_torque_margin(r.u, r.sys)
+    worst = (
+        da_rad = tm.twist_op_rad,
+        dpk_rad = tm.delta_peak_rad,
+        margin = tm.margin_min,
+        seg = tm.worst_seg,
+    )
 
     telemetry = Dict(
         "machine" => "s2_fold_seed_5kw",

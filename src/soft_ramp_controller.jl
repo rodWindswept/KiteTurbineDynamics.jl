@@ -80,7 +80,7 @@ mutable struct RampController
     # Structural constraints (Phase C)
     fos_soft::Float64             # FoS where ramp taper begins (default 2.5)
     fos_hard::Float64             # FoS where ramp reaches zero (default 1.5)
-    collapse_margin_deg::Float64  # min margin to Tulloch cliff (default 5°)
+    twist_margin_deg::Float64     # min angular margin (deg) to discrete crossing bound δα* (default 5°)
 
     # Pre-computed per-segment Tulloch δα* (initialised by init_geometry!)
     _δα_star::Vector{Float64}
@@ -119,12 +119,14 @@ function RampController(;
     lull_secs::Float64 = 5.0,     # 5 seconds sustained
     fos_soft::Float64 = 2.5,
     fos_hard::Float64 = 1.5,
-    collapse_margin_deg::Float64 = 5.0,
+    twist_margin_deg::Float64 = 5.0,
+    collapse_margin_deg::Union{Nothing, Float64} = nothing,
 )
+    tm_deg = collapse_margin_deg === nothing ? twist_margin_deg : collapse_margin_deg
     return RampController(
         IDLE, k_min, k_max, Kp, P_target, ω_idle,
         idle_hold, hold_pct, hold_secs, lull_pct, lull_secs,
-        fos_soft, fos_hard, collapse_margin_deg,
+        fos_soft, fos_hard, tm_deg,
         Float64[], 0,    # _δα_star, _n_seg — filled by init_geometry!
         0, 0, 0,          # _idle_ctr, _hold_ctr, _lull_ctr
         0.0, 0.0, false,  # _P_prev, _k_prev, _sign_confident
@@ -163,15 +165,15 @@ function init_geometry!(ctrl::RampController, sys::KiteTurbineSystem, p::SystemP
 end
 
 """
-    min_collapse_margin(u, sys, ctrl) → Float64
+    min_twist_margin_deg(u, sys, ctrl) → Float64
 
-Compute the minimum margin to torsional collapse across all inter-ring segments.
-Returns the smallest (δα*_i − |Δα_i|) in degrees.
+Compute the minimum angular margin (degrees) to the discrete geometric crossing
+bound `δα*` across all inter-ring segments: smallest `(δα*_i − |Δα_i|)` in deg.
 
-Extracts twist angles α from the state vector `u`, computes per-segment
-principal-value twist Δα, and compares against pre-computed δα*.
+Distinct from the R61/R63 ontology `collapse_margin` (dimensionless torque
+ratio `tau_peak / tau > 1.5`), which is computed by `trpt_torque_margin(u, sys)`.
 """
-function min_collapse_margin(
+function min_twist_margin_deg(
     u::AbstractVector,
     sys::KiteTurbineSystem,
     ctrl::RampController,
@@ -195,17 +197,28 @@ function min_collapse_margin(
 end
 
 """
-    update_ramp!(ctrl, sys, sf, dt; min_fos, collapse_margin_deg)
+    min_collapse_margin(u, sys, ctrl) → Float64
+
+Legacy alias for `min_twist_margin_deg(u, sys, ctrl)`. Returns degrees to the
+discrete geometric crossing bound `δα*`, NOT the R61/R63 dimensionless torque
+margin (`tau_peak / tau`); use `trpt_torque_margin(u, sys)` for torque margin.
+"""
+min_collapse_margin(u::AbstractVector, sys::KiteTurbineSystem, ctrl::RampController) =
+    min_twist_margin_deg(u, sys, ctrl)
+
+"""
+    update_ramp!(ctrl, sys, sf, dt; min_fos, twist_margin_deg)
 
 State machine update — call once per captured simulation frame (~50 Hz).
 
 Reads generator power and hub speed from `sf` (SimFrame).
-Applies FoS taper (Phase C) and Tulloch collapse margin guard (Phase C).
+Applies FoS taper (Phase C) and discrete twist-margin guard (Phase C).
 Writes to `sys.k_mppt_ref[]` if state requires a change.
 
 Keyword arguments (required for Phase C structural constraints):
 - `min_fos`: minimum ring buckling FoS across all rings (from sf.fos_ring)
-- `collapse_margin_deg`: minimum margin to Tulloch δα* across all segments
+- `twist_margin_deg`: minimum angular margin (deg) to discrete crossing bound δα*
+  (`collapse_margin_deg` accepted as a legacy alias)
 
 Returns the new (or unchanged) RampState.
 """
@@ -215,7 +228,8 @@ function update_ramp!(
     sf::SimFrame,
     dt::Float64;
     min_fos::Float64 = Inf,
-    collapse_margin_deg::Float64 = Inf,
+    twist_margin_deg::Float64 = Inf,
+    collapse_margin_deg::Union{Nothing, Float64} = nothing,
 )
     P_actual = sf.P_kw * 1000.0    # kW → W
     ω_hub = abs(sf.omega_hub)
@@ -225,8 +239,9 @@ function update_ramp!(
     # FoS taper: linear from fos_soft (full rate) to fos_hard (zero rate)
     fos_mult = clamp((min_fos - ctrl.fos_hard) / (ctrl.fos_soft - ctrl.fos_hard), 0.0, 1.0)
 
-    # Tulloch collapse margin: hard freeze if below threshold
-    collapse_mult = collapse_margin_deg >= ctrl.collapse_margin_deg ? 1.0 : 0.0
+    # Discrete twist-margin guard: hard freeze if below threshold (deg)
+    tm_deg = collapse_margin_deg === nothing ? twist_margin_deg : collapse_margin_deg
+    collapse_mult = tm_deg >= ctrl.twist_margin_deg ? 1.0 : 0.0
 
     # Combined structural multiplier: most restrictive wins
     struct_mult = min(fos_mult, collapse_mult)
