@@ -64,7 +64,7 @@
   "schema:name": "Windswept Ontology Core",
   "dcterms:title": "Windswept Ontology Core",
   "dcterms:identifier": "https://windswept.energy/ontology/core",
-  "schema:version": "0.5.0",
+  "schema:version": "0.6.0",
   "ws:status": "active",
   "schema:dateCreated": "2026-11-02",
   "dcterms:modified": "2026-12-09",
@@ -77,7 +77,7 @@
     "QUDT 2.1",
     "schema.org"
   ],
-  "ws:sources_sha256": "370e7c6ed8af9daac61aed9973059af815bf0213f4e4a7c890ff48b50692f295",
+  "ws:sources_sha256": "8870197c23c2ab63aade9d23df8a85cf68c686363feead468ced1b9f86fd1cc3",
   "ws:trusted_sources": [
     "IEA Task 48",
     "Airborne Wind Europe",
@@ -3277,7 +3277,9 @@
         "operational regions multi kite Leuthold2018"
       ],
       "constraints": [
-        "positive_tension_constraint"
+        "positive_tension_constraint",
+        "tether_breakage_fatal",
+        "tether_swl_warning"
       ],
       "status": "ruled",
       "source": "standard-physics"
@@ -3925,6 +3927,92 @@
       "source": "R63"
     },
     {
+      "@id": "https://windswept.energy/ontology/ring_buckling_fos",
+      "class": "PhysicalQuantity",
+      "canonical_name": "Ring buckling factor of safety",
+      "definition": "Minimum Euler column buckling factor of safety across all airborne polygon-ring segments, defined as P_cr / N_comp where P_cr = pi^2 E I / L_poly^2 is the pin-pin segment buckling load and N_comp is the axial compressive force.",
+      "symbol": "FoS_ring",
+      "dimension": "1",
+      "unit_si": "1",
+      "unit_qudt": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R66: KTD.jl src/structural_safety.jl (Euler polygon-segment buckling); FOS_GATE = 1.5"
+      ],
+      "constraints": [
+        "ring_buckling_fatal",
+        "ring_buckling_margin_warning"
+      ],
+      "status": "ruled",
+      "source": "R66"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/tether_breaking_load",
+      "class": "PhysicalQuantity",
+      "canonical_name": "Tether breaking load",
+      "definition": "Ultimate tensile breaking load of a tether line, T_break = sigma_UTS * (pi / 4) * d^2. Anchored to braided HMPE SK78 UTS (1.4 GPa, within 3 percent of Marlow 12-strand SK78 breaking load tables).",
+      "symbol": "T_break",
+      "dimension": "M L T^-2",
+      "unit_si": "N",
+      "unit_qudt": "http://qudt.org/vocab/unit/N",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R66: KTD.jl src/structural_safety.jl (TETHER_UTS_BRAIDED_PA = 1.4 GPa; Bosman 2013/2014; Joshi 2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R66"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/tether_safe_working_load",
+      "class": "PhysicalQuantity",
+      "canonical_name": "Tether safe working load",
+      "definition": "Design safe working load of a tether line, T_swl = T_break / FoS_tether. Uses FoS 2.0 on braided HMPE SK78 breaking load (0.7 GPa allowable) per KTD Stage 3 convention.",
+      "symbol": "T_swl",
+      "dimension": "M L T^-2",
+      "unit_si": "N",
+      "unit_qudt": "http://qudt.org/vocab/unit/N",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R66: KTD.jl src/structural_safety.jl (TETHER_FOS_ALLOWABLE = 2.0, TETHER_ALLOWABLE_PA = 0.7 GPa)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R66"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/tip_speed",
+      "class": "PhysicalQuantity",
+      "canonical_name": "Tip speed",
+      "definition": "Maximum tangential speed across all rotating blade tips and TRPT ring rims, V_tip = max(|Omega_i| * R_i). Bounded by KTD's 100 m/s design/sanity warning and the 120 m/s R62 hard overspeed ceiling.",
+      "symbol": "V_tip",
+      "dimension": "L T^-1",
+      "unit_si": "m/s",
+      "unit_qudt": "http://qudt.org/vocab/unit/M-PER-SEC",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R66: KTD.jl src/objective_evaluator.jl (TIP_SPEED_CEILING_MPS = 100 m/s) and R62 operating limit (120 m/s)"
+      ],
+      "constraints": [
+        "tip_speed_ceiling_fatal",
+        "tip_speed_design_warning"
+      ],
+      "status": "ruled",
+      "source": "R66"
+    },
+    {
       "@id": "https://windswept.energy/ontology/low_torque_high_speed_regime",
       "class": "OperatingCondition",
       "canonical_name": "Low-torque, high-speed operating regime",
@@ -4239,8 +4327,8 @@
         "NumericalValue",
         "PhysicalQuantity",
         "GeometricParameter",
-        "OperatingCondition",
         "PrototypeOrSystem",
+        "OperatingCondition",
         "Model",
         "DesignPrinciple"
       ],
@@ -4295,8 +4383,8 @@
         "PhysicalQuantity",
         "Model",
         "GeometricParameter",
-        "OperatingCondition",
         "PrototypeOrSystem",
+        "OperatingCondition",
         "ExperimentOrMeasurement"
       ],
       "range": [
@@ -4322,8 +4410,8 @@
         "NumericalValue",
         "Model",
         "GeometricParameter",
-        "OperatingCondition",
         "PrototypeOrSystem",
+        "OperatingCondition",
         "DesignPrinciple",
         "Formula"
       ],
@@ -4348,18 +4436,18 @@
       "description": "Links a system, model, or design principle to a failure mode it can encounter.",
       "domain": [
         "NumericalValue",
-        "PrototypeOrSystem",
         "PhysicalQuantity",
-        "OperatingCondition",
-        "GeometricParameter"
+        "PrototypeOrSystem",
+        "GeometricParameter",
+        "OperatingCondition"
       ],
       "range": [
         "PhysicalQuantity",
         "NumericalValue",
         "Model",
         "FailureMode",
-        "OperatingCondition",
         "PrototypeOrSystem",
+        "OperatingCondition",
         "Formula"
       ],
       "domain_strict": [
@@ -4543,6 +4631,112 @@
       },
       "symbol_targets": [
         "tether_tension"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/ring_buckling_fatal",
+      "@type": "ws:Axiom",
+      "target": "ring_buckling_fos",
+      "rule_type": "structural_limit",
+      "expression": "FoS_ring > 1.0",
+      "severity": "fatal",
+      "message": "Airborne polygon-ring segment compression meets or exceeds its Euler column buckling load (FoS <= 1.0).",
+      "status": "checked",
+      "source": "R66: Euler column buckling physical limit on polygon ring segments (KTD.jl src/structural_safety.jl)",
+      "symbols": {
+        "FoS_ring": "ring_buckling_fos"
+      },
+      "symbol_targets": [
+        "ring_buckling_fos"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/ring_buckling_margin_warning",
+      "@type": "ws:Axiom",
+      "target": "ring_buckling_fos",
+      "rule_type": "structural_margin",
+      "expression": "FoS_ring >= 1.5",
+      "severity": "warning",
+      "message": "Airborne ring buckling factor of safety fell below the 1.5 operating floor (FOS_GATE).",
+      "status": "checked",
+      "source": "R66: founder ruling — 1.5 warning floor matching FOS_GATE and the 1.5 torsional torque-margin floor",
+      "symbols": {
+        "FoS_ring": "ring_buckling_fos"
+      },
+      "symbol_targets": [
+        "ring_buckling_fos"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/tether_breakage_fatal",
+      "@type": "ws:Axiom",
+      "target": "tether_tension",
+      "rule_type": "structural_limit",
+      "expression": "max(T_peak) < T_break",
+      "severity": "fatal",
+      "message": "Peak tether tension reached or exceeded breaking load; line parts.",
+      "status": "checked",
+      "source": "R66: braided HMPE SK78 ultimate tensile breaking load (KTD.jl src/structural_safety.jl)",
+      "symbols": {
+        "T_peak": "tether_tension",
+        "T_break": "tether_breaking_load"
+      },
+      "symbol_targets": [
+        "tether_breaking_load",
+        "tether_tension"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/tether_swl_warning",
+      "@type": "ws:Axiom",
+      "target": "tether_tension",
+      "rule_type": "structural_margin",
+      "expression": "max(T_peak) <= T_swl",
+      "severity": "warning",
+      "message": "Peak tether tension exceeded safe working load (FoS 2.0 on braided UTS).",
+      "status": "checked",
+      "source": "R66: Stage 3 tether safe working load convention (KTD.jl src/structural_safety.jl)",
+      "symbols": {
+        "T_peak": "tether_tension",
+        "T_swl": "tether_safe_working_load"
+      },
+      "symbol_targets": [
+        "tether_safe_working_load",
+        "tether_tension"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/tip_speed_ceiling_fatal",
+      "@type": "ws:Axiom",
+      "target": "tip_speed",
+      "rule_type": "operational_envelope",
+      "expression": "V_tip <= 120",
+      "severity": "fatal",
+      "message": "Blade tip or ring rim speed exceeded the 120 m/s hard overspeed ceiling.",
+      "status": "checked",
+      "source": "R66: founder ruling — 120 m/s hard overspeed ceiling (R62 aeroacoustic/structural limit)",
+      "symbols": {
+        "V_tip": "tip_speed"
+      },
+      "symbol_targets": [
+        "tip_speed"
+      ]
+    },
+    {
+      "@id": "https://windswept.energy/ontology/tip_speed_design_warning",
+      "@type": "ws:Axiom",
+      "target": "tip_speed",
+      "rule_type": "operational_envelope",
+      "expression": "V_tip <= 100",
+      "severity": "warning",
+      "message": "Blade tip or ring rim speed exceeded KTD's 100 m/s design/sanity ceiling.",
+      "status": "checked",
+      "source": "R66: founder ruling — 100 m/s design/sanity warning (KTD.jl TIP_SPEED_CEILING_MPS)",
+      "symbols": {
+        "V_tip": "tip_speed"
+      },
+      "symbol_targets": [
+        "tip_speed"
       ]
     }
   ]

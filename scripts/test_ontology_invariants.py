@@ -81,7 +81,7 @@ def resolve(sym, bindings, telemetry, parameters):
         # Julia Matrix serialisation), reshape to (n_sections, n_lines) so the
         # per-section axis=1 reduction never silently degrades to a global check.
         if (
-            sym == "T_section"
+            sym in ("T_section", "T_peak")
             and arr.ndim == 1
             and "n_sections" in telemetry
             and "n_lines" in telemetry
@@ -285,6 +285,14 @@ def main():
             f"twist_op={np.degrees(tw_op):.2f} deg vs delta_peak={np.degrees(dpk):.2f} deg  "
             f"slack_per_section={telemetry.get('slack_per_section')}"
         )
+        if telemetry.get("ring_fos_min") is not None:
+            t_max_arr = np.asarray(telemetry.get("tension_matrix_max", [[0.0]]), dtype=float)
+            print(
+                f"FoS_ring_min={telemetry.get('ring_fos_min'):.2f}  "
+                f"T_peak_max={float(np.max(t_max_arr)):.1f} N "
+                f"(SWL={telemetry.get('tether_swl_N'):.0f} N, break={telemetry.get('tether_breaking_load_N'):.0f} N)  "
+                f"V_tip_max={telemetry.get('tip_speed_max_mps'):.2f} m/s"
+            )
     else:
         print(
             f"Cp={telemetry.get('power_coefficient'):.4f}  max_twist_ratio="

@@ -92,13 +92,14 @@ function main()
     yaw_live = atan(shaft_vec[2], shaft_vec[1])
     cp_gmax = glauert_tilted_disc_max(gamma_live)
 
-    # Per-section line tension: window minimum (primary, from gate_design chunks)
-    # and final-state snapshot (diagnostic), both as row-major nested vectors.
+    # Per-section line tension: window minimum (slack check), window maximum
+    # (strength check), and final-state snapshot (diagnostic), all row-major.
     # Pass r.pc (the built system params with n_lines = dec.design.n_lines),
     # NOT pre-build p (whose n_lines is the Daisy anchor's).
     n_sections = r.rings - 1
     n_lines = r.n_lines
     T_win = r.T_window_min
+    T_win_max = r.T_window_max
     T_fin = zeros(n_sections, n_lines)
     for s in 1:n_sections, j in 1:n_lines
         T_fin[s, j] = maximum(
@@ -107,9 +108,12 @@ function main()
         )
     end
     Trows = [collect(T_win[s, :]) for s in 1:n_sections]
+    Trows_max = [collect(T_win_max[s, :]) for s in 1:n_sections]
     Trows_final = [collect(T_fin[s, :]) for s in 1:n_sections]
     slack_per_section = [count(T_win[s, :] .< 5.0) for s in 1:n_sections]
     slack_per_section_final = [count(T_fin[s, :] .< 5.0) for s in 1:n_sections]
+    T_break_N = KiteTurbineDynamics.tether_breaking_load(r.pc.tether_diameter)
+    T_swl_N = KiteTurbineDynamics.tether_swl(r.pc.tether_diameter)
 
     # R61 torsional quantities: worst-section torque margin, operating twist,
     # and restoring-torque peak (Tulloch Eq 4.34 via trpt_twist_limit).
@@ -167,7 +171,13 @@ function main()
         "twist_op_rad" => worst.da_rad,
         "delta_peak_rad" => worst.dpk_rad,
         "tension_matrix" => Trows,
+        "tension_matrix_max" => Trows_max,
         "tension_matrix_final" => Trows_final,
+        "tether_diameter_m" => r.pc.tether_diameter,
+        "tether_breaking_load_N" => T_break_N,
+        "tether_swl_N" => T_swl_N,
+        "ring_fos_min" => r.ring_fos_min,
+        "tip_speed_max_mps" => r.tip_speed_max,
         "n_sections" => n_sections,
         "n_lines" => n_lines,
         "slack_per_section" => slack_per_section,
@@ -183,12 +193,11 @@ function main()
         "  Cp_disc=", round(cp_disc; digits=4),
         "  Cp_glauert_max=", round(cp_gmax; digits=4),
         "  gamma=", round(rad2deg(gamma_live); digits=2), " deg",
-        " (elev=", round(rad2deg(elev_live); digits=2), ", yaw=", round(rad2deg(yaw_live); digits=2), ")",
         "  torque_margin_min=", round(worst.margin; digits=3),
-        "  twist_op=", round(rad2deg(worst.da_rad); digits=2), " deg",
-        " vs delta_peak=", round(rad2deg(worst.dpk_rad); digits=2), " deg",
+        "  FoS_ring_min=", round(r.ring_fos_min; digits=2),
+        "  T_peak_max=", round(maximum(T_win_max); digits=1), " N (SWL=", round(T_swl_N; digits=0), ", break=", round(T_break_N; digits=0), ")",
+        "  V_tip_max=", round(r.tip_speed_max; digits=2), " m/s",
         "  slack_win=", slack_per_section,
-        "  slack_fin=", slack_per_section_final,
     )
     return nothing
 end

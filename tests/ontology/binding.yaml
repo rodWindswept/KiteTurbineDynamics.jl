@@ -3,16 +3,16 @@
 # Source of truth: the Windswept Ontology Core (desktop: ~/Documents/kites/ontology/).
 # The JSON-LD next to this file (tests/ontology/ontology-core.jsonld) is a
 # VENDORED copy, refreshed from the ontology repo whenever the ontology changes.
-# Current vendored version: v0.5.0 (R61-R65: peak fatal, torque-margin
-# collapse_margin, n = 3 tension min-form, Glauert tilted-disc Betz levels,
-# rotor-axis tilt angle gamma, FAIR JSON-LD 1.1 under CC BY 4.0).
+# Current vendored version: v0.6.0 (R61-R66: Betz wind-normal/Glauert,
+# torsional margin/peak, positive tension, ring buckling margin/fatal,
+# tether SWL/breakage, tip-speed design/fatal; FAIR JSON-LD 1.1 under CC BY 4.0).
 #
 # Telemetry is produced by scripts/export_ontology_telemetry.jl on the
 # S2-class fold seed (5 kW reference machine, L = 18.8 m).
 
 metadata:
-  expected_ontology_version: "0.5.0"
-  expected_sources_sha256: "370e7c6ed8af9daac61aed9973059af815bf0213f4e4a7c890ff48b50692f295"
+  expected_ontology_version: "0.6.0"
+  expected_sources_sha256: "8870197c23c2ab63aade9d23df8a85cf68c686363feead468ced1b9f86fd1cc3"
 
 bindings:
   # betz_ceiling_wind_normal (warning): P <= 16/27 * 0.5 * rho * A_swept * cos(gamma) * V^3
@@ -29,11 +29,16 @@ bindings:
   # torsional_collapse_fatal (fatal): delta_operating < delta_peak
   delta_operating: "telemetry.twist_op_rad"        # worst-section operating twist (rad)
   delta_peak: "telemetry.delta_peak_rad"           # that section's restoring-torque peak (rad)
-  # positive_tension_constraint (fatal): expression_n3 min(T_section) > 0
-  # R61: at n = 3 one slack line already kills coaxial equilibrium, so the
-  # n = 3 reference machine evaluates expression_n3 (min(T_section) > 0) over
-  # the per-line window-minimum tension matrix (6 x 5 s chunks).
+  # positive_tension_constraint (fatal): max_gap(phi[T_section > 0]) <= pi (n=3: min(T_section) > 0)
   T_section: "telemetry.tension_matrix"
+  # ring_buckling_fatal (FoS_ring > 1.0) & ring_buckling_margin_warning (FoS_ring >= 1.5)
+  FoS_ring: "telemetry.ring_fos_min"               # window-minimum airborne ring Euler buckling FoS
+  # tether_breakage_fatal (max(T_peak) < T_break) & tether_swl_warning (max(T_peak) <= T_swl)
+  T_peak: "telemetry.tension_matrix_max"           # window-maximum per-line tensions (n_sections x n_lines)
+  T_break: "telemetry.tether_breaking_load_N"      # braided HMPE SK78 breaking load at pc.tether_diameter
+  T_swl: "telemetry.tether_swl_N"                  # safe working load (FoS 2.0 on breaking load)
+  # tip_speed_ceiling_fatal (V_tip <= 120) & tip_speed_design_warning (V_tip <= 100)
+  V_tip: "telemetry.tip_speed_max_mps"             # window-maximum blade tip or ring rim speed (m/s)
 
 parameters:
   slack_threshold_N: 5.0     # KTD convention (get_max_rope_tension: T < 5.0 N reads slack)

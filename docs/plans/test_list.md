@@ -159,14 +159,14 @@ Align `disc_rotor_forces` with main-rotor shaft elevation derates (`cos(elev)^2.
 | 4 | Re-sized `S2_FOLD_SEED` (`r_hub = 2.62`, `blade_scale = 1.0`) passes the fast unit suite and `test_active_winch_wiring` (`n_slack = 29 < 30`, error `2.0%`). | `test/runtests.jl` | GREEN 2026-12-07 | `xvfb-run -a scripts/ktd-julia test/runtests.jl` PASS |
 | 5 | All 10 slow acceptance files pass on the re-sized seed. Zero-drag settle pin updates to `13.9094 rad/s` in `test_settle_drag_alignment.jl`. | `test/acceptance_runtests.jl` | GREEN 2026-12-07 | `xvfb-run -a scripts/ktd-julia test/acceptance_runtests.jl` PASS (10/10) |
 
-## Current item (2026-12-09): ontology CI bridge synced to Windswept Ontology Core v0.5.0 (R61-R65)
+## Current item (2026-12-09): ontology CI bridge synced to Windswept Ontology Core v0.6.0 (R61-R66)
 
-Refresh the vendored JSON-LD to v0.5.0 (CC BY 4.0, `sources_sha256` `370e7c6ed8af`). Enforce provenance drift and all five R61-R63 axioms, including general `max_gap` tension for arbitrary `n_lines`. Export live rotor-axis tilt angle `gamma`, window-minimum line tensions, and `r.pc` parameter lookup.
+Refresh the vendored JSON-LD to v0.6.0 (CC BY 4.0, `sources_sha256` `8870197c23c2`). Enforce provenance drift and all eleven axioms. Added axioms cover ring buckling (`FoS_ring`), tether strength (`T_swl`, `T_break`), and tip speed (`V_tip`).
 
 | # | Behaviour under test | Test file | Colour | Evidence |
 |---|---|---|---|---|
-| 1 | Bridge cases B1 to B10 test all five axioms, `n = 3` and `n = 8` tension rules, and `sources_sha256` drift. | `test/test_ontology_bridge.jl` | GREEN 2026-12-09 | `julia --project=. test/test_ontology_bridge.jl` PASS (21/21) |
-| 2 | Live ODE gate export (`S2_FOLD_SEED`, 5 kW, 18.8 m) passes all five axioms with zero skips. `T_win` spans 0.32 to 518.41 N; `T_fin` spans 212.35 to 552.86 N. | `scripts/export_ontology_telemetry.jl` + `scripts/test_ontology_invariants.py` | GREEN 2026-12-09 | `xvfb-run -a julia --project=. scripts/export_ontology_telemetry.jl` then `test_ontology_invariants.py` PASS (5/5) |
+| 1 | Cases B1 to B16 test all eleven axioms, `n = 3` and `n = 8` tension rules, skips, and provenance drift. | `test/test_ontology_bridge.jl` | GREEN 2026-12-09 | `julia --project=. test/test_ontology_bridge.jl` PASS (33/33) |
+| 2 | Live ODE gate export (`S2_FOLD_SEED`) passes all eleven axioms with zero skips. | `scripts/export_ontology_telemetry.jl` + `scripts/test_ontology_invariants.py` | GREEN 2026-12-09 | `export_ontology_telemetry.jl` + `test_ontology_invariants.py` PASS (11/11, `FoS_ring=6.65`, `T_peak=754.2 N`, `V_tip=57.77 m/s`) |
 
 ## Closed item: one word, one sense for FoS (2026-10-21)
 

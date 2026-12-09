@@ -50,9 +50,16 @@ function synthetic_telemetry(;
     twist_op_rad::Float64 = deg2rad(25.0),
     delta_peak_rad::Float64 = deg2rad(70.0),
     T::Matrix{Float64} = [100.0 110.0 95.0; 80.0 85.0 78.0],
+    T_max::Union{Nothing, Matrix{Float64}} = nothing,
+    tether_breaking_load_N::Float64 = 10000.0,
+    tether_swl_N::Float64 = 5000.0,
+    ring_fos_min::Float64 = 3.0,
+    tip_speed_max_mps::Float64 = 45.0,
 )
     n_sections, n_lines = size(T)
     Trows = [collect(T[s, :]) for s in 1:n_sections]  # row-major nested, like the exporter
+    Tm = T_max === nothing ? T : T_max
+    Trows_max = [collect(Tm[s, :]) for s in 1:size(Tm, 1)]
     slack = [count(T[s, :] .< 5.0) for s in 1:n_sections]
     return Dict(
         "machine" => "synthetic",
@@ -75,13 +82,18 @@ function synthetic_telemetry(;
         "twist_op_rad" => twist_op_rad,
         "delta_peak_rad" => delta_peak_rad,
         "tension_matrix" => Trows,
+        "tension_matrix_max" => Trows_max,
+        "tether_breaking_load_N" => tether_breaking_load_N,
+        "tether_swl_N" => tether_swl_N,
+        "ring_fos_min" => ring_fos_min,
+        "tip_speed_max_mps" => tip_speed_max_mps,
         "n_sections" => n_sections,
         "n_lines" => n_lines,
         "slack_per_section" => slack,
     )
 end
 
-@testset "ontology CI bridge (v0.5.0 / R61-R65)" begin
+@testset "ontology CI bridge (v0.6.0 / R61-R66)" begin
     py = find_python()
     if py === nothing
         @info "SKIP: no python3 with numpy available; the ontology-bridge test cannot run"
@@ -96,12 +108,12 @@ end
             p
         end
 
-        # B1: healthy synthetic telemetry passes all 5 axioms with zero skips
+        # B1: healthy synthetic telemetry passes all 11 axioms with zero skips
         healthy = write_tel("healthy.json", synthetic_telemetry())
         r1 = run_eval(py, healthy, BIND_PATH)
         @test r1.ok
         @test !occursin("[SKIP]", r1.output)
-        @test count("[PASS]", r1.output) == 5
+        @test count("[PASS]", r1.output) == 11
 
         # B2: Glauert tilted-disc Betz fatal violation
         glauert_bad = write_tel("glauert.json", synthetic_telemetry(cp_disc = 0.70))
@@ -163,5 +175,41 @@ end
         r10 = run_eval(py, n8_bad, BIND_PATH)
         @test !r10.ok
         @test occursin("[FAIL-FATAL] positive_tension_constraint", r10.output)
+
+        # B11: ring buckling margin warning (1.0 < FoS_ring < 1.5 -> FAIL-WARN, exits 0)
+        fos_warn = write_tel("fos_warn.json", synthetic_telemetry(ring_fos_min = 1.3))
+        r11 = run_eval(py, fos_warn, BIND_PATH)
+        @test r11.ok
+        @test occursin("[FAIL-WARN] ring_buckling_margin_warning", r11.output)
+
+        # B12: ring buckling fatal (FoS_ring <= 1.0 -> FAIL-FATAL, exits 1)
+        fos_bad = write_tel("fos_bad.json", synthetic_telemetry(ring_fos_min = 0.9))
+        r12 = run_eval(py, fos_bad, BIND_PATH)
+        @test !r12.ok
+        @test occursin("[FAIL-FATAL] ring_buckling_fatal", r12.output)
+
+        # B13: tether SWL warning (T_swl < max(T_peak) < T_break -> FAIL-WARN, exits 0)
+        swl_warn = write_tel("swl_warn.json", synthetic_telemetry(T_max = [6000.0 100.0 100.0; 100.0 100.0 100.0]))
+        r13 = run_eval(py, swl_warn, BIND_PATH)
+        @test r13.ok
+        @test occursin("[FAIL-WARN] tether_swl_warning", r13.output)
+
+        # B14: tether breakage fatal (max(T_peak) >= T_break -> FAIL-FATAL, exits 1)
+        brk_bad = write_tel("brk_bad.json", synthetic_telemetry(T_max = [10500.0 100.0 100.0; 100.0 100.0 100.0]))
+        r14 = run_eval(py, brk_bad, BIND_PATH)
+        @test !r14.ok
+        @test occursin("[FAIL-FATAL] tether_breakage_fatal", r14.output)
+
+        # B15: tip-speed design warning (100 < V_tip <= 120 -> FAIL-WARN, exits 0)
+        vtip_warn = write_tel("vtip_warn.json", synthetic_telemetry(tip_speed_max_mps = 105.0))
+        r15 = run_eval(py, vtip_warn, BIND_PATH)
+        @test r15.ok
+        @test occursin("[FAIL-WARN] tip_speed_design_warning", r15.output)
+
+        # B16: tip-speed ceiling fatal (V_tip > 120 -> FAIL-FATAL, exits 1)
+        vtip_bad = write_tel("vtip_bad.json", synthetic_telemetry(tip_speed_max_mps = 125.0))
+        r16 = run_eval(py, vtip_bad, BIND_PATH)
+        @test !r16.ok
+        @test occursin("[FAIL-FATAL] tip_speed_ceiling_fatal", r16.output)
     end
 end

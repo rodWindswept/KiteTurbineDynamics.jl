@@ -173,7 +173,8 @@ function gate_design(x::Vector{Float64}; L::Float64, KW::Float64=5.0,
             w_gnd_final=0.0, w_hub_final=0.0, crossed=false, max_twist_ratio=0.0,
             line_broken=false, n_lines=dec.design.n_lines, rings=dec.n_rings,
             n_active=dec.n_active, r_hub=dec.design.r_hub, x=xv, sys=sys, pc=pc, u=u0,
-            N=N, Nr=Nr, T_window_min=zeros(0, 0))
+            N=N, Nr=Nr, T_window_min=zeros(0, 0), T_window_max=zeros(0, 0),
+            ring_fos_min=0.0, tip_speed_max=0.0)
     end
     sys.k_mppt_ref[] = k_mp
 
@@ -193,6 +194,9 @@ function gate_design(x::Vector{Float64}; L::Float64, KW::Float64=5.0,
     n_sections = dec.n_rings - 1
     n_lines_gate = dec.design.n_lines
     T_window_min = fill(Inf, n_sections, n_lines_gate)
+    T_window_max = zeros(n_sections, n_lines_gate)
+    ring_fos_min = Inf
+    tip_speed_max = 0.0
     nchunks = round(Int, window_s / 5.0)
     for chunk in 1:nchunks
         # breaks_enabled=true ONLY on the measurement window (Rod, 2026-09-16).
@@ -223,6 +227,33 @@ function gate_design(x::Vector{Float64}; L::Float64, KW::Float64=5.0,
             if t_line < T_window_min[s, j]
                 T_window_min[s, j] = t_line
             end
+            if t_line > T_window_max[s, j]
+                T_window_max[s, j] = t_line
+            end
+        end
+        fos_chunk = KiteTurbineDynamics.min_ring_fos(u, sys, pc)
+        if fos_chunk < ring_fos_min
+            ring_fos_min = fos_chunk
+        end
+        for ri in 1:Nr
+            w_r = abs(u[6N + Nr + ri])
+            r_r = (sys.nodes[sys.ring_ids[ri]]::RingNode).radius
+            v_r = w_r * r_r
+            if v_r > tip_speed_max
+                tip_speed_max = v_r
+            end
+        end
+        v_hub_tip = abs(w_hub) * sys.rotor.radius
+        if v_hub_tip > tip_speed_max
+            tip_speed_max = v_hub_tip
+        end
+        for er in sys.expansion_rotors
+            w_er = abs(u[6N + Nr + er.ring_idx])
+            r_er_ring = (sys.nodes[sys.ring_ids[er.ring_idx]]::RingNode).radius
+            v_er_tip = w_er * (r_er_ring + er.blade_tip_radius)
+            if v_er_tip > tip_speed_max
+                tip_speed_max = v_er_tip
+            end
         end
         push!(trace, (t=t, w_hub=w_hub, w_gnd=w_gnd, P_gen=P_gen, tau_gen=tau_gen,
             crossed=tr.crossed, max_ratio=tr.max_ratio))
@@ -240,7 +271,8 @@ function gate_design(x::Vector{Float64}; L::Float64, KW::Float64=5.0,
         max_twist_ratio=fin.max_ratio, line_broken=sys.any_broken[],
         n_lines=dec.design.n_lines, rings=dec.n_rings,
         n_active=dec.n_active, r_hub=dec.design.r_hub, x=xv, sys=sys, pc=pc, u=u, N=N, Nr=Nr,
-        T_window_min=T_window_min)
+        T_window_min=T_window_min, T_window_max=T_window_max,
+        ring_fos_min=ring_fos_min, tip_speed_max=tip_speed_max)
 end
 
 # ── CLI ─────────────────────────────────────────────────────────────────
