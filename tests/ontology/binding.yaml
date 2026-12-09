@@ -3,17 +3,16 @@
 # Source of truth: the Windswept Ontology Core (desktop: ~/Documents/kites/ontology/).
 # The JSON-LD next to this file (tests/ontology/ontology-core.jsonld) is a
 # VENDORED copy, refreshed from the ontology repo whenever the ontology changes.
-# Current vendored version: v0.7.0 (R61-R67: Betz wind-normal/Glauert,
-# torsional margin/peak, positive tension, ring buckling margin/fatal,
-# tether SWL/breakage, tip-speed design/fatal, plus lift-system module;
+# Current vendored version: v0.8.0 (R61-R68: IEA Task 48 upper-level AWES,
+# TRPT core, lift-system module, hardware architecture, SKOS hierarchy;
 # FAIR JSON-LD 1.1 under CC BY 4.0).
 #
 # Telemetry is produced by scripts/export_ontology_telemetry.jl on the
 # S2-class fold seed (5 kW reference machine, L = 18.8 m).
 
 metadata:
-  expected_ontology_version: "0.7.0"
-  expected_sources_sha256: "4eb3267582d362188b364a49682844eb8f45f82e4b58fa1e35cf83e66a680c2b"
+  expected_ontology_version: "0.8.0"
+  expected_sources_sha256: "c43158501baea20bb09535cc5f618c43a77bc4f0cb2928aa14e875d7ca73315c"
   scope: "trpt"
 
 bindings:

@@ -16,6 +16,10 @@
     "class": "@type",
     "module": "ws:module",
     "applies_to": "ws:applies_to",
+    "broader": {
+      "@id": "skos:broader",
+      "@type": "@id"
+    },
     "canonical_name": "skos:prefLabel",
     "definition": "skos:definition",
     "description": "rdfs:comment",
@@ -66,7 +70,7 @@
   "schema:name": "Windswept Ontology Core",
   "dcterms:title": "Windswept Ontology Core",
   "dcterms:identifier": "https://windswept.energy/ontology/core",
-  "schema:version": "0.7.0",
+  "schema:version": "0.8.0",
   "ws:status": "active",
   "schema:dateCreated": "2026-11-02",
   "dcterms:modified": "2026-12-09",
@@ -79,7 +83,7 @@
     "QUDT 2.1",
     "schema.org"
   ],
-  "ws:sources_sha256": "4eb3267582d362188b364a49682844eb8f45f82e4b58fa1e35cf83e66a680c2b",
+  "ws:sources_sha256": "c43158501baea20bb09535cc5f618c43a77bc4f0cb2928aa14e875d7ca73315c",
   "ws:trusted_sources": [
     "IEA Task 48",
     "Airborne Wind Europe",
@@ -3589,6 +3593,7 @@
       "@id": "https://windswept.energy/ontology/daisy_kite",
       "class": "PrototypeOrSystem",
       "module": "trpt_core",
+      "broader": "rotary_trpt_awes",
       "canonical_name": "Daisy kite",
       "definition": "The earlier name for the kite turbine class: multiple kite rotors flying on a shared ring, driving torque to the ground through a tensile rotary transmission. Both Daisy and the kite turbine can stack their kite rotors axially, tied, to extend the length of the TRPT capture.",
       "symbol": "",
@@ -4161,6 +4166,7 @@
       "@id": "https://windswept.energy/ontology/static_lift_kite",
       "class": "PrototypeOrSystem",
       "module": "lift_system",
+      "broader": "soft_wing_kite",
       "canonical_name": "Static lift kite",
       "definition": "Passive parafoil or single-skin lifting kite supporting a kite-turbine hub on a lift line. Aerodynamic lift scales with wind speed squared; Windswept R&D places the safe scaling limit for unmodified static lift kites below 10 kW.",
       "symbol": "",
@@ -4181,6 +4187,7 @@
       "@id": "https://windswept.energy/ontology/stacked_lift_kites",
       "class": "PrototypeOrSystem",
       "module": "lift_system",
+      "broader": "static_lift_kite",
       "canonical_name": "Stacked lift kites",
       "definition": "Cascade of N passive lifting kites mounted along one lift line to reduce unit kite size for a given total area. Tension accumulates downward toward the hub; at zero or low wind the topmost kite bears the static dead weight of all lower kites.",
       "symbol": "",
@@ -4201,6 +4208,7 @@
       "@id": "https://windswept.energy/ontology/coaxial_autogyro_stack",
       "class": "PrototypeOrSystem",
       "module": "lift_system",
+      "broader": "airborne_wind_energy_system",
       "canonical_name": "Coaxial autogyro stack",
       "definition": "Multiple independently tilted autorotating rotors mounted coaxially on a single kite line, each spinning freely on thrust bearings around the line bore and accumulating lift downward to deliver continuous anchor tension.",
       "symbol": "",
@@ -4221,6 +4229,7 @@
       "@id": "https://windswept.energy/ontology/active_backline_winch",
       "class": "PrototypeOrSystem",
       "module": "lift_system",
+      "broader": "backbot_handling_system",
       "canonical_name": "Active back-line winch",
       "definition": "Drum-regulated downwind back-line tension and altitude controller replacing a passive bungee tether at scale. Combines a fast inner tension-regulation loop with a slow outer elevation-trim loop so the back line stays taut at equilibrium.",
       "symbol": "",
@@ -4577,6 +4586,586 @@
       "source": "R67"
     },
     {
+      "@id": "https://windswept.energy/ontology/airborne_wind_energy_system",
+      "class": "PrototypeOrSystem",
+      "module": "awes_upper",
+      "canonical_name": "Airborne wind energy system (AWES)",
+      "definition": "A wind energy conversion system using tethered flying wings, kites, or airborne rotors to harvest wind energy at higher altitudes without a rigid tower, transmitting mechanical or electrical power to a ground station.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5 AWE Performance Assessment Criteria (2023)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/ground_gen_pumping_awes",
+      "class": "PrototypeOrSystem",
+      "module": "awes_upper",
+      "broader": "airborne_wind_energy_system",
+      "canonical_name": "Ground-generation pumping AWES",
+      "definition": "An AWES architecture that generates electricity on the ground in alternating cycles: a high-tension reel-out phase driving a ground winch-generator followed by a low-tension reel-in recovery phase.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5 AWE Performance Assessment Criteria (2023)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/fly_gen_awes",
+      "class": "PrototypeOrSystem",
+      "module": "awes_upper",
+      "broader": "airborne_wind_energy_system",
+      "canonical_name": "Onboard-generation (fly-gen) AWES",
+      "definition": "An AWES architecture carrying small onboard wind turbines and generators on the flying wing, transmitting electrical power to the ground through a conducting tether.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5 AWE Performance Assessment Criteria (2023)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/rotary_trpt_awes",
+      "class": "PrototypeOrSystem",
+      "module": "awes_upper",
+      "broader": "airborne_wind_energy_system",
+      "canonical_name": "Rotary TRPT AWES (kite turbine)",
+      "definition": "An AWES architecture converting wind into continuous rotary torque via airborne ring-mounted rotors and transmitting mechanical torque to a ground-based generator through a tensile rotary power transmission (TRPT) shaft.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5; Windswept 10 kW Design Reasoning Report (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48 / Windswept)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/soft_wing_kite",
+      "class": "PrototypeOrSystem",
+      "module": "awes_upper",
+      "broader": "airborne_wind_energy_system",
+      "canonical_name": "Soft-wing kite",
+      "definition": "A flexible textile wing (ram-air parafoil, single-skin kite, or leading-edge inflatable kite) that maintains aerodynamic shape through internal pressure and bridle tension rather than a rigid airframe.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5; Airborne Wind Europe taxonomy"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/rigid_wing_kite",
+      "class": "PrototypeOrSystem",
+      "module": "awes_upper",
+      "broader": "airborne_wind_energy_system",
+      "canonical_name": "Rigid-wing kite",
+      "definition": "A fixed-wing or composite-blade airborne wing with a structural airframe capable of higher aerodynamic glide ratios and deterministic control surfaces than a soft-wing kite.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5; Airborne Wind Europe taxonomy"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/crosswind_flight",
+      "class": "OperatingCondition",
+      "module": "awes_upper",
+      "canonical_name": "Crosswind flight",
+      "definition": "Operating flight regime in which a tethered wing or blade travels approximately perpendicular to the incoming wind vector so apparent wind speed greatly exceeds freestream wind speed, multiplying aerodynamic force and power density.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Loyd (1980) J. Energy 4(3):106-111; IEA Wind Task 48 WP5"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Loyd 1980; IEA Wind Task 48)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/loyd_power_limit",
+      "class": "Formula",
+      "module": "awes_upper",
+      "canonical_name": "Loyd crosswind power limit",
+      "definition": "Theoretical upper bound on power harvested by an ideal crosswind kite of wing area S, lift coefficient C_L, and drag coefficient C_D in wind speed V: P_Loyd = (4/27) * (1/2) * rho * S * V^3 * (C_L^3 / C_D^2).",
+      "symbol": "P_Loyd",
+      "dimension": "M L^2 T^-3",
+      "unit_si": "W",
+      "unit_qudt": "http://qudt.org/vocab/unit/W",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Loyd (1980) Crosswind Kite Power, J. Energy 4(3):106-111"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Loyd 1980)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/power_harvesting_factor",
+      "class": "PhysicalQuantity",
+      "module": "awes_upper",
+      "canonical_name": "Power harvesting factor",
+      "definition": "Dimensionless ratio of extracted mechanical or electrical power to the kinetic power of the wind flowing through the wing planform area, zeta = P / (0.5 * rho * S_wing * V^3).",
+      "symbol": "zeta",
+      "dimension": "1",
+      "unit_si": "1",
+      "unit_qudt": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5; Windswept Autonomous Kite Turbine Test Assumptions"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48 / Diehl 2013)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/capacity_factor",
+      "class": "PhysicalQuantity",
+      "module": "awes_upper",
+      "canonical_name": "Capacity factor",
+      "definition": "Ratio of actual electrical energy generated over a period to the energy that would be generated by continuous operation at rated power over the same period.",
+      "symbol": "CF",
+      "dimension": "1",
+      "unit_si": "1",
+      "unit_qudt": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5 AWE Performance Assessment Criteria (2023)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48 WP5)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/annual_energy_production",
+      "class": "PhysicalQuantity",
+      "module": "awes_upper",
+      "canonical_name": "Annual energy production (AEP)",
+      "definition": "Total net electrical energy delivered by an AWES installation over a representative year at a specified site wind distribution.",
+      "symbol": "AEP",
+      "dimension": "M L^2 T^-2",
+      "unit_si": "J",
+      "unit_qudt": "http://qudt.org/vocab/unit/J",
+      "unit_paper": "MWh",
+      "unit_conversion": "1 MWh = 3.6e9 J",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5 AWE Performance Assessment Criteria (2023)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48 WP5)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/levelised_cost_of_energy",
+      "class": "PhysicalQuantity",
+      "module": "awes_upper",
+      "canonical_name": "Levelised cost of energy (LCOE)",
+      "definition": "Net present lifecycle cost of building, operating, maintaining, and decommissioning an AWES plant divided by its discounted lifetime energy production (commonly reported in EUR/MWh or p/kWh; Windswept target below 5 p/kWh).",
+      "symbol": "LCOE",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5 AWE Performance Assessment Criteria (2023)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48 WP5)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/lifecycle_carbon_intensity",
+      "class": "PhysicalQuantity",
+      "module": "awes_upper",
+      "canonical_name": "Lifecycle carbon intensity",
+      "definition": "Cradle-to-grave greenhouse-gas emissions per unit of electrical energy delivered over plant lifetime (commonly reported in gCO2e/kWh; Windswept target 0.17 gCO2e/kWh).",
+      "symbol": "CI_LCA",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP5; Windswept LCA benchmark"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48 WP5)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/sora_safety_assessment",
+      "class": "DesignPrinciple",
+      "module": "awes_upper",
+      "canonical_name": "Specific Operations Risk Assessment (SORA)",
+      "definition": "Risk-based airspace and ground-safety authorisation methodology (EU Regulation 2019/947; JARUS / IEA Wind Task 48 WP3) defining Concept of Operations (CONOPS), ground risk class, air risk class, and operational mitigations for AWES deployment.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: IEA Wind Task 48 WP3 Airspace Integration Recommendations (2023)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (IEA Wind Task 48 WP3)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/hollow_axis_kite_rotor",
+      "class": "PrototypeOrSystem",
+      "module": "hardware_architecture",
+      "broader": "rotary_trpt_awes",
+      "canonical_name": "Hollow-axis kite rotor",
+      "definition": "Airborne ring-mounted rotor with no blades extending to the central axis, allowing shorter modular blades (composite-skinned foam profile wings on spars with main-ring cuffs, tie loops, and TRPT bridles) to sweep a large annular area at low mass.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §3 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (10 kW Design Reasoning Report §3)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/turbine_head",
+      "class": "PrototypeOrSystem",
+      "module": "hardware_architecture",
+      "broader": "rotary_trpt_awes",
+      "canonical_name": "Turbine head",
+      "definition": "Thrust-bearing spreader hub at the top of the rotor assembly separating the rotating rotor and TRPT from the non-rotating lift line and back line. Rim-driven rotor with a lift-and-backline-steadied axle is the preferred configuration.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: DaisyKiteTurbineControl Kite Turbine Parts Descriptions.pptx; Design Reasoning Report (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Parts Descriptions; Design Reasoning Report §3 & §6)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/torque_ring",
+      "class": "PrototypeOrSystem",
+      "module": "hardware_architecture",
+      "broader": "rotary_trpt_awes",
+      "canonical_name": "TRPT torque ring",
+      "definition": "Polygon compression ring maintaining radial separation among TRPT tether lines, built from carbon-fibre tubes joined by clevis or knuckle connectors with transmission line tabs and periodic radial centre lines to a loose-fit lift-line guide hoop.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §5 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §5)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/pto_wheel",
+      "class": "PrototypeOrSystem",
+      "module": "hardware_architecture",
+      "broader": "ground_station",
+      "canonical_name": "Power take-off (PTO) wheel",
+      "definition": "Tensegrity steel-tube and cable wheel bolted to the ground-station gearbox input shaft, carrying tether attachment rings (and optional load cells) plus a central stand-off pole to support the ring when untensioned.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §4.3 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §4.3)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/ground_station",
+      "class": "PrototypeOrSystem",
+      "module": "hardware_architecture",
+      "broader": "rotary_trpt_awes",
+      "canonical_name": "Ground station",
+      "definition": "Ground-anchored drivetrain and control platform converting TRPT rotary torque into regulated electrical power while resisting axial tether load with no tower overturning moment. Integrates yaw/elevation gimballed yoke tracking, planetary gearbox, generator or VESC regenerative braking, storage or dump load, and ground anchors.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §4 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §4)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/backbot_handling_system",
+      "class": "PrototypeOrSystem",
+      "module": "hardware_architecture",
+      "broader": "rotary_trpt_awes",
+      "canonical_name": "BackBot handling system",
+      "definition": "Automated downwind launch, elevation-trim, stall-shutdown, and landing subsystem using a stayed masthead fairlead and cleat, a lift-line plug connector that picks up the turbine-head fairlead, backline/steering winches, and 90-degree lateral pull for turbine stalling.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §6 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §6)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/cut_in_wind_speed",
+      "class": "OperatingCondition",
+      "module": "hardware_architecture",
+      "canonical_name": "Cut-in wind speed",
+      "definition": "Minimum sustained freestream wind speed at which the kite turbine launches, maintains operational tension, and delivers net positive power (4 m/s in the 10 kW MVP specification).",
+      "symbol": "V_in",
+      "dimension": "L T^-1",
+      "unit_si": "m/s",
+      "unit_qudt": "http://qudt.org/vocab/unit/M-PER-SEC",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §1.2 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §1.2)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/cut_out_wind_speed",
+      "class": "OperatingCondition",
+      "module": "hardware_architecture",
+      "canonical_name": "Cut-out wind speed",
+      "definition": "Maximum sustained operational wind speed above which the controller initiates a controlled landing or shutdown sequence (15 m/s in the 10 kW MVP specification).",
+      "symbol": "V_out",
+      "dimension": "L T^-1",
+      "unit_si": "m/s",
+      "unit_qudt": "http://qudt.org/vocab/unit/M-PER-SEC",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §1.2 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §1.2)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/survival_gust_speed",
+      "class": "OperatingCondition",
+      "module": "hardware_architecture",
+      "canonical_name": "Survival gust speed",
+      "definition": "Peak transient gust speed the airborne and ground structures must survive without structural failure while initiating emergency depower or landing (26 m/s in the 10 kW MVP specification).",
+      "symbol": "V_gust_max",
+      "dimension": "L T^-1",
+      "unit_si": "m/s",
+      "unit_qudt": "http://qudt.org/vocab/unit/M-PER-SEC",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §1.2 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §1.2)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/rotor_mass_power_scaling",
+      "class": "Formula",
+      "module": "hardware_architecture",
+      "canonical_name": "Rotor mass-to-power scaling law",
+      "definition": "Empirical single-rotor kite-turbine mass scaling relation from Windswept design appraisals: rotor mass scales approximately as rated power to the 1.35 exponent (M_rotor proportional to P^1.35, doubling power increases rotor mass by about 2.55x), motivating multi-rotor axial stacking and networked arrays at larger scales.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §3.6 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §3.6)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/polygon_vs_crossed_rod_trpt",
+      "class": "DesignPrinciple",
+      "module": "hardware_architecture",
+      "canonical_name": "Polygon-to-polygon vs crossed-rod TRPT topology",
+      "definition": "Topological choice for TRPT torque spacers: Windswept selects dynamic polygon-to-polygon compression rings over rigid crossed-rod spacers for handling, launch compaction, and aerodynamic efficiency benefits.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: DaisyKiteTurbineControl Kite Turbine Parts Descriptions.pptx"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Parts Descriptions)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/awes_autonomy_level",
+      "class": "DesignPrinciple",
+      "module": "hardware_architecture",
+      "canonical_name": "AWES autonomy level",
+      "definition": "Windswept five-level autonomy classification for kite-turbine deployment, spanning Level 1 (mechanically autonomous flight with human launch/land), Level 3 (10 kW single-lifter automated launch/land), Level 4 (50 kW active-blade / networked multi-turbine arrays), to Level 5 (10 MW self-supporting concentric kite-turbine network without a dedicated lifter).",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: DaisyKiteTurbineControl Autonomous Kite Turbine Test Assumptions.docx"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Autonomous Kite Turbine Test Assumptions)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/networked_kite_turbine_array",
+      "class": "PrototypeOrSystem",
+      "module": "hardware_architecture",
+      "broader": "rotary_trpt_awes",
+      "canonical_name": "Networked kite-turbine array",
+      "definition": "Multi-turbine AWES deployment linking multiple airborne kite turbines and lifting kites into a shared tensile network (or concentric multi-ring stack) to reduce relative drag, share anchor/lift infrastructure, and scale to megawatt capacity with modular wing components.",
+      "symbol": "",
+      "dimension": "",
+      "unit_si": "",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: DaisyKiteTurbineControl Autonomous Kite Turbine Test Assumptions.docx"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Autonomous Kite Turbine Test Assumptions)"
+    },
+    {
+      "@id": "https://windswept.energy/ontology/hollow_axis_annulus_ratio",
+      "class": "GeometricParameter",
+      "module": "hardware_architecture",
+      "canonical_name": "Hollow-axis annulus radius ratio",
+      "definition": "Ratio of inner blade-root radius to outer blade-tip radius (r_in / r_out) of a hollow-axis kite rotor, governing the trade between swept annulus area per unit blade span and structural ring rigidity.",
+      "symbol": "r_in/r_out",
+      "dimension": "1",
+      "unit_si": "1",
+      "unit_qudt": "http://qudt.org/vocab/unit/UNITLESS",
+      "unit_paper": "",
+      "unit_conversion": "",
+      "strict_synonyms": [],
+      "related_terms": [],
+      "sources": [
+        "R68: Windswept 10 kW Prototype Kite Turbine Design Reasoning Report §3.4 & §3.6 (2024)"
+      ],
+      "constraints": [],
+      "status": "ruled",
+      "source": "R68 (Design Reasoning Report §3.4 & §3.6)"
+    },
+    {
       "@id": "https://windswept.energy/ontology/depends_on",
       "@type": "owl:ObjectProperty",
       "description": "Functional or physical dependence of the subject quantity, model, or system on the object.",
@@ -4731,8 +5320,8 @@
         "Model",
         "OperatingCondition",
         "GeometricParameter",
-        "FailureMode",
         "DesignPrinciple",
+        "FailureMode",
         "PrototypeOrSystem"
       ],
       "domain_strict": null,
@@ -4784,8 +5373,8 @@
         "NumericalValue",
         "PhysicalQuantity",
         "GeometricParameter",
-        "Model",
         "PrototypeOrSystem",
+        "Model",
         "OperatingCondition",
         "ExperimentOrMeasurement",
         "DesignPrinciple"
@@ -4853,8 +5442,8 @@
         "NumericalValue",
         "PhysicalQuantity",
         "GeometricParameter",
-        "OperatingCondition",
         "PrototypeOrSystem",
+        "OperatingCondition",
         "Model",
         "DesignPrinciple"
       ],
@@ -4909,8 +5498,8 @@
         "PhysicalQuantity",
         "Model",
         "GeometricParameter",
-        "OperatingCondition",
         "PrototypeOrSystem",
+        "OperatingCondition",
         "ExperimentOrMeasurement"
       ],
       "range": [
@@ -4932,13 +5521,13 @@
       "@type": "owl:ObjectProperty",
       "description": "Links a quantity, design, or operating state to a physical ceiling, design principle, or boundary condition restricting it.",
       "domain": [
-        "PhysicalQuantity",
         "NumericalValue",
+        "PhysicalQuantity",
         "Model",
         "GeometricParameter",
         "DesignPrinciple",
-        "OperatingCondition",
         "PrototypeOrSystem",
+        "OperatingCondition",
         "Formula"
       ],
       "range": [
@@ -4969,12 +5558,12 @@
       ],
       "range": [
         "PhysicalQuantity",
-        "Model",
         "NumericalValue",
+        "Model",
         "FailureMode",
         "Formula",
-        "OperatingCondition",
-        "PrototypeOrSystem"
+        "PrototypeOrSystem",
+        "OperatingCondition"
       ],
       "domain_strict": [
         "PrototypeOrSystem",

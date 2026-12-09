@@ -93,7 +93,7 @@ function synthetic_telemetry(;
     )
 end
 
-@testset "ontology CI bridge (v0.7.0 / R61-R67)" begin
+@testset "ontology CI bridge (v0.8.0 / R61-R68)" begin
     py = find_python()
     if py === nothing
         @info "SKIP: no python3 with numpy available; the ontology-bridge test cannot run"
